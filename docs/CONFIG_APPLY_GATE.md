@@ -1,0 +1,46 @@
+# P2 Android apply gate — implementation plan
+
+The existing SettingsScreen writes SharedPreferencesWithCache one field at a
+time, then GeolocationService.setConfig applies base SDK config followed by
+EnhancedTrackingService.apply. These calls are not one atomic transaction.
+Do not wire the remote review directly to those setters or treat a completed
+method call as a durable applied ACK.
+
+## Readback
+
+Client 3c5aab2 adds getConfiguredSettings on the existing enhanced tracking
+bridge, returning only the nine reviewed base settings from the pinned SDK.
+Dart checks complete keys, exact types, local value compatibility and every
+requested value. No network, persistence or apply is connected. SDK
+LocationConfig.effective in pin 528bb32a sets distance/interval to zero for
+highest accuracy, and interval to zero when distance is positive. Therefore
+configured intervals are not promises of observed GPS cadence. Adaptive
+profiles may also alter effective sampling. Measure field behavior separately.
+
+## Next implementation slice
+
+1. One local configuration owner shared by manual edits and authorized remote
+   review. Preserve the legacy settings until migration is verified. Do not
+   add a competing writer or change watchdog, identity, queue or permissions.
+2. Persist a scoped pending intent containing the exact reviewed fields,
+   baseline, target, prior revision and scope generation in a transactional
+   store; no credential or location payload. Test process interruption at every
+   transition. The synthetic SQLite reference is not the Android store.
+3. Serialize the actual mutation with manual settings and scope changes.
+   Recheck local approval and current consent before mutation. Preserve
+   non-reviewed fields. Initially restrict apply to an explicitly stopped
+   authorized test tracker; never stop or start it automatically. Verify the
+   pinned SDK update path and stopped-state preservation before enabling.
+4. Read back all nine configured settings and compare the reviewed target.
+   Also verify identity/URL/queue/tracking invariants locally without exporting
+   private values. Unknown readback fails closed. A mismatch, interrupted apply
+   or persistence failure is recovery-required, not success.
+5. Recovery must not blindly overwrite manual edits or apply an old scope.
+   Retain known-good values and present a local recovery choice if state is
+   ambiguous; never restart tracking. Only a durable verified commit can
+   enqueue an applied ACK, with idempotent delivery scoped to that revision.
+6. Require isolated Android integration tests and physical acceptance before
+   wiring any live management API. No change to the immutable beta.6 candidate.
+
+This is a design gate; actual journal storage, SDK mutation, crash recovery
+and ACK delivery are unimplemented. Five Dart readback tests await CI.

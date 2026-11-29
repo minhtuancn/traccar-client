@@ -88,3 +88,11 @@ preferences and native SDK configuration, prevent concurrent local edits,
 verify SDK application, recover after interruption and produce an applied ACK
 only after durable verified success. Do not start tracking or alter identity,
 ingestion URL, permissions, notifications or queue. Keep beta.6 immutable.
+
+P2 next implementation gate: [Android apply and recovery plan](CONFIG_APPLY_GATE.md).
+Native SDK readback (3c5aab2) verifies configured base settings only. Keep
+configured/effective GPS cadence distinct; do not infer battery life or actual
+sampling interval from stored config. Existing manual preference writes are
+not atomic with SDK updates. Do not connect remote apply until one writer,
+durable intent, conflict recheck and stopped-state/identity/queue preservation
+are verified.

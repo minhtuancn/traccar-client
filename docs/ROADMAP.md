@@ -74,3 +74,17 @@ require explicit choice when local settings are outside remote policy. Local
 preview is pure/read-only and displays only the requested changed fields; no
 automatic preference writes or SDK application. Production apply still requires
 consent, conflict recheck, atomic persistence/recovery and server authorization.
+
+### P2 transaction reference — next implementation gate
+
+At 91d9a4e, tool/config_transaction_reference.py is an isolated synthetic
+SQLite reference, not an Android persistence adapter. Its transaction rechecks
+consent, scope generation, revision and all requested baseline values, then
+commits a configuration snapshot and local receipt together. Injected failure
+rolls back both; reopening preserves the committed state. The receipt is not
+an applied ACK and must never be sent to a live server. All six reference
+tests passed locally. Actual Android integration must coordinate existing
+preferences and native SDK configuration, prevent concurrent local edits,
+verify SDK application, recover after interruption and produce an applied ACK
+only after durable verified success. Do not start tracking or alter identity,
+ingestion URL, permissions, notifications or queue. Keep beta.6 immutable.

@@ -161,3 +161,10 @@ expected English labels inline after localization. caf63fd updates the regressio
 to verify localized keys, actual telemetry fields and both translations, and
 rejects missing/malformed native telemetry instead of reporting an invented
 zero queue. New Flutter/native CI pending. These changes are not in beta.6.
+
+Exact-SHA PR #7 at 2ff1ea4: Android Build 46251042318 and Analyze
+46251042360 both passed. The earlier SQLDelight dependency resolution failure
+at 0b13267 passed on run 46246163819 attempt 2 without changing the SDK pin.
+Post-candidate reference transaction tests at 91d9a4e: 16/16 tool tests
+including six new synthetic SQLite transaction tests passed locally; latest
+hosted CI still required. No live apply or Android atomicity claim.

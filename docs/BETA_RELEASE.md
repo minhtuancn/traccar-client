@@ -1,6 +1,15 @@
 # ZalGps Android Beta Release
 
-## Current beta
+## Candidate beta.6 — build pending
+
+- Version: `10.2.0-beta.6+164`
+- Source branch: `beta/10.2.0-beta.6`
+- Release type: draft pre-release, not approved for public distribution.
+- Scope: P1 explicit update check/download/verification/Android installer; P3 diagnostic refresh; P2 reference policy only. No new production API.
+- Requires exact signed artifact verification and the [physical acceptance checklist](FIELD_ACCEPTANCE.md). The draft cannot be discovered by the in-app published-release check; verify the update flow against an explicitly authorized test publication/channel before approving rollout. Do not publish simply to make a test pass.
+- Keep beta.5 unchanged for existing devices.
+
+## Prior beta.5 (field-tested)
 
 - Version: `10.2.0-beta.5+163`
 - Candidate date: 2026-11-27

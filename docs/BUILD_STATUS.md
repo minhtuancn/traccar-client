@@ -155,3 +155,9 @@ Operator confirms the remaining Samsung phone was upgraded from beta.4 to beta.5
 ## Post-beta.6 development (not in the immutable candidate)
 
 PR #7 at ee6a103 passed Android Build 46224132664 and Analyze 46224132666, including the added MethodChannel and release-asset tests. Commit 8c04d77 changes runtime diagnostics after the signed beta.6 candidate: serializes clearing logs with refresh, shows a stale warning after a slow native operation, localizes diagnostic labels in English/Vietnamese, and tests exclusive access. The warning does not cancel a hung native request or launch overlapping calls. New CI and physical UI acceptance are required. The existing beta.6 APK is unchanged and does not include this fix; do not publish a replacement under its version or attribute post-candidate results to it. Any later runtime release must increment the version/build and undergo its own acceptance.
+
+Post-beta.6 CI at 35022bb: 52/53 Flutter tests passed; legacy source assertion
+expected English labels inline after localization. caf63fd updates the regression
+to verify localized keys, actual telemetry fields and both translations, and
+rejects missing/malformed native telemetry instead of reporting an invented
+zero queue. New Flutter/native CI pending. These changes are not in beta.6.

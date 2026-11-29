@@ -60,3 +60,17 @@ Initial diagnostic refresh coalescing and stale-data warning implemented; see [f
 ## Agent workflow
 
 Read current source and CI evidence before making changes. Develop independent P0–P3 changes in parallel worktrees, consolidate compatible changes into a reviewed PR, and avoid speculative PRs. Work on shared storage, keep credentials and device data outside public repositories. Use immutable SDK pins, test exact SHAs, keep signed draft releases until physical acceptance. Never change unrelated services, bypass Android permissions, restart explicitly stopped tracking, or report unverified steps as passed.
+
+### P2 local preference compatibility (review)
+
+All nine current remote policy keys correspond to existing preference keys.
+Base SDK uses accuracy, distance (metres), interval/heartbeat (seconds);
+the Android enhanced bridge uses adaptive_tracking, sync_mode, sync_batch_size,
+sync_batch_interval and heartbeat_max_age. Local UI supports additional values
+such as highest accuracy and heartbeat disabled (0); the remote draft is
+intentionally narrower. Do not normalize or overwrite these local values as a
+side effect of enrollment, fetch or preview. The complete recovery snapshot may
+require explicit choice when local settings are outside remote policy. Local
+preview is pure/read-only and displays only the requested changed fields; no
+automatic preference writes or SDK application. Production apply still requires
+consent, conflict recheck, atomic persistence/recovery and server authorization.

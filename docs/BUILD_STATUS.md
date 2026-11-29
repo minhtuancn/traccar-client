@@ -2,7 +2,24 @@
 
 This file tracks verification evidence for the resilient Android tracking fork.
 
-## Current beta — verified 2026-11-28
+## Beta.6 signed candidate — verified 2026-11-29
+
+| Item | Evidence | Status |
+| --- | --- | --- |
+| Version | 10.2.0-beta.6+164 | VERIFIED |
+| Exact source | 269c08a70b63708bff1d0e04e456a16b8515777c | VERIFIED |
+| Signed workflow | [46209498063](https://github.com/minhtuancn/traccar-client/actions/runs/46209498063) | PASS |
+| Android debug and Analyze | [Build](https://github.com/minhtuancn/traccar-client/actions/runs/46209502591), [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46209502577) | PASS |
+| Backend and release tools | 33/33 and 10/10, signed workflow regression steps green | PASS |
+| APK signature | CI apksigner v2 true, pinned certificate matched beta.3–5 | PASS (CI) |
+| Artifact verification | Full APK downloaded; checksum, release metadata, all three asset digests and generated manifest binding matched | PASS |
+| Provisioning | Public HTTPS readiness true | PASS |
+| Physical Android upgrade and in-app installer | No new on-device evidence | NOT VERIFIED |
+| Distribution | [Authorized draft](https://github.com/minhtuancn/traccar-client/releases/tag/untagged-42f335aef78476a450b1), not published | PENDING |
+
+APK: `zalgps-10.2.0-beta.6.apk` (70,902,202 bytes), SHA-256 `331b9b5fdae9b93d40475e87e2007774f4e7245f8ed9edbfc94288e69121124e`. Certificate SHA-256 `1779fcc58da759bb71b1b65995039fa1cab6205361d53095005565e8dc52367f` (CI evidence; no independent local apksigner). The manifest versionCode 164, package, URL, size and checksum match the candidate. Keep this exact draft immutable; do not rebuild merely for docs. Beta.5 remains available and unchanged. P2 is reference-only, no new live API. Manual same-key installation on an authorized test phone is the next physical gate; a draft is intentionally not discoverable via the published-beta check. Actual in-app upgrade needs a separate approved newer artifact/test channel.
+
+## Prior beta.5 — verified 2026-11-28
 
 | Item | Evidence | Status |
 | --- | --- | --- |
@@ -28,7 +45,7 @@ The downloaded checksum asset, GitHub asset digest and release metadata matched.
 ```
 These are artifact verification results, not evidence of successful on-device installation or GPS delivery.
 
-P0 recheck (2026-11-28): downloaded the full signed draft APK to shared storage and ran `sha256sum -c` successfully (70,819,738 bytes). Main documentation commit `75d9f77` passed [Build](https://github.com/minhtuancn/traccar-client/actions/runs/46097343449) and [Flutter Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46097343440). Runtime source is unchanged from the candidate. Public health/readiness returned HTTP 200 with TLS verification successful; an invalid activation request returned HTTP 400. SQLite integrity remained OK and completed new enrollments/links were both zero. No connected Android test runner was available on the development host. P0 remains blocked on authorized physical-device evidence; do not promote the draft or start P1 until that gate is satisfied.
+P0 recheck (2026-11-28): downloaded the full signed draft APK to shared storage and ran `sha256sum -c` successfully (70,819,738 bytes). Main documentation commit `75d9f77` passed [Build](https://github.com/minhtuancn/traccar-client/actions/runs/46097343449) and [Flutter Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46097343440). Runtime source is unchanged from the candidate. Public health/readiness returned HTTP 200 with TLS verification successful; an invalid activation request returned HTTP 400. SQLite integrity remained OK and completed new enrollments/links were both zero. No connected Android test runner was available on the development host. At that checkpoint P0 physical evidence remained pending. The later approved parallel-development direction permits P1–P3 development but not promotion before acceptance.
 
 ## SDK stack
 

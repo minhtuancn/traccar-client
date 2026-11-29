@@ -30,7 +30,7 @@ Automated acceptance: PASS at runtime candidate and main CI; release-integrity c
 
 ## P1 — in-app update check
 
-Status: implemented in the parallel development branch: manifest generation, manual published-beta check, version-code comparison, bounded download, native archive identity/signature and SHA-256 checks, explicit download/install confirmations, and normal Android installer handoff. CI and physical Android installer acceptance are pending. No background install; Android unknown-app install permission must be granted by the user. Public rollout remains gated by acceptance.
+Status: implemented in the parallel development branch: manifest generation, manual published-beta check, version-code comparison, bounded download, native archive identity/signature and SHA-256 checks, explicit download/install confirmations, and normal Android installer handoff. Exact beta.6 candidate CI and artifact verification passed (269c08a, run 46209498063). Physical Android upgrade and installer acceptance are pending; see BUILD_STATUS and FIELD_ACCEPTANCE. No background install; Android unknown-app install permission must be granted by the user. Public rollout remains gated by acceptance.
 
 - Use published, non-draft releases from the fixed official fork repository; opt-in beta channel, compare Android version codes rather than timestamps or lexicographic versions.
 - Use HTTPS, reject untrusted URLs/redirects, cap response/download size, handle network errors and no update without blocking startup.

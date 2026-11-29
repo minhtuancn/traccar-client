@@ -64,5 +64,14 @@
   "updateVerified": "APK đã qua xác minh",
   "updateConfirmInstall": "Android sẽ hiển thị xác nhận cài đặt. Chỉ tiếp tục nếu bạn muốn nâng cấp.",
   "updateInstall": "Mở trình cài đặt Android",
-  "updatePermission": "Cho phép ZalGps cài ứng dụng không rõ nguồn trong cài đặt Android rồi thử lại."
+  "updatePermission": "Cho phép ZalGps cài ứng dụng không rõ nguồn trong cài đặt Android rồi thử lại.",
+  "statusNever": "Chưa đồng bộ",
+  "statusTrackingProfile": "Chế độ theo dõi",
+  "statusSmartSync": "Đồng bộ thông minh",
+  "statusAdaptiveEnabled": "Đã bật chế độ thích ứng",
+  "statusAdaptiveDisabled": "Đã tắt chế độ thích ứng",
+  "statusQueuedPositions": "Vị trí đang chờ gửi",
+  "statusLastSync": "Đồng bộ thành công gần nhất",
+  "statusRefreshStale": "Dữ liệu trạng thái phản hồi chậm hoặc không có. Thông tin hiển thị có thể đã cũ.",
+  "statusClearFailed": "Không thể xóa nhật ký. Hãy thử lại."
 }

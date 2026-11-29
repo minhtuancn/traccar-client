@@ -27,6 +27,21 @@ class _StatusScreenState extends State<StatusScreen> {
   Timer? _refreshTimer;
   final _refreshGate = StatusRefreshGate();
   bool _refreshFailed = false;
+  bool _clearFailed = false;
+  Timer? _slowOperationTimer;
+
+  void _watchSlowOperation() {
+    _slowOperationTimer?.cancel();
+    _slowOperationTimer = Timer(const Duration(seconds: 10), () {
+      if (mounted) setState(() => _refreshFailed = true);
+    });
+  }
+
+  void _finishOperation() {
+    _slowOperationTimer?.cancel();
+    _slowOperationTimer = null;
+    if (mounted) setState(() {});
+  }
 
   @override
   void initState() {
@@ -42,13 +57,17 @@ class _StatusScreenState extends State<StatusScreen> {
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    _slowOperationTimer?.cancel();
     _refreshGate.dispose();
     super.dispose();
   }
 
   Future<void> _refresh() async {
+    if (_refreshGate.isBusy || !mounted) return;
     try {
       await _refreshGate.run(() async {
+        setState(() {});
+        _watchSlowOperation();
         final logs = await GeolocationService.tracker.getLogs();
         final status = await EnhancedTrackingService.getStatus();
         if (!mounted) return;
@@ -60,6 +79,8 @@ class _StatusScreenState extends State<StatusScreen> {
       });
     } catch (_) {
       if (mounted) setState(() => _refreshFailed = true);
+    } finally {
+      _finishOperation();
     }
   }
 
@@ -80,18 +101,32 @@ class _StatusScreenState extends State<StatusScreen> {
   }
 
   Future<void> _clearLogs() async {
-    await GeolocationService.tracker.clearLogs();
-    if (!mounted) return;
-    setState(() => _logs = const []);
+    if (_refreshGate.isBusy || !mounted) return;
+    // Share the same gate as periodic/manual refresh. Never allow a delayed
+    // refresh to overwrite a successful clear with an older log snapshot.
+    try {
+      await _refreshGate.run(() async {
+        setState(() => _clearFailed = false);
+        _watchSlowOperation();
+        await GeolocationService.tracker.clearLogs();
+        if (!mounted) return;
+        setState(() => _logs = const []);
+      });
+    } catch (_) {
+      if (mounted) setState(() => _clearFailed = true);
+    } finally {
+      _finishOperation();
+    }
   }
 
   String _formatLastSuccessfulSync(EnhancedTrackingStatus status) {
     final timestamp = status.lastSuccessfulSyncMillis;
-    if (timestamp == null) return 'Never';
+    if (timestamp == null) return AppLocalizations.of(context)!.statusNever;
     return _fullFormat.format(DateTime.fromMillisecondsSinceEpoch(timestamp));
   }
 
   Widget _buildEnhancedStatus() {
+    final strings = AppLocalizations.of(context)!;
     final status = _enhancedStatus;
     if (status == null) return const SizedBox.shrink();
     return Card(
@@ -103,30 +138,30 @@ class _StatusScreenState extends State<StatusScreen> {
             ListTile(
               dense: true,
               leading: const Icon(Icons.route),
-              title: const Text('Tracking profile'),
+              title: Text(strings.statusTrackingProfile),
               trailing: Text(status.profile.toUpperCase()),
             ),
             ListTile(
               dense: true,
               leading: const Icon(Icons.sync),
-              title: const Text('Smart sync'),
+              title: Text(strings.statusSmartSync),
               subtitle: Text(
                 status.adaptiveEnabled
-                    ? 'Adaptive profiles enabled'
-                    : 'Adaptive profiles disabled',
+                    ? strings.statusAdaptiveEnabled
+                    : strings.statusAdaptiveDisabled,
               ),
               trailing: Text(status.syncMode.toUpperCase()),
             ),
             ListTile(
               dense: true,
               leading: const Icon(Icons.pending_actions),
-              title: const Text('Queued positions'),
+              title: Text(strings.statusQueuedPositions),
               trailing: Text(status.pendingPositionCount.toString()),
             ),
             ListTile(
               dense: true,
               leading: const Icon(Icons.cloud_done),
-              title: const Text('Last successful sync'),
+              title: Text(strings.statusLastSync),
               subtitle: Text(_formatLastSuccessfulSync(status)),
             ),
           ],
@@ -137,30 +172,38 @@ class _StatusScreenState extends State<StatusScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final busy = _refreshGate.isBusy;
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.statusTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: _refresh,
+            onPressed: busy ? null : _refresh,
           ),
           IconButton(
             icon: const Icon(Icons.share),
-            onPressed: _shareLogs,
+            onPressed: busy || _logs.isEmpty ? null : _shareLogs,
           ),
           IconButton(
             icon: const Icon(Icons.delete),
-            onPressed: _clearLogs,
+            onPressed: busy ? null : _clearLogs,
           ),
         ],
       ),
       body: Column(
         children: [
+          if (busy) const LinearProgressIndicator(),
           if (_refreshFailed)
-            const ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Status refresh failed. Displayed data may be stale.'),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text(strings.statusRefreshStale),
+            ),
+          if (_clearFailed)
+            ListTile(
+              leading: const Icon(Icons.error_outline),
+              title: Text(strings.statusClearFailed),
             ),
           _buildEnhancedStatus(),
           Expanded(

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -38,7 +39,19 @@ void main() {
     expect(bridge, contains('"lastSuccessfulSyncMillis"'));
     expect(service, contains('pendingPositionCount'));
     expect(service, contains('lastSuccessfulSyncMillis'));
-    expect(screen, contains('Queued positions'));
-    expect(screen, contains('Last successful sync'));
+    expect(screen, contains('strings.statusQueuedPositions'));
+    expect(screen, contains('strings.statusLastSync'));
+    expect(screen, contains('status.pendingPositionCount'));
+    expect(screen, contains('status.lastSuccessfulSyncMillis'));
+    final en = jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())
+        as Map<String, dynamic>;
+    final vi = jsonDecode(File('lib/l10n/app_vi.arb').readAsStringSync())
+        as Map<String, dynamic>;
+    expect(en['statusQueuedPositions'], 'Queued positions');
+    expect(en['statusLastSync'], 'Last successful sync');
+    expect(vi['statusQueuedPositions'], isNotEmpty);
+    expect(vi['statusLastSync'], isNotEmpty);
+    expect(vi['statusQueuedPositions'], isNot(en['statusQueuedPositions']));
+    expect(vi['statusLastSync'], isNot(en['statusLastSync']));
   });
 }

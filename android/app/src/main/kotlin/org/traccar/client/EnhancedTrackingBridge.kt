@@ -85,14 +85,8 @@ class EnhancedTrackingBridge(messenger: BinaryMessenger) {
     }
 
     private suspend fun getStatus(): Map<String, Any?> {
-        val tracker = sharedTracker()
-            ?: return mapOf(
-                "profile" to "default",
-                "syncMode" to "instant",
-                "adaptiveEnabled" to false,
-                "pendingPositionCount" to 0L,
-                "lastSuccessfulSyncMillis" to null,
-            )
+        // Unknown tracker state must not look like an empty durable queue.
+        val tracker = sharedTracker() ?: error("Tracker is not initialized")
         return mapOf(
             "profile" to tracker.profile.value.name.lowercase(),
             "syncMode" to tracker.config.smartSync.mode.name.lowercase(),

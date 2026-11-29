@@ -44,3 +44,22 @@ profiles may also alter effective sampling. Measure field behavior separately.
 
 This is a design gate; actual journal storage, SDK mutation, crash recovery
 and ACK delivery are unimplemented. Five Dart readback tests await CI.
+
+## Native pending journal increment
+
+Client a0a1ae8 introduces an isolated Android SQLiteOpenHelper journal,
+ConfigIntentJournal. It stores a single scoped pending intent (full nine-field
+baseline and allowlisted partial patch), with an increasing target revision.
+It rejects a second pending intent rather than replacing it, validates data
+when reading, and supports explicit discard only when the expected record
+matches. No preferences, SDK mutation, startup recovery, MethodChannel
+exposure or ACK is connected. The caller must provide actual scope/consent and
+serialize with all local writers before staging. Do not use the journal as
+authorization. A pending record on startup means recovery required, not
+permission to resume a mutation or start tracking.
+
+Three local Python tests exercise the exact native table DDL for uniqueness,
+revision/size constraints, rollback and reopen. These are SQLite schema tests,
+not Android instrumented tests of Kotlin validation, lifecycle or crash
+durability. Hosted compilation and real Android journal/recovery tests remain
+required. No automatic discard/overwrite or applied ACK.

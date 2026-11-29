@@ -22,6 +22,7 @@ class EnhancedTrackingBridge(messenger: BinaryMessenger) {
                             result.success(null)
                         }
                         "getStatus" -> result.success(getStatus())
+                        "getConfiguredSettings" -> result.success(getConfiguredSettings())
                         "syncNow" -> {
                             sharedTracker()?.syncNow()
                             result.success(null)
@@ -82,6 +83,23 @@ class EnhancedTrackingBridge(messenger: BinaryMessenger) {
         if (enhanced != current) {
             tracker.updateConfig(enhanced)
         }
+    }
+
+    // Base configured values, not motion-adjusted/effective sampling cadence.
+    // Do not expose identity, credentials, server URL or other settings.
+    private suspend fun getConfiguredSettings(): Map<String, Any> {
+        val config = sharedTracker()?.config ?: error("Tracker is not initialized")
+        return mapOf(
+            "accuracy" to config.location.accuracy.name.lowercase(),
+            "distance" to config.location.distanceMeters,
+            "interval" to config.location.intervalSeconds,
+            "heartbeat" to config.location.heartbeatIntervalSeconds,
+            "adaptive_tracking" to config.adaptiveTracking.enabled,
+            "sync_mode" to config.smartSync.mode.name.lowercase(),
+            "sync_batch_size" to config.smartSync.batchSize,
+            "sync_batch_interval" to config.smartSync.batchIntervalSeconds,
+            "heartbeat_max_age" to config.location.heartbeatMaxAgeSeconds,
+        )
     }
 
     private suspend fun getStatus(): Map<String, Any?> {

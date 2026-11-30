@@ -316,3 +316,17 @@ PNG screenshots of the disposable synthetic home/tracking/Status views
 in the existing evidence artifact, masking visible eight-digit synthetic
 identifier nodes. Raw UI trees and unredacted screenshot bytes are not
 uploaded. Screenshot capture remains pending its first hosted execution.
+
+### Screenshot capture attempt (2026-11-30)
+
+33037f4 passed Analyze, Flutter tests, APK build and all eleven native
+journal/recovery cases. [Build run 46419870583](https://github.com/minhtuancn/traccar-client/actions/runs/46419870583)
+failed only at UI smoke: home/tracking screenshots were captured but expected
+Status diagnostics were not observed. The second screenshot shows a dimmed
+Home view, consistent with an intervening modal (cause not yet proven).
+The next harness explicitly denies notification permission on the disposable
+API 35 emulator, reacquires navigation nodes after capture, retries only the
+exact visible Status button and records allowlisted observation flags.
+The same journal-absent and nine-field-match assertions remain mandatory.
+No app runtime or production change. Screenshots are available in the failed
+run's evidence artifact; Status capture remains pending.

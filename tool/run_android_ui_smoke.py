@@ -47,10 +47,15 @@ def redaction_regions(root):
     # Fresh offline installs generate an eight-digit synthetic device ID.
     # Mask any entire visible app node containing that identifier, even if
     # Flutter combines its text and label. No real fleet data enters this test.
-    return [bounds(node) for node in root.iter("node")
-            if node.get("package") == PACKAGE
-            and any(re.search(r"(?<![0-9])[0-9]{8}(?![0-9])", value)
-                    for value in labels(node))]
+    candidates = [bounds(node) for node in root.iter("node")
+                  if node.get("package") == PACKAGE
+                  and any(re.search(r"(?<![0-9])[0-9]{8}(?![0-9])", value)
+                          for value in labels(node))]
+    # Prefer smaller matching descendant regions when Flutter supplies them.
+    # Keep broad bounds when no narrower matching node exists.
+    return [r for r in candidates if not any(
+        q != r and r[0] <= q[0] and r[1] <= q[1] and
+        r[2] >= q[2] and r[3] >= q[3] for q in candidates)]
 
 
 def run():
@@ -83,7 +88,12 @@ def run():
         raise RuntimeError("Wi-Fi not disabled")
     log("offline_emulator=true")
     device("shell", "input", "keyevent", "82")
+    # Explicitly deny notifications on this disposable API 35 install so an
+    # asynchronous permission prompt cannot intercept the navigation tap.
     # No location permissions are granted and no location action is tapped.
+    permission = "android.permission.POST_NOTIFICATIONS"
+    device("shell", "pm", "revoke", PACKAGE, permission)
+    device("shell", "pm", "set-permission-flags", PACKAGE, permission, "user-set", "user-fixed")
     device("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=45)
 
     def tree():
@@ -114,6 +124,16 @@ def run():
         x, y = center(node)
         device("shell", "input", "tap", str(x), str(y))
 
+    def dismiss_permission(root):
+        deny = next((node for label in ("Don't allow", "Don’t allow")
+                     if (node := find_label(root, label, CONTROLLER)) is not None), None)
+        if deny is None:
+            return False
+        tap(deny)
+        log("permission_prompt_denied=true")
+        time.sleep(2)
+        return True
+
     def wait_for_status_button():
         deadline = time.monotonic() + 100
         while time.monotonic() < deadline:
@@ -121,11 +141,7 @@ def run():
                 root = tree()
             except (subprocess.SubprocessError, ET.ParseError):
                 continue
-            # Deny notification prompt only; never grant location permission.
-            deny = next((node for label in ("Don't allow", "Don’t allow")
-                         if (node := find_label(root, label, CONTROLLER)) is not None), None)
-            if deny is not None:
-                tap(deny)
+            if dismiss_permission(root):
                 continue
             if find_label(root, "ZalGps could not start. Close and reopen the app. Settings and queued positions have not been cleared.", {PACKAGE}) is not None:
                 raise RuntimeError("Application reported startup failure")
@@ -135,7 +151,9 @@ def run():
                 capture(root, "01-home.png")
             if button is not None:
                 capture(root, "02-tracking.png")
-                return button
+                # Capture may overlap an asynchronous UI transition. Never tap
+                # stale coordinates; let the caller reacquire the live node.
+                return
             # Scroll only if the application's home registration card is present.
             if find_label(root, "Register ZalGps device", {PACKAGE}) is not None:
                 scroll = next((n for n in root.iter("node")
@@ -146,25 +164,49 @@ def run():
             time.sleep(2)
         raise RuntimeError("Home status button not observed")
 
-    button = wait_for_status_button()
+    wait_for_status_button()
     log("home_status_button_observed=true")
-    tap(button)
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + 100
+    attempts = 0
+    seen_status = False
+    last_flags = None
     while time.monotonic() < deadline:
         try:
             root = tree()
         except (subprocess.SubprocessError, ET.ParseError):
             continue
-        # Flutter may combine title/subtitle into one semantics label.
+        if dismiss_permission(root):
+            continue
         visible = "\n".join(value for node in root.iter("node") if node.get("package") == PACKAGE
                             for value in labels(node))
-        if all(label in visible for label in ("Local configuration journal", "No journal created",
-               "Local settings / SDK comparison", "All nine configured values matched at last check")):
+        title = "Local configuration journal" in visible
+        comparison = "Local settings / SDK comparison" in visible
+        absent = "No journal created" in visible
+        matched = "All nine configured values matched at last check" in visible
+        different = "Configured values differ" in visible
+        unknown = "Not verified" in visible
+        flags = (title, comparison, absent, matched, different, unknown)
+        if flags != last_flags:
+            log("status_observations=" + ",".join(str(int(x)) for x in flags))
+            last_flags = flags
+        if title or comparison:
+            seen_status = True
+            if not (out / "ui-screenshots/03-status-observed.png").exists():
+                capture(root, "03-status-observed.png")
+        if title and comparison and absent and matched:
             capture(root, "03-status.png")
             log("journal_absent_observed=true")
             log("nine_configured_values_match_observed=true")
             log("ui_smoke=PASS")
             return
+        # Retry only the exact visible Home button, never arbitrary coordinates.
+        button = find_label(root, "Show status", {PACKAGE})
+        if not seen_status and button is not None and attempts < 4:
+            attempts += 1
+            tap(button)
+            log("status_navigation_attempt=" + str(attempts))
+            time.sleep(3)
+            continue
         time.sleep(2)
     raise RuntimeError("Expected fresh-install diagnostics not observed")
 

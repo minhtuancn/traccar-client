@@ -63,3 +63,14 @@ revision/size constraints, rollback and reopen. These are SQLite schema tests,
 not Android instrumented tests of Kotlin validation, lifecycle or crash
 durability. Hosted compilation and real Android journal/recovery tests remain
 required. No automatic discard/overwrite or applied ACK.
+
+## Recovery classifier checkpoint (2026-11-30)
+
+At b1995abb the read-only Dart classifier and native journal instrumentation
+compile passed hosted CI. It distinguishes unchanged, target observed, divergent,
+changed scope, active tracker and invalid inputs. Missing or malformed readback,
+invalid scope/revision and corrupt persisted data must fail closed. No outcome
+authorizes automatic rollback, apply, discard, ACK or tracking restart.
+Run the isolated Android journal tests on a disposable emulator before the
+next integration gate; helper reopen is not a full process-death test.
+The physical beta.6 upgrade and Stop/reboot/queue tests remain independent.

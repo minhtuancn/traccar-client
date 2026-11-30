@@ -71,6 +71,52 @@ class ConfigIntentJournalTest {
     }
 
     @Test
+    fun corruptedStoredPatchIsNotTreatedAsMissingOrDiscarded() {
+        journal.stage(intent())
+        journal.writableDatabase.execSQL(
+            "UPDATE pending_intent SET patch_json = ? WHERE singleton=1",
+            arrayOf<Any>("{\"tracking\":true}"),
+        )
+        try {
+            journal.pending()
+            fail("corrupted intent unexpectedly accepted")
+        } catch (_: IllegalArgumentException) {
+            // Unknown fields fail closed; do not clear the recovery record.
+        }
+        try {
+            journal.discardMatching(intent())
+            fail("corrupted intent unexpectedly discarded")
+        } catch (_: IllegalArgumentException) {
+            // An explicit future recovery path is required.
+        }
+        journal.writableDatabase.rawQuery(
+            "SELECT count(*) FROM pending_intent", null,
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(1, cursor.getInt(0))
+        }
+    }
+
+    @Test
+    fun invalidScopeAndRevisionDoNotPersist() {
+        val invalid = listOf(
+            intent().copy(scopeEpoch = -1L),
+            intent().copy(scopeEpoch = 9007199254740992L),
+            intent().copy(baseRevision = -1L),
+            intent().copy(revision = 1L),
+            intent().copy(revision = 9007199254740992L),
+        )
+        for (candidate in invalid) {
+            try {
+                journal.stage(candidate)
+                fail("invalid scope or revision unexpectedly accepted")
+            } catch (_: IllegalArgumentException) {
+            }
+            assertNull(journal.pending())
+        }
+    }
+
+    @Test
     fun malformedOrForbiddenIntentsDoNotPersist() {
         for (patch in listOf(
             mapOf<String, Any>("tracking" to true),

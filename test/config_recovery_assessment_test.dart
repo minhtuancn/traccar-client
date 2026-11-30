@@ -10,14 +10,17 @@ void main() {
   final target = {...baseline, 'interval': 60};
   final patch = {'schema': 1, 'revision': 2, 'settings': {'interval': 60}};
   ConfigRecoveryState assess({
-    int epoch = 7, int revision = 1, bool consent = true, bool stopped = true,
+    int epoch = 7, int revision = 1, int baseRevision = 1,
+    bool consent = true, bool stopped = true,
+    bool missingStored = false, bool missingSdk = false,
     Map<String, Object?>? stored, Map<String, Object?>? sdk,
     Object? proposal,
   }) => ConfigRecoveryAssessment.assess(
-    intentEpoch: 7, baseRevision: 1, currentEpoch: epoch,
+    intentEpoch: 7, baseRevision: baseRevision, currentEpoch: epoch,
     currentRevision: revision, consent: consent, explicitlyStopped: stopped,
     baseline: baseline, payload: proposal ?? patch,
-    preferences: stored ?? baseline, sdk: sdk ?? baseline,
+    preferences: missingStored ? null : (stored ?? baseline),
+    sdk: missingSdk ? null : (sdk ?? baseline),
   );
 
   test('no mutation observed is distinct from an observed target', () {
@@ -49,6 +52,21 @@ void main() {
     }), ConfigRecoveryState.invalid);
     expect(assess(stored: {...baseline, 'id': 'synthetic'}),
         ConfigRecoveryState.invalid);
+  });
+
+  test('missing preference or SDK snapshots are never assumed unchanged', () {
+    expect(assess(missingStored: true), ConfigRecoveryState.invalid);
+    expect(assess(missingSdk: true), ConfigRecoveryState.invalid);
+    expect(assess(missingStored: true, missingSdk: true),
+        ConfigRecoveryState.invalid);
+  });
+
+  test('invalid scope and revision numbers fail closed before comparison', () {
+    for (final invalid in [-1, 9007199254740992]) {
+      expect(assess(epoch: invalid), ConfigRecoveryState.invalid);
+      expect(assess(revision: invalid), ConfigRecoveryState.invalid);
+      expect(assess(baseRevision: invalid), ConfigRecoveryState.invalid);
+    }
   });
 
   test('no-op does not become an applied acknowledgement', () {

@@ -168,3 +168,15 @@ at 0b13267 passed on run 46246163819 attempt 2 without changing the SDK pin.
 Post-candidate reference transaction tests at 91d9a4e: 16/16 tool tests
 including six new synthetic SQLite transaction tests passed locally; latest
 hosted CI still required. No live apply or Android atomicity claim.
+
+### P2 isolated Android journal checkpoint (2026-11-30)
+
+PR #7 exact head `b1995abb3345c3597e14fbb6ce19fda576dddbb1` passed
+[Android Build](https://github.com/minhtuancn/traccar-client/actions/runs/46328981182)
+and [Flutter Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46328981277).
+The Build workflow compiles Android instrumentation tests but does not execute
+them on a device/emulator. Treat compilation, Dart tests and Python tests as
+separate from native journal execution, process-death recovery and physical
+acceptance. The recovery classifier is read-only; targetObserved is not an ACK.
+The beta.6 signed draft is unchanged. No live configuration apply or network
+endpoint is enabled.

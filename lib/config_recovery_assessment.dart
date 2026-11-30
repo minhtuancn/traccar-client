@@ -25,8 +25,11 @@ class ConfigRecoveryAssessment {
     required Map<String, Object?>? preferences,
     required Map<String, Object?>? sdk,
   }) {
+    const maxRevision = 9007199254740991;
     if (intentEpoch < 0 || currentEpoch < 0 ||
-        intentEpoch > 9007199254740991 || currentEpoch > 9007199254740991) {
+        intentEpoch > maxRevision || currentEpoch > maxRevision ||
+        baseRevision < 0 || currentRevision < 0 ||
+        baseRevision > maxRevision || currentRevision > maxRevision) {
       return ConfigRecoveryState.invalid;
     }
     if (!consent || currentEpoch != intentEpoch ||

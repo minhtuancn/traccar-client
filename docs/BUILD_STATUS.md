@@ -199,3 +199,12 @@ before starting the emulator because adb was unavailable on PATH. Install
 platform-tools explicitly using the selected SDK, resolve absolute adb and
 avdmanager paths, and retain setup logs even if boot never starts.
 No native journal execution evidence was produced by the failed run.
+
+Second emulator attempt at b2ab4c8: [run 46352414333](https://github.com/minhtuancn/traccar-client/actions/runs/46352414333)
+installed platform-tools and API 35 image successfully. Retained emulator log
+reports Unknown AVD name and missing AVD ini; the adb wait then timed out (124).
+Use one explicit temporary AVD home for legacy avdmanager and modern emulator,
+an explicit Pixel hardware profile/path, and verify ini/config and emulator
+AVD listing before starting. Check process liveness and report emulator logs
+on boot failure rather than waiting on an exited emulator.
+No instrumentation tests executed yet.

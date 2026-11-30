@@ -35,8 +35,23 @@ test -r /dev/kvm && test -w /dev/kvm
 # Require an isolated runner with no attached devices.
 "$adb" start-server
 [[ "$( "$adb" devices | awk 'NR>1 && NF {print $1}')" == "" ]]
-"$avdmanager_bin" create avd --name "$avd" --package "$image" --force <<< no
-"$sdk/emulator/emulator" -avd "$avd" -port 5554 -no-window -no-audio \
+# Match both legacy avdmanager and modern emulator directory resolution.
+# Keep the disposable AVD outside the uploaded evidence directory.
+export ANDROID_SDK_HOME="$RUNNER_TEMP/zalgps-android-home"
+export ANDROID_USER_HOME="$ANDROID_SDK_HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+echo "AVD home: $ANDROID_AVD_HOME"
+"$avdmanager_bin" create avd --name "$avd" --package "$image" \
+  --device pixel --path "$ANDROID_AVD_HOME/$avd.avd" --force <<< no
+# A successful avdmanager exit is not proof the emulator can find the AVD.
+ls -la "$ANDROID_AVD_HOME"
+test -s "$ANDROID_AVD_HOME/$avd.ini"
+test -s "$ANDROID_AVD_HOME/$avd.avd/config.ini"
+grep -Fx "path=$ANDROID_AVD_HOME/$avd.avd" "$ANDROID_AVD_HOME/$avd.ini"
+emulator="$sdk/emulator/emulator"
+"$emulator" -list-avds | tee "$out/avd-list.txt" | grep -Fx "$avd"
+"$emulator" -avd "$avd" -port 5554 -no-window -no-audio \
   -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -no-metrics \
   >"$out/emulator.log" 2>&1 &
 emulator_pid=$!
@@ -45,8 +60,23 @@ cleanup() {
   kill "$emulator_pid" 2>/dev/null || true
 }
 trap cleanup EXIT
-timeout 240 "$adb" -s "$serial" wait-for-device
-timeout 240 bash -c 'until [[ "$("$1" -s "$2" shell getprop sys.boot_completed | tr -d "\r")" == 1 ]] && "$1" -s "$2" shell cmd package list packages >/dev/null 2>&1; do sleep 3; done' _ "$adb" "$serial"
+# Fail immediately if the emulator exits; wait only for a live process.
+deadline=$((SECONDS + 360))
+until [[ "$(timeout 10 "$adb" -s "$serial" get-state 2>/dev/null || true)" == device ]] &&
+      [[ "$(timeout 10 "$adb" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == 1 ]] &&
+      timeout 10 "$adb" -s "$serial" shell cmd package list packages >/dev/null 2>&1; do
+  if ! kill -0 "$emulator_pid" 2>/dev/null; then
+    echo "Emulator exited before boot" >&2
+    tail -80 "$out/emulator.log" >&2
+    exit 1
+  fi
+  if (( SECONDS >= deadline )); then
+    echo "Emulator boot timed out" >&2
+    tail -80 "$out/emulator.log" >&2
+    exit 1
+  fi
+  sleep 3
+done
 [[ "$("$adb" -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
 # Tests use synthetic local SQLite only; don't start the activity or enroll.
 "$adb" -s "$serial" shell svc wifi disable

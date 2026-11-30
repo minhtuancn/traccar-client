@@ -395,3 +395,19 @@ PR b809822 Android Build and Flutter Analyze passed. The first iOS unsigned
 build failed only at the Crashlytics symbol phase (missing flutterfire).
 The next patch skips this upload on Simulator only, not on device builds.
 See IOS_READINESS; the new iOS CI result remains pending.
+
+### Device dashboard increment
+
+Development PR 7c877e9 Android Build 46455767104 and Analyze 46455767099
+passed; iOS run 46455767088 attempt 1 was cancelled, rerun queued.
+A read-only dashboard accessible from the Home app bar now displays
+observed tracking, configured server scheme (not reachability), Android
+validated network, SDK queue/last sync, foreground/background location
+permission, location services, battery level and power saver. Unknown or
+malformed data is not treated as false/healthy. The new native method
+does not request permissions or change tracking, settings or server data.
+Added ACCESS_NETWORK_STATE normal permission for network observation.
+Tests include decoder cases and a Flutter widget test; the hosted offline
+UI smoke now requires dashboard navigation and retains 04-dashboard.png.
+New CI has not yet executed. iOS native diagnostics are not implemented;
+only shared tracking and URL fields are available there.

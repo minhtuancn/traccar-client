@@ -51,3 +51,13 @@ The simulator-only guard skips this network upload for iphonesimulator
 while preserving the existing physical-device/release build behavior.
 A new unsigned simulator build is required to verify the fix. There is
 still no signed IPA, device GPS evidence or Apple distribution approval.
+
+### Follow-up
+
+Run 46455767088 attempt 1 was cancelled without available job logs; attempt
+2 was requested and queued. No new iOS build result is established.
+The shared device dashboard now uses a read-only TrackingDiagnosticsPort.
+On iOS only shared SDK tracking state and configured URL classification are
+read; Android native queue, battery, permission and network observations
+remain unknown on iOS. This is a capability boundary, not feature parity.
+Apple signing and physical iPhone acceptance remain BLOCKED.

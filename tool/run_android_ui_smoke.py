@@ -200,8 +200,7 @@ def run(*, signed=False):
             capture(root, "03-status.png")
             log("journal_absent_observed=true")
             log("nine_configured_values_match_observed=true")
-            log("ui_smoke=PASS")
-            return
+            break
         # Retry only the exact visible Home button, never arbitrary coordinates.
         button = find_label(root, "Show status", {PACKAGE})
         if not seen_status and button is not None and attempts < 4:
@@ -211,7 +210,36 @@ def run(*, signed=False):
             time.sleep(3)
             continue
         time.sleep(2)
-    raise RuntimeError("Expected fresh-install diagnostics not observed")
+    else:
+        raise RuntimeError("Expected fresh-install diagnostics not observed")
+
+    # Check the new read-only dashboard without touching Start, SOS or enrollment.
+    device("shell", "input", "keyevent", "4")
+    deadline = time.monotonic() + 90
+    attempts = 0
+    while time.monotonic() < deadline:
+        try:
+            root = tree()
+        except (subprocess.SubprocessError, ET.ParseError):
+            continue
+        if dismiss_permission(root):
+            continue
+        visible = "\n".join(value for node in root.iter("node")
+                            if node.get("package") == PACKAGE for value in labels(node))
+        if all(label in visible for label in ("Device diagnostics",
+                "Server transport", "Validated internet", "Observed at", "HTTPS")):
+            capture(root, "04-dashboard.png")
+            log("dashboard_observed=true")
+            log("ui_smoke=PASS")
+            return
+        button = find_label(root, "Device diagnostics", {PACKAGE})
+        if button is not None and "Server transport" not in visible and attempts < 4:
+            tap(button)
+            attempts += 1
+            time.sleep(3)
+            continue
+        time.sleep(2)
+    raise RuntimeError("Expected dashboard observations not visible")
 
 
 if __name__ == "__main__":

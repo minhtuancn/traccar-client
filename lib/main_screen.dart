@@ -7,6 +7,7 @@ import 'package:traccar_client/main.dart';
 import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/preferences.dart';
 
+import 'device_dashboard_screen.dart';
 import 'geolocation_service.dart';
 import 'l10n/app_localizations.dart';
 import 'settings_screen.dart';
@@ -374,6 +375,14 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     return Scaffold(
       appBar: AppBar(
         title: const Text('ZalGps'),
+        actions: [
+          IconButton(
+            tooltip: AppLocalizations.of(context)!.dashboardTitle,
+            icon: const Icon(Icons.monitor_heart_outlined),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const DeviceDashboardScreen())),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),

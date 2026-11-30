@@ -1,0 +1,116 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import 'device_diagnostics.dart';
+import 'l10n/app_localizations.dart';
+import 'status_refresh_gate.dart';
+
+class DeviceDashboardScreen extends StatefulWidget {
+  const DeviceDashboardScreen({super.key, this.port});
+  final TrackingDiagnosticsPort? port;
+
+  @override
+  State<DeviceDashboardScreen> createState() => _DeviceDashboardScreenState();
+}
+
+class _DeviceDashboardScreenState extends State<DeviceDashboardScreen> {
+  late final TrackingDiagnosticsPort _port = widget.port ?? SdkTrackingDiagnostics();
+  final _gate = StatusRefreshGate();
+  DeviceDiagnostics _snapshot = const DeviceDiagnostics();
+  DateTime? _observedAt;
+  Timer? _slow;
+  bool _delayed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    _slow?.cancel();
+    _gate.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    if (!mounted || _gate.isBusy) return;
+    try {
+      await _gate.run(() async {
+        setState(() {
+          _delayed = false;
+          _observedAt = null;
+          _snapshot = const DeviceDiagnostics();
+        });
+        _slow = Timer(const Duration(seconds: 10), () {
+          if (mounted) setState(() => _delayed = true);
+        });
+        final value = await _port.read();
+        if (!mounted) return;
+        setState(() {
+          _snapshot = value;
+          _observedAt = DateTime.now();
+          _delayed = false;
+        });
+      });
+    } catch (_) {
+      if (mounted) setState(() => _delayed = true);
+    } finally {
+      _slow?.cancel();
+      if (mounted) setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final d = _snapshot;
+    final observed = _observedAt;
+    final sync = d.enhanced;
+    String flag(bool? value, String yes, String no) =>
+        value == null ? s.dashboardUnknown : value ? yes : no;
+    Widget item(IconData icon, String name, String value, {String? detail}) =>
+        ListTile(leading: Icon(icon), title: Text(name), subtitle: detail == null
+            ? null : Text(detail), trailing: Text(value, textAlign: TextAlign.end));
+    return Scaffold(
+      appBar: AppBar(title: Text(s.dashboardTitle), actions: [
+        IconButton(tooltip: s.dashboardRefresh, onPressed: _gate.isBusy ? null : _refresh,
+            icon: const Icon(Icons.refresh)),
+      ]),
+      body: ListView(padding: const EdgeInsets.all(12), children: [
+        if (_gate.isBusy) const LinearProgressIndicator(),
+        if (_delayed) Text(s.statusRefreshStale),
+        Text(observed == null ? s.dashboardUnknown
+            : '${s.dashboardObserved}: ${DateFormat('HH:mm:ss').format(observed)}'),
+        Card(child: Column(children: [
+          item(Icons.route, s.trackingLabel, flag(d.tracking, s.dashboardOn, s.dashboardOff)),
+          item(Icons.cloud, s.dashboardServerSecurity,
+              flag(d.secureServer, 'HTTPS', 'HTTP'), detail: s.dashboardNotReachability),
+          item(Icons.wifi, s.dashboardNetwork, flag(d.validatedNetwork, s.dashboardOn, s.dashboardOff),
+              detail: s.dashboardNetworkHint),
+          item(Icons.pending_actions, s.statusQueuedPositions,
+              sync?.pendingPositionCount.toString() ?? s.dashboardUnknown),
+          item(Icons.sync, s.statusLastSync, sync == null ? s.dashboardUnknown
+              : sync.lastSuccessfulSyncMillis == null ? s.statusNever
+              : DateFormat('MM-dd HH:mm').format(DateTime.fromMillisecondsSinceEpoch(sync.lastSuccessfulSyncMillis!))),
+        ])),
+        Card(child: Column(children: [
+          item(Icons.location_on, s.dashboardLocationService,
+              flag(d.locationEnabled, s.dashboardOn, s.dashboardOff)),
+          item(Icons.gps_fixed, s.dashboardLocationPermission,
+              flag(d.locationPermission, s.dashboardGranted, s.dashboardNotGranted)),
+          item(Icons.location_searching, s.dashboardBackgroundPermission,
+              flag(d.backgroundPermission, s.dashboardGranted, s.dashboardNotGranted)),
+          item(Icons.battery_std, s.dashboardBattery, d.batteryPercent == null
+              ? s.dashboardUnknown : '${d.batteryPercent}%'),
+          item(Icons.battery_saver, s.dashboardPowerSaving,
+              flag(d.powerSaving, s.dashboardOn, s.dashboardOff)),
+        ])),
+        Text(s.dashboardReadOnlyNotice),
+      ]),
+    );
+  }
+}

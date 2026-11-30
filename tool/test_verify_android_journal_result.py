@@ -1,6 +1,8 @@
 import unittest
 
-from verify_android_journal_result import CLASS, EXPECTED, verify
+from verify_android_journal_result import (
+    CLASS, EXPECTED, PROCESS_CLASS, PROCESS_EXPECTED, verify,
+)
 
 
 def transcript():
@@ -45,3 +47,24 @@ class JournalResultTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 verify(output)
+
+
+class ProcessDeathResultTests(unittest.TestCase):
+    def test_only_exact_recovery_case_can_pass(self):
+        output = "\n".join([
+            f"INSTRUMENTATION_STATUS: class={PROCESS_CLASS}",
+            "INSTRUMENTATION_STATUS: test=recoverInNewProcess",
+            "INSTRUMENTATION_STATUS_CODE: 1",
+            f"INSTRUMENTATION_STATUS: class={PROCESS_CLASS}",
+            "INSTRUMENTATION_STATUS: test=recoverInNewProcess",
+            "INSTRUMENTATION_STATUS_CODE: 0",
+            "OK (1 test)", "INSTRUMENTATION_CODE: -1",
+        ])
+        verify(output, PROCESS_CLASS, PROCESS_EXPECTED)
+        for bad in (
+            output.replace("recoverInNewProcess", "stageAndHold"),
+            output.replace("STATUS_CODE: 0", "STATUS_CODE: -3"),
+            output.replace("OK (1 test)", "OK (0 tests)"),
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify(bad, PROCESS_CLASS, PROCESS_EXPECTED)

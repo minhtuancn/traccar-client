@@ -1,4 +1,5 @@
 """Fail closed unless every expected isolated instrumentation test passed."""
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -14,7 +15,11 @@ EXPECTED = {
 }
 
 
-def verify(output: str) -> None:
+PROCESS_CLASS = "org.traccar.client.ConfigIntentProcessDeathTest"
+PROCESS_EXPECTED = {"recoverInNewProcess"}
+
+
+def verify(output: str, test_class=CLASS, expected=EXPECTED) -> None:
     fields = {}
     started = set()
     passed = set()
@@ -25,7 +30,7 @@ def verify(output: str) -> None:
         elif line.startswith("INSTRUMENTATION_STATUS_CODE: "):
             code = line.removeprefix("INSTRUMENTATION_STATUS_CODE: ").strip()
             name = fields.get("test")
-            if fields.get("class") != CLASS or name not in EXPECTED:
+            if fields.get("class") != test_class or name not in expected:
                 raise ValueError("Unexpected instrumentation status")
             if code == "1" and name not in started:
                 started.add(name)
@@ -34,19 +39,25 @@ def verify(output: str) -> None:
             else:
                 raise ValueError("Failed, skipped or duplicate instrumentation test")
             fields = {}
-    if started != EXPECTED or passed != EXPECTED:
+    if started != expected or passed != expected:
         raise ValueError("Instrumentation test coverage incomplete")
     if re.findall(r"^INSTRUMENTATION_CODE: (.*)$", output, re.M) != ["-1"]:
         raise ValueError("Instrumentation did not finish successfully")
-    if not re.search(r"^OK \(" + str(len(EXPECTED)) + r" tests\)$", output, re.M):
+    if not re.search(r"^OK \(" + str(len(expected)) + (r" test\)$" if len(expected) == 1 else r" tests\)$"), output, re.M):
         raise ValueError("Missing successful runner summary")
     if re.search(r"FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED", output):
         raise ValueError("Instrumentation reported failure")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("result", type=Path)
+    parser.add_argument("--process-death", action="store_true")
+    args = parser.parse_args()
+    test_class = PROCESS_CLASS if args.process_death else CLASS
+    expected = PROCESS_EXPECTED if args.process_death else EXPECTED
     try:
-        verify(Path(sys.argv[1]).read_text())
-    except (ValueError, OSError, IndexError) as exc:
+        verify(args.result.read_text(), test_class, expected)
+    except (ValueError, OSError) as exc:
         sys.exit(str(exc))
-    print(f"Verified {len(EXPECTED)} isolated Android journal tests")
+    print(f"Verified {len(expected)} isolated Android journal tests")

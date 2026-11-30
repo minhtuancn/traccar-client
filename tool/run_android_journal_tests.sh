@@ -91,3 +91,6 @@ timeout 180 "$adb" -s "$serial" shell am instrument -w -r \
   org.traccar.client.test/androidx.test.runner.AndroidJUnitRunner \
   | tee "$out/instrumentation.txt"
 python3 tool/verify_android_journal_result.py "$out/instrumentation.txt"
+
+# Only after all six baseline tests have passed.
+./tool/run_android_journal_process_death.sh

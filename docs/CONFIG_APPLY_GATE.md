@@ -74,3 +74,20 @@ authorizes automatic rollback, apply, discard, ACK or tracking restart.
 Run the isolated Android journal tests on a disposable emulator before the
 next integration gate; helper reopen is not a full process-death test.
 The physical beta.6 upgrade and Stop/reboot/queue tests remain independent.
+
+## Isolated process-death harness — prepared, not verified
+
+The next local increment adds a dedicated instrumented test class using a
+random synthetic journal filename. After a durable stage and readback, the
+test leaves SQLite open and writes a PID readiness marker. The host confirms
+the process is alive, force-stops only the disposable emulator app, confirms
+the process stopped, and runs recovery in a different process. Recovery checks
+the exact pending record and matching-discard rules before removing only the
+synthetic database. The deliberately interrupted stage is not counted as a
+passing instrumentation test. The recovery runner must report the exact test.
+
+This proves persistence across process termination AFTER the committed
+journal stage if the hosted run passes; it does not establish interruption
+during SQLite commit, power-loss durability, actual SDK mutation, consent
+or tracking invariants. No production apply/ACK is wired. Do not integrate
+until the existing six-test emulator gate has passed.

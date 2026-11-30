@@ -411,3 +411,20 @@ Tests include decoder cases and a Flutter widget test; the hosted offline
 UI smoke now requires dashboard navigation and retains 04-dashboard.png.
 New CI has not yet executed. iOS native diagnostics are not implemented;
 only shared tracking and URL fields are available there.
+
+### Cross-platform dashboard baseline and activation QR
+
+7ca6f880b161f27c06f87c7e3fedd84b6c02f5c3 passed Android Build
+46461960026, Flutter Analyze 46461960580, and unsigned iOS Build
+46461960095. Downloaded Android evidence confirms dashboard_observed=true
+and ui_smoke=PASS; 04-dashboard.png retained. The iOS simulator zip
+checksum passed. No iOS runtime smoke or screenshot yet.
+
+The next increment adds a distinct activation-only scanner flow. The raw
+43-character opaque provisioning code is validated using the same parser
+in the manual dialog and service. QR scanning only fills the masked code
+field; explicit registration confirmation is still required. No URL,
+device ID or arbitrary settings can be supplied by this QR mode.
+Existing configuration QR behavior is not modified except for safely
+ignoring an empty barcode list. Android camera/registration field tests
+and new CI remain pending; no network enrollment was performed.

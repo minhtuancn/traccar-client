@@ -57,3 +57,12 @@ python3 -m unittest -v
 Physical Android device and real Traccar enrollment tests are required before public release.
 
 The suite includes loopback HTTP integration tests with temporary SQLite and a fake Traccar upstream; it never calls the production Traccar server. Run from the provisioning directory.
+
+### Activation QR payload (client development)
+
+Encode only the exact opaque activation code (43 base64url characters,
+without padding) issued by the existing operator flow. Do not embed a
+URL, device ID or other configuration data. Treat the QR as a secret;
+do not publish or log it. The Android Client activation dialog requires
+an explicit registration confirmation after scanning. This format does
+not change the existing API contract. Physical camera acceptance pending.

@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'activation_code.dart';
 import 'configuration_service.dart';
 import 'geolocation_service.dart';
 import 'preferences.dart';
@@ -65,7 +66,7 @@ class ProvisioningService {
         await GeolocationService.tracker.isTracking()) {
       throw StateError('Enrollment is only available before manual tracking');
     }
-    if (!RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(code)) {
+    if (ActivationCode.parse(code) == null) {
       throw const FormatException('Invalid activation code');
     }
     final model = await _deviceInfo.invokeMethod<String>('model') ?? 'Android';

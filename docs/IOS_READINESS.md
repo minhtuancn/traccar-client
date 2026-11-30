@@ -61,3 +61,10 @@ On iOS only shared SDK tracking state and configured URL classification are
 read; Android native queue, battery, permission and network observations
 remain unknown on iOS. This is a capability boundary, not feature parity.
 Apple signing and physical iPhone acceptance remain BLOCKED.
+
+### Unsigned simulator build verified
+
+7ca6f88 passed [iOS Build](https://github.com/minhtuancn/traccar-client/actions/runs/46461960095).
+The zip checksum was independently verified. This confirms compilation and
+packaging only. No simulator launch/UI screenshot, physical GPS, signed
+IPA or TestFlight has been verified. iOS enrollment remains disabled.

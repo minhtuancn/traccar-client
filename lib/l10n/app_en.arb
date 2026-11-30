@@ -101,5 +101,7 @@
   "dashboardBackgroundPermission": "Background location",
   "dashboardBattery": "Battery level",
   "dashboardPowerSaving": "Power saver",
-  "dashboardReadOnlyNotice": "Read-only snapshot. Unknown values are not evidence of a problem or a healthy device. Use system settings to review permissions; no tracking or settings changes are made here."
+  "dashboardReadOnlyNotice": "Read-only snapshot. Unknown values are not evidence of a problem or a healthy device. Use system settings to review permissions; no tracking or settings changes are made here.",
+  "enrollScanCode": "Scan activation QR",
+  "enrollQrReview": "Scan or enter the activation code, then confirm registration. Scanning alone does not register or start tracking."
 }

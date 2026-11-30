@@ -7,7 +7,9 @@ import 'package:traccar_client/main.dart';
 import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/preferences.dart';
 
+import 'activation_code.dart';
 import 'device_dashboard_screen.dart';
+import 'qr_code_screen.dart';
 import 'geolocation_service.dart';
 import 'l10n/app_localizations.dart';
 import 'settings_screen.dart';
@@ -64,39 +66,66 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     if (!await PasswordService.authenticate(context) || !mounted) return;
     final localizations = AppLocalizations.of(context)!;
     var enteredCode = "";
+    var fieldGeneration = 0;
     final code = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(linkExisting ? localizations.enrollLinkExisting : localizations.enrollTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(linkExisting ? localizations.enrollLinkDescription : localizations.enrollNewDescription),
-            TextField(
-              onChanged: (value) => enteredCode = value,
-              obscureText: true,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: InputDecoration(labelText: localizations.activationCodeLabel),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, updateDialog) => AlertDialog(
+          title: Text(linkExisting ? localizations.enrollLinkExisting : localizations.enrollTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(linkExisting ? localizations.enrollLinkDescription : localizations.enrollNewDescription),
+                TextFormField(
+                  key: ValueKey(fieldGeneration),
+                  initialValue: enteredCode,
+                  onChanged: (value) {
+                    enteredCode = value;
+                    updateDialog(() {});
+                  },
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(labelText: localizations.activationCodeLabel),
+                ),
+                TextButton.icon(
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: Text(localizations.enrollScanCode),
+                  onPressed: () async {
+                    final scanned = await Navigator.push<String>(
+                      dialogContext,
+                      MaterialPageRoute(builder: (_) => const QrCodeScreen(activationOnly: true)),
+                    );
+                    if (!dialogContext.mounted || ActivationCode.parse(scanned) == null) return;
+                    updateDialog(() {
+                      enteredCode = scanned!;
+                      fieldGeneration++;
+                    });
+                  },
+                ),
+                Text(localizations.enrollQrReview),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(localizations.cancelButton),
+            ),
+            FilledButton(
+              onPressed: ActivationCode.parse(enteredCode.trim()) == null
+                  ? null : () => Navigator.pop(dialogContext, enteredCode.trim()),
+              child: Text(localizations.enrollButton),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(localizations.cancelButton),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, enteredCode.trim()),
-            child: Text(localizations.enrollButton),
-          ),
-        ],
       ),
     );
-    if (!mounted || code == null || code.isEmpty) return;
+    if (!mounted || ActivationCode.parse(code) == null) return;
     setState(() => enrolling = true);
     try {
-      await ProvisioningService.enroll(code, linkExisting: linkExisting);
+      await ProvisioningService.enroll(code!, linkExisting: linkExisting);
       messengerKey.currentState?.showSnackBar(
         SnackBar(content: Text(localizations.enrollSuccess)),
       );

@@ -124,10 +124,10 @@ or promote a candidate to make a test pass. See DEPLOYMENT_RUNBOOK.
 | --- | --- | --- |
 | 1. Android beta.7 on Samsung | BLOCKED: no connected physical Android in development host; signed lab artifact verified | Operator tests on one authorized phone |
 | 2. Same-key upgrade and preservation | Certificate continuity PASS in lab; actual upgrade and data preservation NOT VERIFIED | Compare ID/settings/queue before and after, no uninstall or clear data |
-| 3. iOS simulator and UI | Build fix 7c877e9; run 46455767088 attempt 2 queued after cancelled job with no logs | Successful unsigned build first, then isolated simulator UI runtime/screenshots |
-| 4. Dashboard and self-diagnostics | Implemented read-only Android native observations and shared Flutter UI, CI pending | Verify actual UI + screenshot on hosted Android; explicit unknown values on unsupported platforms |
+| 3. iOS simulator and UI | Unsigned build PASS at 7ca6f88 (46461960095), artifact checksum verified | Isolated simulator UI runtime/screenshots still pending |
+| 4. Dashboard and self-diagnostics | Android UI smoke PASS at 7ca6f88 (46461960026), 04-dashboard.png retained | Verify native iOS observations and physical usability |
 | 5. SDK interface | Initial read-only TrackingDiagnosticsPort, Android adapter, shared base tracking state; full iOS native capabilities not implemented | Define/test capabilities before enabling platform-specific operations |
-| 6. QR enrollment and profiles | Pending; preserve existing enrollment and configuration ownership | Strict code parsing, explicit review, no silent activation/tracking or identity change |
+| 6. QR enrollment and profiles | Android activation QR implemented with explicit review, CI pending; profiles pending | Real camera test, profiles with review and validated settings ownership; iOS enrollment remains disabled |
 | 7. Go V2 control plane | BLOCKED: server AUTH-01/API-01/CTRL-02 still TODO | Single authorized management API and staging contract tests |
 | 8. Apple signing / TestFlight | BLOCKED: no Apple Developer membership/signing credentials supplied | Authorized bundle ID/team, Firebase/APNs, signing and physical acceptance |
 

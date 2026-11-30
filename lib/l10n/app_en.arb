@@ -79,5 +79,9 @@
   "statusJournalAbsent": "No journal created",
   "statusJournalEmpty": "No pending record observed",
   "statusJournalPending": "Pending record — recovery required",
-  "statusJournalUnknown": "Unavailable or invalid; do not assume healthy"
+  "statusJournalUnknown": "Unavailable or invalid; do not assume healthy",
+  "statusConfigConsistency": "Local settings / SDK comparison",
+  "statusConfigMatched": "All nine configured values matched at last check",
+  "statusConfigDifferent": "Configured values differ — review settings",
+  "statusConfigUnknown": "Not verified — missing, busy or invalid observation"
 }

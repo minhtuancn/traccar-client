@@ -276,3 +276,20 @@ inspection does not create a missing database, returns absent/empty/pending/
 unknown, validates stored intent, and exposes no values or mutation methods.
 New Kotlin and Dart tests are pending hosted CI. No remote configuration
 apply, ACK or live Go control-plane integration is enabled.
+
+### Android journal UI baseline — PASS (2026-11-30)
+
+Exact 8b3cae8abc51e8a4cf0c2bd3cf3b1ea716e5d6bd passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46386785514)
+and [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46386785511).
+Downloaded artifacts, independently verified eight base journal tests plus
+three distinct recovery transcripts (all three stage processes stopped),
+and matched the debug APK checksum. This verifies native inspection behavior,
+not an on-device UI walkthrough. Public HTTPS provisioning health/readiness
+returned 200; no enrollment or production mutation was performed.
+
+Next runtime increment reads persisted preferences using the same Android
+backend without modifying the shared cache, reads the configured native SDK,
+then rechecks preferences and the main-isolate operation generation. Missing,
+unstable or malformed data is unknown, not an assumed match. No automatic
+repair or ACK. New Dart/UI changes await hosted CI and device acceptance.

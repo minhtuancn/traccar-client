@@ -4,11 +4,11 @@ ZalGps is based on the official [Traccar Client](https://www.traccar.org/client)
 
 ## Current beta
 
-**Android beta candidate:** `10.2.0-beta.5+163` (2026-11-27). Signed build and backend verification passed; physical-device acceptance is pending. The latest public signed beta remains beta.3.
+**Android signed candidate:** `10.2.0-beta.6+164` (2026-11-29), immutable draft. The latest public signed beta remains beta.3. Beta.5 has operator-confirmed functional use on two Samsung phones; full field acceptance remains pending. Development PR #7 contains newer code not included in the signed draft.
 
 ZalGps branding (new app name and launcher icon) is included alongside the resilient-tracking stack. The beta includes managed-device watchdog/recovery, fresh-position heartbeat, adaptive tracking profiles, Smart Sync, and durable queue telemetry.
 
-See [`CHANGELOG.md`](CHANGELOG.md) for release changes, [`docs/BETA_RELEASE.md`](docs/BETA_RELEASE.md) for installation/validation guidance, and [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md) for exact CI and artifact evidence. Download the signed beta.5 draft using an authorized maintainer account from [GitHub Releases](https://github.com/minhtuancn/traccar-client/releases).
+See [`CHANGELOG.md`](CHANGELOG.md) for release changes, [`docs/BETA_RELEASE.md`](docs/BETA_RELEASE.md) for installation/validation guidance, and [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md) for exact CI and artifact evidence. Download the signed beta.6 draft using an authorized maintainer account from [GitHub Releases](https://github.com/minhtuancn/traccar-client/releases).
 
 ## Fork enhancements
 
@@ -19,7 +19,7 @@ See [`CHANGELOG.md`](CHANGELOG.md) for release changes, [`docs/BETA_RELEASE.md`]
 - **Sync telemetry** — Status shows pending queued-position count and the last successful queued upload time.
 - **Managed Android deployment** — Device Admin/Device Owner support, boot/update recovery, and normal Recent Apps visibility in beta.5.
 - **Device registration** — one-use activation codes for new Android installations, or ID-bound linking for existing Traccar devices without changing their identity.
-- **Status visibility** — the Status screen shows the current adaptive profile, sync mode, queue health, and diagnostic logs.
+- **Status visibility** — the Status screen shows the current adaptive profile, sync mode, queue health, and diagnostic logs. Post-beta.6 development adds local journal inspection and nine-field Preferences/SDK comparison; this does not enable remote apply or report measured GPS cadence.
 
 The Android app consumes the enhanced native SDK from the pinned `vendor/traccar-client-sdk` git submodule. Gradle dependency substitution replaces the official native Maven dependency with that pinned source build. This keeps builds reproducible without publishing over Traccar's official Maven coordinates.
 
@@ -64,6 +64,13 @@ See:
 - [`docs/ENHANCED_TRACKING.md`](docs/ENHANCED_TRACKING.md) — fork architecture, settings, status telemetry, build and verification workflow.
 - [`docs/ANDROID_MANAGED_DEVICE.md`](docs/ANDROID_MANAGED_DEVICE.md) — managed-device / Device Owner deployment and Android recovery behavior.
 - [`docs/superpowers/plans/2026-09-17-resilient-tracking.md`](docs/superpowers/plans/2026-09-17-resilient-tracking.md) — implementation status, remaining device gates and history.
+
+## Deployment status (2026-11-30)
+
+- Signed beta.6: lab acceptance required; do not overwrite this release.
+- Development PR #7: [last verified baseline 8b3cae8](https://github.com/minhtuancn/traccar-client/actions/runs/46386785514), including eight native journal tests and three process-death recovery tests on Android API 35. Debug APK is for a disposable emulator or separate test installation, not an upgrade over a release-signed app.
+- Existing provisioning/Traccar remain the operational backend. Go V2 management is the planned single authority; live config integration is gated by server AUTH-01/API-01/CTRL-02 and client durable apply/consent checks.
+- See [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md) and [field acceptance](docs/FIELD_ACCEPTANCE.md). No public rollout or production change is implied by green CI.
 
 ## Build
 

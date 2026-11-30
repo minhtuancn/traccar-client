@@ -2,6 +2,14 @@
 
 All notable changes to the ZalGps resilient-tracking fork are documented here.
 
+## Unreleased — post-beta.6 development
+
+- Serialize existing main-isolate configuration writes, and prioritize explicit Stop over queued configuration work. Native/background ownership remains an open gate.
+- Add isolated SQLite journal and recovery tests: process death after commit, interruption of an uncommitted insert/discard, and fail-closed read-only inspection.
+- Add read-only local journal and nine-field Preferences/SDK status comparison; unknown or unstable observations are not reported as matching. Keep diagnostic cards scrollable on smaller screens.
+- Add unwired configuration transaction coordinator. No remote apply, durable revision commit or applied ACK.
+- Build and test on GitHub-hosted Android emulator; retain exact-SHA evidence. These changes are not part of signed beta.6. A future release needs a new version/build and physical acceptance.
+
 ## 10.2.0-beta.6 — 2026-11-29 (candidate)
 
 - Add explicit Android update checking for official published beta releases, bounded APK download, SHA-256/package/version/signer checks and normal user-confirmed Android installer handoff.

@@ -28,6 +28,20 @@ void main() {
     expect(events, ['preferences', 'sdk', 'next']);
   });
 
+  test('observation generation changes even for completed writes and stops', () async {
+    final gate = ConfigurationWriteGate();
+    final initial = gate.observationEpoch;
+    final write = gate.run(() async {});
+    expect(gate.isBusy, isTrue);
+    expect(gate.observationEpoch, greaterThan(initial));
+    await write;
+    expect(gate.isBusy, isFalse);
+    final afterWrite = gate.observationEpoch;
+    await gate.runStop(() async {});
+    expect(gate.observationEpoch, greaterThan(afterWrite));
+    expect(gate.isBusy, isFalse);
+  });
+
   test('failure reaches the caller and subsequent work can proceed', () async {
     final gate = ConfigurationWriteGate();
     final failed = gate.run<void>(() async => throw StateError('write failed'));

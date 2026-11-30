@@ -79,5 +79,9 @@
   "statusJournalAbsent": "Chưa tạo nhật ký",
   "statusJournalEmpty": "Không thấy bản ghi đang chờ",
   "statusJournalPending": "Có bản ghi đang chờ — cần phục hồi",
-  "statusJournalUnknown": "Không đọc được hoặc không hợp lệ; chưa xác minh"
+  "statusJournalUnknown": "Không đọc được hoặc không hợp lệ; chưa xác minh",
+  "statusConfigConsistency": "Đối chiếu cấu hình cục bộ và SDK",
+  "statusConfigMatched": "Cả 9 thông số khớp tại lần kiểm tra gần nhất",
+  "statusConfigDifferent": "Thông số không khớp — cần kiểm tra cài đặt",
+  "statusConfigUnknown": "Chưa xác minh — thiếu dữ liệu, đang bận hoặc không hợp lệ"
 }

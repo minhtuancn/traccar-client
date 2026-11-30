@@ -1,14 +1,14 @@
 # ZalGps — parallel roadmap and handoff
 
-Updated 2026-11-28. This is the current client/provisioning roadmap; the older resilient tracking plan records historical SDK work. See [BUILD_STATUS](BUILD_STATUS.md) for verified evidence and [CHANGELOG](../CHANGELOG.md) for implemented features.
+Updated 2026-11-30. This is the current client/provisioning roadmap; the older resilient tracking plan records historical SDK work. See [BUILD_STATUS](BUILD_STATUS.md) for verified evidence and [CHANGELOG](../CHANGELOG.md) for implemented features.
 
 P0–P3 development may proceed in parallel by operator direction. Release and deployment gates remain independent; no unverified runtime changes to production.
 
 ## Approved cross-repository architecture (2026-11-28)
 
-The product owner approved a single Go V2 management API and Next.js dashboard in [ZalGPS-server](https://github.com/vietkeynet/ZalGPS-server). Read the authoritative [control-plane ADR](https://github.com/vietkeynet/ZalGPS-server/blob/0e633016a/v2/docs/client-control-plane.md), [V2 TODO](https://github.com/vietkeynet/ZalGPS-server/blob/feat/zalgps-v2-go/v2/TODO.md) and CTRL-01–CTRL-05. Server owns enrollment, config profiles/revisions/ack, release catalog, diagnostics and management UI; Client owns local consent, independent validation, GPS, queue, APK verification and normal OS installer. Existing Python/SQLite production provisioning remains unchanged; its isolated P2 prototype is a contract/test reference, not a competing permanent API. Coordinate schema and synthetic contract fixtures with CTRL-01 before adding any live config endpoint or automatic apply. Preserve beta.5 and existing IDs/history until explicit migration approval. P0/P1/P3 can continue independently. The earlier installer CI failure at 25db87e is historical. Exact PR #7 head b1995abb passed Build and Analyze on 2026-11-30; see BUILD_STATUS. Native instrumentation compilation is not execution, and physical acceptance remains open.
+The product owner approved a single Go V2 management API and Next.js dashboard in [ZalGPS-server](https://github.com/vietkeynet/ZalGPS-server). Read the authoritative [control-plane ADR](https://github.com/vietkeynet/ZalGPS-server/blob/0e633016a/v2/docs/client-control-plane.md), [V2 TODO](https://github.com/vietkeynet/ZalGPS-server/blob/feat/zalgps-v2-go/v2/TODO.md) and CTRL-01–CTRL-05. Server owns enrollment, config profiles/revisions/ack, release catalog, diagnostics and management UI; Client owns local consent, independent validation, GPS, queue, APK verification and normal OS installer. Existing Python/SQLite production provisioning remains unchanged; its isolated P2 prototype is a contract/test reference, not a competing permanent API. Coordinate schema and synthetic contract fixtures with CTRL-01 before adding any live config endpoint or automatic apply. Preserve beta.5 and existing IDs/history until explicit migration approval. P0/P1/P3 can continue independently. The earlier installer CI failure at 25db87e is historical. The verified PR #7 baseline 8b3cae8 passed Build and Analyze on 2026-11-30, including actual native instrumentation execution. Physical acceptance remains open; see BUILD_STATUS.
 
-## P0 — close beta.5 acceptance (current)
+## P0 — close physical acceptance (beta.5 and signed beta.6)
 
 - [x] PR #6 merged, Android CI passed, 17 provisioning tests passed.
 - [x] Deploy existing-device linking backend; verify readiness and database integrity.
@@ -96,3 +96,23 @@ sampling interval from stored config. Existing manual preference writes are
 not atomic with SDK updates. Do not connect remote apply until one writer,
 durable intent, conflict recheck and stopped-state/identity/queue preservation
 are verified.
+
+## Deployment-first checkpoint (2026-11-30)
+
+| Work item | Evidence / current gate |
+| --- | --- |
+| P0 legacy provisioning public HTTPS | health/readiness 200 observed; physical enrollment/link evidence still incomplete |
+| P1 signed beta.6 | verified immutable draft; on-device installer/upgrade pending |
+| P2.1–P2.6 policy/readback/journal/recovery | development CI and isolated tests PASS; not field acceptance |
+| P2.7 main-isolate write owner/Stop | hosted tests PASS; FCM/native watchdog not coordinated |
+| P2.8 SQLite rollback and journal status | 8b3cae8, eight journal tests plus three recovery tests PASS on Android; real transaction adapter and durable revision/ACK incomplete |
+| P2.9 Go V2 integration | BLOCKED by server AUTH-01/API-01/CTRL-02; no duplicate API |
+| P3 real-device reliability | physical Stop/reboot/queue/battery checks pending |
+| New Preferences/SDK comparison | source implemented, new CI pending |
+
+Execution priority: verify new PR head, exercise existing signed candidate on
+one authorized phone without uninstall or clear data, record field evidence,
+and only then choose a new versioned signed candidate for post-beta.6 runtime
+changes. Implement the actual durable native adapter and ownership gates in
+parallel with the Server V2 authorization/API prerequisites. Do not publish
+or promote a candidate to make a test pass. See DEPLOYMENT_RUNBOOK.

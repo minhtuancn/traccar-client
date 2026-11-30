@@ -10,8 +10,13 @@ class ConfigurationWriteGate {
   int _pending = 0;
   int _pendingStops = 0;
   int _stopEpoch = 0;
+  int _observationEpoch = 0;
+
+  bool get isBusy => _pending != 0 || _pendingStops != 0;
+  int get observationEpoch => _observationEpoch;
 
   Future<T> run<T>(Future<T> Function() operation) {
+    _observationEpoch++;
     _pending++;
     final result = _tail.then((_) async {
       // Never begin a new write during an already requested stop.
@@ -49,6 +54,7 @@ class ConfigurationWriteGate {
   /// Never wait behind configuration or an in-flight Start. Serializes only
   /// Stop callbacks with each other and invalidates older Start requests.
   Future<void> runStop(Future<void> Function() operation) {
+    _observationEpoch++;
     _stopEpoch++;
     _pendingStops++;
     final result = _stopTail.then((_) => operation())

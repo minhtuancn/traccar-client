@@ -161,3 +161,15 @@ is exposed. The coordinator remains unwired until cross-isolate/native
 ownership, durable revision and protected-state checks are implemented.
 Go V2 control-plane APIs remain gated by CTRL-01, AUTH-01, API-01 and CTRL-02.
 Do not create a duplicate long-lived provisioning/config service.
+
+### Persisted settings versus SDK diagnostic
+
+8b3cae8 passed actual journal inspection and all three recovery scenarios.
+The next runtime increment compares the nine persisted Android preference
+values against native configured SDK values. It uses a separate uncached
+read of the same preference backend, repeats the read, and rejects an
+observation if the main-isolate operation generation changes. Missing legacy
+preferences remain unknown rather than silently filled with defaults.
+This diagnostic cannot prove atomicity across background/native writers or
+the absence of ABA changes. No values are exported, no automatic repair,
+no configuration applied ACK, and no tracking mutation is introduced.

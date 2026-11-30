@@ -87,7 +87,7 @@ The settings are persisted in `SharedPreferences` under:
 - `sync_batch_interval`
 - `heartbeat_max_age`
 
-The Advanced Settings screen can modify these values. Managed configuration/deep configuration can also update the supported enhanced keys through the existing configuration service.
+The Advanced Settings screen can modify these values. In the security-first development branch, QR/deep-link imports accept only reviewed, bounded tuning fields with unchanged identity and stopped tracking. Automatic managed configuration is temporarily disabled pending verified MDM policy authorization. See SECURITY_ROADMAP.
 
 ## Fresh-position Heartbeat
 

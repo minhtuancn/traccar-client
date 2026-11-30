@@ -1,4 +1,6 @@
+import 'configuration_import.dart';
 import 'configuration_write_gate.dart';
+import 'remote_config_policy.dart';
 import 'enhanced_tracking_service.dart';
 import 'geolocation_service.dart';
 import 'preferences.dart';
@@ -76,26 +78,28 @@ class ConfigurationService {
     });
   }
 
-  static Future<void> applyUri(Uri uri) async {
-    final url = (uri.scheme == 'http' || uri.scheme == 'https')
-        ? '${uri.origin}${uri.path}'
-        : uri.queryParameters['url'];
-    await applyParameters(uri.queryParameters, url: url);
+  static ConfigurationImportReview reviewUri(Uri uri) {
+    final id = Preferences.instance.getString(Preferences.id);
+    final url = Preferences.instance.getString(Preferences.url);
+    final settings = ConfigurationImport.parse(uri, currentUrl: url, currentId: id);
+    return ConfigurationImportReview(id: id, url: url, settings: settings,
+      baseline: {for (final key in settings.keys) key: Preferences.instance.get(key)});
   }
 
-  static Future<void> applyManagedConfig(Map<String, dynamic> config) async {
-    await applyParameters(config, url: config[Preferences.url]?.toString());
-  }
-
-  static Future<void> applyParameters(
-    Map<String, dynamic> parameters, {
-    String? url,
-    bool provisioning = false,
-  }) {
-    // Snapshot the incoming map before queued execution.
-    final snapshot = Map<String, dynamic>.of(parameters);
-    return _writes.run(() => _applyParameters(snapshot,
-        url: url, provisioning: provisioning));
+  static Future<void> applyReviewedImport(ConfigurationImportReview review) {
+    return _writes.run(() async {
+      final validated = RemoteConfigPolicy.validate({
+        'schema': 1, 'revision': 1, 'settings': review.settings,
+      }, 0).settings;
+      if (!review.matches(
+        currentId: Preferences.instance.getString(Preferences.id),
+        currentUrl: Preferences.instance.getString(Preferences.url),
+        current: {for (final key in validated.keys) key: Preferences.instance.get(key)},
+      ) || await GeolocationService.tracker.isTracking()) {
+        throw StateError('Configuration review stale or tracking active');
+      }
+      await _applyParameters(validated, url: null, provisioning: false);
+    });
   }
 
   static Future<void> _applyParameters(

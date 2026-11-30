@@ -1,26 +1,6 @@
-import 'dart:async';
-import 'dart:developer' as developer;
-
-import 'package:managed_configurations/managed_configurations.dart';
-
-import 'configuration_service.dart';
-
+/// Managed app configuration is not an authorization boundary by itself.
+/// Until the field-policy engine and verified MDM ownership are available,
+/// do not automatically mutate local GPS settings from managed payloads.
 class ManagedConfigService {
-  static final ManagedConfigurations _managedConfigurations = ManagedConfigurations();
-
-  static Future<void> init() async {
-    try {
-      final config = await _managedConfigurations.getManagedConfigurations;
-      if (config != null && config.isNotEmpty) {
-        await ConfigurationService.applyManagedConfig(config);
-      }
-    } catch (error) {
-      developer.log('Failed to read managed configuration', error: error);
-    }
-    _managedConfigurations.mangedConfigurationsStream.listen((config) {
-      if (config != null && config.isNotEmpty) {
-        ConfigurationService.applyManagedConfig(config);
-      }
-    });
-  }
+  static Future<void> init() async {}
 }

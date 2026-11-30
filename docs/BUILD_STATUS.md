@@ -443,3 +443,14 @@ Local Stop stays available. Shared fresh-install defaults retain existing
 legacy fallbacks. Added five Dart migration/limiter tests; they await hosted
 CI. This is not a fully enforced enterprise policy or a physical upgrade
 result. See SECURITY_ROADMAP and TODO. Signed beta.7 remains untouched.
+
+### P0 security verification and strict import
+
+ee5d373 Android Build 46469780297 and Flutter Analyze 46469780123 passed;
+iOS 46469780333 was cancelled, not a verified iOS regression.
+The next patch rejects unsafe/duplicate/unrecognized import fields and
+identity/server changes, previews old-to-new values, rechecks stopped
+state and baseline at the write owner, and temporarily disables legacy
+automatic managed writes. Four Dart import/review tests added; CI pending.
+No physical device acceptance, signed artifact replacement or production
+change. See SECURITY_ROADMAP for limitations and compatibility impact.

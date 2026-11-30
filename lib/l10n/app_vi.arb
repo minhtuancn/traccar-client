@@ -105,5 +105,7 @@
   "enrollScanCode": "Quét QR kích hoạt",
   "enrollQrReview": "Quét hoặc nhập mã kích hoạt rồi xác nhận đăng ký. Quét mã không tự đăng ký hay bật tracking.",
   "securityUnavailable": "Không thể thực hiện thao tác được bảo vệ. Kiểm tra mật khẩu hoặc liên hệ quản trị viên.",
-  "securityRetryLater": "Quá nhiều lần thử. Thử lại sau 30 giây."
+  "securityRetryLater": "Quá nhiều lần thử. Thử lại sau 30 giây.",
+  "importReviewNotice": "Chỉ nhập thông số định vị. Hãy dừng tracking trước. ID và máy chủ không thay đổi.",
+  "importRejected": "Cấu hình bị từ chối. Kiểm tra trường được hỗ trợ, dừng tracking và quét lại."
 }

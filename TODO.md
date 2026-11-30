@@ -5,9 +5,9 @@ Do not use NVMe512 or change production during development.
 
 | Priority | Work | State |
 | --- | --- | --- |
-| P0 | Credential migration and local authentication | Implemented; CI and migration device test pending |
-| P0 | FCM/deep link/QR/quick action review | Initial hardening implemented; strict import and service-level authorization pending |
-| P0 | Central defaults, preserve existing installs | Implemented; CI pending |
+| P0 | Credential migration and local authentication | Android CI and Flutter Analyze PASS at ee5d373; physical migration pending |
+| P0 | FCM/deep link/QR/quick action review | Initial hardening PASS at ee5d373; strict import/review implemented, new CI pending; full policy authorization pending |
+| P0 | Central defaults, preserve existing installs | Android CI PASS at ee5d373; physical upgrade pending |
 | P0 | Samsung same-key upgrade, GPS/queue/Stop | BLOCKED: physical device |
 | P1 | Material 3, Light/Dark | TODO |
 | P1 | Presets and onboarding | TODO |

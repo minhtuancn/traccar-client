@@ -11,7 +11,7 @@ import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/push_service.dart';
 import 'package:traccar_client/quick_actions.dart';
 
-import 'configuration_service.dart';
+import 'configuration_import_dialog.dart';
 import 'geolocation_service.dart';
 import 'l10n/app_localizations.dart';
 import 'main_screen.dart';
@@ -155,25 +155,7 @@ class _MainAppState extends State<MainApp> {
       mainScreenKey.currentState?.refresh();
       return;
     }
-    if (!await PasswordService.authenticate(context) || !context.mounted) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(AppLocalizations.of(context)!.configurationMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context)!.cancelButton),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context)!.okButton),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true && context.mounted) {
-      await ConfigurationService.applyUri(uri);
+    if (await reviewConfigurationImport(context, uri)) {
       mainScreenKey.currentState?.refresh();
     }
   }

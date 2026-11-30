@@ -47,3 +47,28 @@ No reset, ID regeneration, queue deletion or version promotion was added.
 - [ ] Go V2 scoped per-installation credentials, RBAC, consent/revoke,
   signed/replay-protected policy, audit, durable verified apply/ACK.
   Blocked until AUTH-01/API-01/CTRL-02 are implemented and accepted.
+
+## Strict configuration import increment (2026-12-01)
+
+Android Build 46469780297 and Flutter Analyze 46469780123 passed at
+ee5d373; iOS job 46469780333 was cancelled. The new import path accepts
+org.traccar.client://config or an HTTPS URI with exactly the existing
+ingestion endpoint. Only nine bounded tuning fields from RemoteConfigPolicy
+are allowed. Repeated parameters, unknown keys, credential-like URL
+userinfo, fragments, invalid values and proposed identity or server changes
+are rejected. Unchanged ID/URL may be repeated but are not written.
+Local authentication and explicit old-to-new value review precede apply.
+The serialized write path revalidates the allowlist, identity, reviewed
+baseline and stopped state. No automatic Start or remote ACK is added.
+
+Legacy managed payload auto-application is temporarily disabled in this
+development branch until the MDM policy/ownership gate exists. This is an
+intentional compatibility restriction: existing production remains unchanged.
+The strict import bounds are narrower than individual manual settings;
+for example zero heartbeat and highest accuracy remain manual options.
+The reviewed import is not a durable atomic SDK transaction and does not
+establish native/cross-isolate ownership or a complete authorization boundary.
+The public review model is not a security capability token. Session expiry,
+single-use authorization, managed field locks, identity migration/queue
+preservation, durable recovery and signed device acceptance remain open.
+Four new pure Dart tests await CI. No production enrollment or tracking test.

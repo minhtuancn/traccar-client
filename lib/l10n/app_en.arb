@@ -105,5 +105,7 @@
   "enrollScanCode": "Scan activation QR",
   "enrollQrReview": "Scan or enter the activation code, then confirm registration. Scanning alone does not register or start tracking.",
   "securityUnavailable": "Protected action unavailable. Check local credentials or contact your administrator.",
-  "securityRetryLater": "Too many attempts. Try again in 30 seconds."
+  "securityRetryLater": "Too many attempts. Try again in 30 seconds.",
+  "importReviewNotice": "Only tracking settings are imported. Stop tracking first. Device ID and server remain unchanged.",
+  "importRejected": "Configuration rejected. Check the supported fields, stop tracking and scan again."
 }

@@ -146,3 +146,11 @@ centralized without changing historical missing-field behavior.
 Strict import validation, service-level authorization, persistent throttling,
 enterprise policies, UX redesign, profiles and help remain follow-up gates.
 Signed beta.7 and production remain unchanged.
+
+### 2026-12-01 P0 import checkpoint
+
+ee5d373 Android Build and Analyze PASS, iOS cancelled. Strict QR/deep-link
+tuning import and review implemented; CI pending. Managed auto-apply is
+held until verified policy ownership. Keep explicit local Stop and existing
+signed beta.7. Next: validate the new commit, close local authorization
+and durable credential/recovery gaps, then Material 3 and reviewed profiles.

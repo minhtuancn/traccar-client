@@ -34,7 +34,8 @@ void main() {
     expect(settings, isNot(contains('GeolocationService.setConfig(')));
     expect(settings, isNot(contains('EnhancedTrackingService.apply(')));
     expect(configuration, contains('static final _writes = ConfigurationWriteGate.shared'));
-    expect(configuration, contains('return _writes.run(() => _applyParameters'));
+    expect(configuration, contains('Future<void> applyReviewedImport'));
+    expect(configuration, contains('await _applyParameters(validated, url: null, provisioning: false)'));
 
   });
 

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'beta/**'
+      - 'signing-lab/**'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +16,7 @@ concurrency:
 
 jobs:
   android-beta:
-    name: Build and publish Android beta
+    name: Build and verify Android beta
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -202,12 +203,14 @@ jobs:
           retention-days: 90
 
       - name: Check public enrollment readiness (diagnostic)
+        if: ${{ startsWith(github.ref, 'refs/heads/beta/') }}
         continue-on-error: true
         run: |
           curl --fail --silent --show-error --connect-timeout 5 --max-time 15 https://gps-api.go7s.net/healthz | python3 -c 'import json,sys; assert json.load(sys.stdin).get("status") == "ok"'
           curl --fail --silent --show-error --connect-timeout 5 --max-time 15 https://gps-api.go7s.net/readyz | python3 -c 'import json,sys; assert json.load(sys.stdin).get("ready") is True'
 
       - name: Create GitHub draft pre-release (never update an existing draft)
+        if: ${{ startsWith(github.ref, 'refs/heads/beta/') }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
@@ -225,6 +228,7 @@ jobs:
             --title "ZalGps $VERSION" --notes-file release-notes.md --draft --prerelease
 
       - name: Verify staged draft metadata and asset digests
+        if: ${{ startsWith(github.ref, 'refs/heads/beta/') }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}

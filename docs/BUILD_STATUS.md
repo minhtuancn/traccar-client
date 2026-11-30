@@ -364,3 +364,16 @@ records the exact APK hash. No signing secrets are used in the smoke step.
 The signed-specific path is not executed by regular PR CI and remains
 unverified until a new authorized beta build. It is not a same-key upgrade
 test or proof of field GPS performance. No new beta was built or staged.
+
+### Android signing lab and iOS build lane
+
+The next increment enables a dedicated signing-lab branch trigger using
+the existing Android signing workflow and certificate guard, without draft
+creation or public readiness calls. A separately versioned lab APK is an
+artifact only, not an authorized release. The signed APK offline UI gate
+must pass before its artifact is uploaded. No physical acceptance is implied.
+
+A separate read-only macOS workflow builds the unsigned iOS simulator app;
+see IOS_READINESS. iOS source exists but enhanced native integration and
+physical acceptance are incomplete. No Apple signing secrets were present
+in the repository at this checkpoint; no App Store upload is authorized.

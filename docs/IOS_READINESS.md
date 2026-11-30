@@ -1,0 +1,43 @@
+# iOS readiness — 2026-11-30
+
+The Flutter application includes an iOS Runner with its own native project,
+background location declarations, URL scheme, Firebase configuration and
+existing upstream SDK dependency. This is source evidence, not runtime
+acceptance. The iOS app target currently declares iOS 15.0 minimum.
+The existing Android-specific enhanced bridge is not wired on iOS.
+
+| Capability | iOS state |
+| --- | --- |
+| Shared Flutter UI, base SDK and settings | Source present; unsigned build pending |
+| Background GPS and queue | Existing SDK path; physical acceptance pending |
+| Enhanced profiles and Smart Sync diagnostics | Android-only bridge |
+| Enrollment / existing-ID linking | Android-only UI/service |
+| Config journal / native comparison | Android-only |
+| Distribution | Requires Apple team, bundle ownership, signing and TestFlight |
+
+The upstream bundle ID is org.traccar.client.TraccarClient. Do not assume
+the fork owns this identifier or the upstream Apple development team.
+Verify ownership before selecting a unique app identifier, registering
+Firebase/APNs, configuring entitlements and reviewing any SDK licensing.
+Do not copy upstream credentials or bypass Apple signing.
+
+## Next gates
+
+1. Run the separate read-only macOS PR workflow: Flutter analysis/tests and
+   unsigned simulator application build. No Apple credentials, no uploads to
+   App Store Connect. The simulator artifact cannot be installed on an iPhone.
+2. Verify SDK API compatibility and the pinned fork's iOS distribution path;
+   explicitly map supported enhanced functions and do not report Android
+   features as implemented on iOS.
+3. Choose an authorized Apple team/bundle ID and matching Firebase/APNs
+   configuration; validate permissions, background modes, privacy manifest
+   and license requirements.
+4. Build a signed TestFlight candidate and test genuine GPS/history,
+   background location, permission withdrawal, explicit Stop, offline queue,
+   app restart and OS-specific restrictions on an authorized iPhone.
+   iOS does not guarantee Android-style watchdog or post-force-quit behavior.
+
+The production release workflow is not a test workflow: it contains signing
+and App Store Connect publication steps. Do not dispatch it for build-only
+validation. Existing repository signing secrets are Android-only at this
+checkpoint; iOS signing is blocked.

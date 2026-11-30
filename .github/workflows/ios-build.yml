@@ -1,0 +1,52 @@
+name: iOS Build (unsigned)
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          flutter --version
+      - name: Install branding renderer
+        run: brew install librsvg
+      - name: Flutter dependencies and branding
+        run: |
+          flutter pub get
+          ./tool/generate_branding.sh
+      - name: Analyze and test shared Flutter code
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: Build unsigned simulator application
+        run: |
+          flutter build ios --simulator --debug --no-codesign
+          test -d build/ios/iphonesimulator/Runner.app
+          ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app zalgps-ios-simulator.zip
+          shasum -a 256 zalgps-ios-simulator.zip > zalgps-ios-simulator.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zalgps-ios-unsigned-simulator
+          path: |
+            zalgps-ios-simulator.zip
+            zalgps-ios-simulator.zip.sha256
+          if-no-files-found: error
+          retention-days: 14

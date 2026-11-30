@@ -1,0 +1,47 @@
+import unittest
+
+from verify_android_journal_result import CLASS, EXPECTED, verify
+
+
+def transcript():
+    lines = []
+    for name in sorted(EXPECTED):
+        for code in (1, 0):
+            lines.extend([
+                f"INSTRUMENTATION_STATUS: class={CLASS}",
+                f"INSTRUMENTATION_STATUS: test={name}",
+                f"INSTRUMENTATION_STATUS_CODE: {code}",
+            ])
+    return "\n".join(lines + ["OK (6 tests)", "INSTRUMENTATION_CODE: -1"])
+
+
+class JournalResultTests(unittest.TestCase):
+    def test_complete_result(self):
+        verify(transcript())
+
+    def test_failed_or_skipped_test(self):
+        for code in (-1, -2, -3, -4):
+            with self.subTest(code=code), self.assertRaises(ValueError):
+                verify(transcript().replace("STATUS_CODE: 0", f"STATUS_CODE: {code}", 1))
+
+    def test_missing_result(self):
+        with self.assertRaises(ValueError):
+            verify("\n".join(transcript().splitlines()[6:]))
+
+    def test_wrong_class_and_duplicate(self):
+        for output in (
+            transcript().replace(CLASS, "Other", 1),
+            transcript().replace("STATUS_CODE: 0", "STATUS_CODE: 1", 1),
+        ):
+            with self.assertRaises(ValueError):
+                verify(output)
+
+    def test_false_success_and_abort(self):
+        for output in (
+            "OK (6 tests)\nINSTRUMENTATION_CODE: -1",
+            transcript().replace("CODE: -1", "CODE: 0"),
+            transcript().replace("OK (6 tests)", "OK (0 tests)"),
+            transcript() + "\nINSTRUMENTATION_ABORTED",
+        ):
+            with self.assertRaises(ValueError):
+                verify(output)

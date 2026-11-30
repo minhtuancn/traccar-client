@@ -180,3 +180,15 @@ separate from native journal execution, process-death recovery and physical
 acceptance. The recovery classifier is read-only; targetObserved is not an ACK.
 The beta.6 signed draft is unchanged. No live configuration apply or network
 endpoint is enabled.
+
+### P2 emulator execution gate
+
+Exact head 5ab6d057e06fe68409339769b63697598d38b631 passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46340724607)
+and [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46340724581).
+The next Build workflow adds a fresh API 35 hosted emulator and runs only the
+six isolated journal instrumentation tests. Raw output is retained and checked
+for every expected test, failures, skips, missing results and runner completion.
+This new execution gate is pending its first successful hosted run. It is not
+process-death, SDK application or physical-device acceptance. No signed
+candidate, live tracking, enrollment or server settings are changed.

@@ -66,6 +66,19 @@ jobs:
         working-directory: android
         run: ./gradlew :app:assembleDebugAndroidTest --no-configuration-cache
 
+      - name: Execute isolated Android journal tests on emulator
+        timeout-minutes: 20
+        run: ./tool/run_android_journal_tests.sh
+
+      - name: Upload journal execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zalgps-android-journal-evidence
+          path: ${{ runner.temp }}/zalgps-journal/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Rename APK
         run: |
           VERSION=$(awk '/^version:/{print $2}' pubspec.yaml | cut -d+ -f1)

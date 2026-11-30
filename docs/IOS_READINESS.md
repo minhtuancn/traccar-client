@@ -41,3 +41,13 @@ The production release workflow is not a test workflow: it contains signing
 and App Store Connect publication steps. Do not dispatch it for build-only
 validation. Existing repository signing secrets are Android-only at this
 checkpoint; iOS signing is blocked.
+
+## First macOS CI result — 2026-11-30
+
+[Run 46442285544](https://github.com/minhtuancn/traccar-client/actions/runs/46442285544)
+passed Flutter analysis/tests and reached Xcode build, but failed in the
+Crashlytics symbol upload phase: flutterfire command not found.
+The simulator-only guard skips this network upload for iphonesimulator
+while preserving the existing physical-device/release build behavior.
+A new unsigned simulator build is required to verify the fix. There is
+still no signed IPA, device GPS evidence or Apple distribution approval.

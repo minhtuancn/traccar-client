@@ -377,3 +377,21 @@ A separate read-only macOS workflow builds the unsigned iOS simulator app;
 see IOS_READINESS. iOS source exists but enhanced native integration and
 physical acceptance are incomplete. No Apple signing secrets were present
 in the repository at this checkpoint; no App Store upload is authorized.
+
+### Signed Android lab beta.7 — PASS (2026-11-30)
+
+Exact signing-lab/beta.7 head 07378f162eaab22deb63000ea4786056f2f84574
+passed [Beta Release CI](https://github.com/minhtuancn/traccar-client/actions/runs/46442341700).
+The signed APK build, apksigner verification, known beta.3 certificate
+SHA-256 1779fcc58da759bb71b1b65995039fa1cab6205361d53095005565e8dc52367f,
+native journal/recovery and both debug/signed offline UI smoke passed.
+Release creation/verification steps were skipped by the lab branch guard.
+Version 10.2.0-beta.7+165 is an artifact only, not a published or draft
+GitHub Release. Physical same-key upgrade, GPS/queue/Stop acceptance are
+still pending. [APK artifact](https://github.com/minhtuancn/traccar-client/actions/runs/46442341700/artifacts/15390039790)
+and [signed UI evidence](https://github.com/minhtuancn/traccar-client/actions/runs/46442341700/artifacts/15390218675).
+
+PR b809822 Android Build and Flutter Analyze passed. The first iOS unsigned
+build failed only at the Crashlytics symbol phase (missing flutterfire).
+The next patch skips this upload on Simulator only, not on device builds.
+See IOS_READINESS; the new iOS CI result remains pending.

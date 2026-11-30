@@ -349,3 +349,18 @@ positions and no successful sync on a fresh offline install. These are
 observations of a disposable device, not field GPS/delivery evidence.
 Signed beta.6 is unchanged; no remote apply, live enrollment or release
 promotion was performed.
+
+### Beta pipeline preparation (2026-11-30)
+
+The documentation checkpoint fa3b2bb passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46435803154)
+and [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46435803194).
+The next development commit adds a mandatory native journal + real signed
+APK offline emulator smoke before future beta draft creation. The candidate
+is copied and checksummed before the debug instrumentation build, installed
+only after removing the synthetic debug/test packages on the verified hosted
+emulator, then checked again. Signed evidence has a separate directory and
+records the exact APK hash. No signing secrets are used in the smoke step.
+The signed-specific path is not executed by regular PR CI and remains
+unverified until a new authorized beta build. It is not a same-key upgrade
+test or proof of field GPS performance. No new beta was built or staged.

@@ -103,3 +103,18 @@ queue comparison evidence off Git; record only whether preservation passed.
 
 Do not infer these results from green hosted CI or replace the existing
 signed draft. Proceed with one authorized device and keep the other stable.
+
+## Future beta build: mandatory signed artifact smoke
+
+The beta workflow preserves the signed candidate bytes and SHA-256 before
+building the debug instrumentation APK. On a disposable hosted emulator,
+require all native journal tests, recovery tests and debug UI smoke, then
+remove only the emulator's synthetic debug/test installs. Install the exact
+signed candidate and repeat offline Home/Status smoke. Require matching
+journal/SDK observations and identical candidate digest before creating a
+new draft. Signed evidence is separated under signed-apk in the beta emulator
+artifact. Never run this uninstall path against a physical device.
+
+This is a fresh-install check; it does not replace same-key upgrade,
+physical GPS/queue/Stop tests, or operator approval. The signed lane
+has not yet been executed. Keep beta.6 immutable.

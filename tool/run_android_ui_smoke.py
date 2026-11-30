@@ -4,6 +4,7 @@ No enrollment, location request, tracking start or production interaction.
 Only sanitized screenshots from the disposable offline test app are exported.
 Raw UI trees and unredacted screenshots remain transient.
 """
+import argparse
 import io
 import os
 import re
@@ -58,12 +59,14 @@ def redaction_regions(root):
         r[2] >= q[2] and r[3] >= q[3] for q in candidates)]
 
 
-def run():
+def run(*, signed=False):
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
         raise RuntimeError("Hosted emulator only")
     adb = Path(os.environ["ANDROID_HOME"]) / "platform-tools/adb"
     out = Path(os.environ["RUNNER_TEMP"]) / "zalgps-journal"
-    out.mkdir(exist_ok=True)
+    if signed:
+        out = out / "signed-apk"
+    out.mkdir(parents=True, exist_ok=True)
     def command(*args, timeout=20):
         return subprocess.run([str(adb), *args], check=True, capture_output=True,
                               text=True, timeout=timeout).stdout.strip()
@@ -213,7 +216,10 @@ def run():
 
 if __name__ == "__main__":
     try:
-        run()
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--signed", action="store_true",
+                            help="Separate evidence for a fresh signed APK install")
+        run(signed=parser.parse_args().signed)
     except Exception as error:
         # Do not emit raw adb exception output or personal data.
         print("UI smoke FAILED: " + (str(error) if isinstance(error, RuntimeError) else type(error).__name__))

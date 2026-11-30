@@ -5,6 +5,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 sdk="${ANDROID_HOME:?Android SDK not found}"
 serial=emulator-5554
+# Optional signed candidate is passed only by the trusted beta workflow.
+# Debug instrumentation still runs first; the actual release bytes then
+# receive a separate fresh-install smoke with no signing secrets in scope.
+signed_apk=""
+if (( $# > 0 )); then
+  [[ $# == 2 && "$1" == --signed-apk ]]
+  signed_apk="$(realpath "$2")"
+  [[ -f "$signed_apk" && "$signed_apk" == "$PWD"/zalgps-*-beta.*.apk ]]
+  signed_sha="$(sha256sum "$signed_apk" | cut -d' ' -f1)"
+fi
 avd=zalgps-journal-ci
 image='system-images;android-35;google_apis;x86_64'
 out="${RUNNER_TEMP:?}/zalgps-journal"
@@ -99,3 +109,19 @@ python3 tool/verify_android_journal_result.py "$out/instrumentation.txt"
 
 # Launch the real debug app only after the isolated journal gates pass.
 /usr/bin/python3 tool/run_android_ui_smoke.py
+
+if [[ -n "$signed_apk" ]]; then
+  # Recheck the isolated target immediately before any uninstall. Never
+  # remove an app on a physical phone or reuse debug-signed app data.
+  [[ "$("$adb" devices | awk 'NR>1 && NF {print $1}')" == "$serial" ]]
+  [[ "$("$adb" -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+  [[ "$("$adb" -s "$serial" shell settings get global airplane_mode_on | tr -d '\r')" == 1 ]]
+  [[ "$("$adb" -s "$serial" shell settings get global wifi_on | tr -d '\r')" == 0 ]]
+  "$adb" -s "$serial" uninstall org.traccar.client.test
+  "$adb" -s "$serial" uninstall org.traccar.client
+  "$adb" -s "$serial" install "$signed_apk"
+  /usr/bin/python3 tool/run_android_ui_smoke.py --signed
+  grep -Fx 'ui_smoke=PASS' "$out/signed-apk/ui-smoke.txt"
+  [[ "$(sha256sum "$signed_apk" | cut -d' ' -f1)" == "$signed_sha" ]]
+  printf '%s\n' "$signed_sha" > "$out/signed-apk/apk.sha256"
+fi

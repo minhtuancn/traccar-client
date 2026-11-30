@@ -86,7 +86,7 @@ jobs:
         run: flutter pub get
 
       - name: Install branding renderer
-        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin python3-pil
 
       - name: Generate ZalGps launcher icons
         run: ./tool/generate_branding.sh
@@ -163,6 +163,32 @@ jobs:
           printf -- '- APK size: `%s` bytes\n' "$APK_SIZE" >> release-notes.md
           printf -- '- APK SHA-256: `%s`\n' "$APK_SHA" >> release-notes.md
           printf -- '- Signing certificate SHA-256: `%s`\n' "$(cat signing-certificate.sha256)" >> release-notes.md
+
+      - name: Build debug APK for isolated instrumentation
+        run: flutter build apk --debug
+
+      - name: Compile isolated Android journal instrumentation tests
+        working-directory: android
+        run: ./gradlew :app:assembleDebugAndroidTest --no-configuration-cache
+
+      - name: Verify native journal and actual signed APK on offline emulator
+        timeout-minutes: 25
+        env:
+          CANDIDATE_APK: ${{ steps.version.outputs.apk }}
+        run: |
+          set -euo pipefail
+          sha256sum -c "$CANDIDATE_APK.sha256"
+          ./tool/run_android_journal_tests.sh --signed-apk "$CANDIDATE_APK"
+          sha256sum -c "$CANDIDATE_APK.sha256"
+
+      - name: Upload beta emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zalgps-beta-emulator-evidence
+          path: ${{ runner.temp }}/zalgps-journal/
+          if-no-files-found: ignore
+          retention-days: 90
 
       - name: Upload CI artifact
         uses: actions/upload-artifact@v4

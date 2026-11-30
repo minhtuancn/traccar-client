@@ -133,3 +133,16 @@ Native watchdog checks persisted SDK enabled state; FCM background initializes
 its own tracker and Dart isolate. Both remain outside the main-isolate write
 owner and can race its observations. Keep remote apply disabled until these
 paths, explicit consent/scope and durable commit are covered.
+
+### P2.8 reference transaction coordinator (local increment)
+
+An unwired Dart coordinator with an injected synthetic port exercises the
+order: explicit review, full nine-field baseline equality, stage, recheck
+scope/stopped/protected state, write preferences, readback, write SDK,
+readback. Failure after a stage attempt is recovery-required even if the
+stage response is lost; the coordinator never clears a pending record or
+commits a revision/ACK. A no-op never stages. Fake port tests cover partial
+writes, existing intent, revoked scope, missing fields, and unrelated edits.
+This is not an Android adapter; the main-isolate gate does not yet own FCM,
+watchdog or native writers. Do not call this from the application until an
+actual durable adapter and all-writer ownership are independently verified.

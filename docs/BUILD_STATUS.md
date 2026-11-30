@@ -208,3 +208,15 @@ an explicit Pixel hardware profile/path, and verify ini/config and emulator
 AVD listing before starting. Check process liveness and report emulator logs
 on boot failure rather than waiting on an exited emulator.
 No instrumentation tests executed yet.
+
+### P2.5 Android journal execution — PASS (2026-11-30)
+
+Exact head e905a32056f594295d87da043ed8d5cd7bf5c1e6 passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46354395715)
+and [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46354395749).
+Downloaded the journal evidence artifact and independently reran the transcript
+verifier: all six expected native tests started and passed; runner summary
+OK (6 tests), final instrumentation code -1. This confirms isolated native
+SQLite journal behavior on an API 35 emulator, not actual tracker apply or
+physical-device acceptance. Process-death harness is the next test increment,
+not yet verified. The signed beta.6 draft remains unchanged.

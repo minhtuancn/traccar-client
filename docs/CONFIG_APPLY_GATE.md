@@ -75,7 +75,7 @@ Run the isolated Android journal tests on a disposable emulator before the
 next integration gate; helper reopen is not a full process-death test.
 The physical beta.6 upgrade and Stop/reboot/queue tests remain independent.
 
-## Isolated process-death harness — prepared, not verified
+## Isolated process-death harness — baseline verified, new test pending
 
 The next local increment adds a dedicated instrumented test class using a
 random synthetic journal filename. After a durable stage and readback, the
@@ -89,5 +89,5 @@ passing instrumentation test. The recovery runner must report the exact test.
 This proves persistence across process termination AFTER the committed
 journal stage if the hosted run passes; it does not establish interruption
 during SQLite commit, power-loss durability, actual SDK mutation, consent
-or tracking invariants. No production apply/ACK is wired. Do not integrate
-until the existing six-test emulator gate has passed.
+or tracking invariants. No production apply/ACK is wired. The existing six-test emulator gate passed at e905a32; the new process-death
+test is now integrated into the PR workflow but still requires execution.

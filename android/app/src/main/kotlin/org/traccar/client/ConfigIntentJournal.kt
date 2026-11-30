@@ -11,8 +11,10 @@ import org.json.JSONObject
  * Not connected to preferences, tracking, network, or any Flutter channel.
  * Staging a record is NOT authorization to apply it or emit an applied ACK.
  */
-internal class ConfigIntentJournal(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "zalgps-config-intent.db", null, 1) {
+internal class ConfigIntentJournal(
+    context: Context,
+    databaseName: String = "zalgps-config-intent.db",
+) : SQLiteOpenHelper(context.applicationContext, databaseName, null, 1) {
 
     data class Intent(
         val scopeEpoch: Long,

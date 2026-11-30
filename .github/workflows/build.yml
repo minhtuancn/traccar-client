@@ -62,6 +62,10 @@ jobs:
       - name: Build debug APK
         run: flutter build apk --debug
 
+      - name: Compile isolated Android journal instrumentation tests
+        working-directory: android
+        run: ./gradlew :app:assembleDebugAndroidTest --no-configuration-cache
+
       - name: Rename APK
         run: |
           VERSION=$(awk '/^version:/{print $2}' pubspec.yaml | cut -d+ -f1)

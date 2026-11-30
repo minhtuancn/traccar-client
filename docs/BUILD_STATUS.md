@@ -454,3 +454,11 @@ state and baseline at the write owner, and temporarily disables legacy
 automatic managed writes. Four Dart import/review tests added; CI pending.
 No physical device acceptance, signed artifact replacement or production
 change. See SECURITY_ROADMAP for limitations and compatibility impact.
+
+### Scoped local authorization checkpoint
+
+3a551fc Android Build 46479182357 and Flutter Analyze 46479182468 passed.
+iOS job 46479182505 was cancelled. Next patch adds three-minute scoped
+local grants checked at configuration write dispatch, single-use import
+and password authorization, lifecycle and credential-change revocation.
+Six new Dart tests pending CI. No field or signed release acceptance.

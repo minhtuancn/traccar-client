@@ -101,12 +101,15 @@ class MainApp extends StatefulWidget {
   State<MainApp> createState() => _MainAppState();
 }
 
-class _MainAppState extends State<MainApp> {
+class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
   RateMyApp rateMyApp = RateMyApp(minDays: 7, minLaunches: 10);
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null) PasswordService.updateLifecycle(state);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _initLinks();
       await rateMyApp.init();
@@ -115,6 +118,18 @@ class _MainAppState extends State<MainApp> {
         await rateMyApp.showRateDialog(dialogContext);
       }
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    PasswordService.updateLifecycle(state);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    PasswordService.updateLifecycle(AppLifecycleState.detached);
+    super.dispose();
   }
 
   Future<void> _initLinks() async {

@@ -1,3 +1,5 @@
+import 'admin_authorization.dart';
+import 'password_service.dart';
 import 'configuration_import.dart';
 import 'configuration_write_gate.dart';
 import 'remote_config_policy.dart';
@@ -10,8 +12,9 @@ class ConfigurationService {
 
   /// Existing user-authorized settings edit. Keep local value semantics
   /// (including highest accuracy and disabled heartbeat) unchanged.
-  static Future<void> applyLocalSetting(String key, Object value) {
+  static Future<void> applyLocalSetting(String key, Object value, {required AdminGrant grant}) {
     return _writes.run(() async {
+      PasswordService.require(grant, AdminScope.settings);
       const strings = {
         Preferences.id, Preferences.url, Preferences.accuracy, Preferences.syncMode,
       };
@@ -86,7 +89,7 @@ class ConfigurationService {
       baseline: {for (final key in settings.keys) key: Preferences.instance.get(key)});
   }
 
-  static Future<void> applyReviewedImport(ConfigurationImportReview review) {
+  static Future<void> applyReviewedImport(ConfigurationImportReview review, {required AdminGrant grant}) {
     return _writes.run(() async {
       final validated = RemoteConfigPolicy.validate({
         'schema': 1, 'revision': 1, 'settings': review.settings,
@@ -98,6 +101,7 @@ class ConfigurationService {
       ) || await GeolocationService.tracker.isTracking()) {
         throw StateError('Configuration review stale or tracking active');
       }
+      PasswordService.require(grant, AdminScope.import, consume: true);
       await _applyParameters(validated, url: null, provisioning: false);
     });
   }

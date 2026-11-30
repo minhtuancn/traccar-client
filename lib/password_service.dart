@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:traccar_client/l10n/app_localizations.dart';
 import 'package:traccar_client/preferences.dart';
 
+import 'admin_authorization.dart';
 import 'local_password_store.dart';
 
 class PasswordService {
@@ -11,6 +12,32 @@ class PasswordService {
   static final _clock = Stopwatch()..start();
   static final _limiter = PasswordAttemptLimiter(now: () => _clock.elapsed);
   static bool _busy = false;
+  static final _authorization = AdminAuthorization(now: () => _clock.elapsed);
+
+  static void updateLifecycle(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _authorization.setForeground(true);
+    } else if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+      _authorization.setForeground(false);
+    }
+  }
+
+  static Future<AdminGrant?> authorize(BuildContext context, AdminScope scope) async {
+    final generation = _authorization.generation;
+    if (!_authorization.foreground || !await authenticate(context) ||
+        !context.mounted) return null;
+    return _authorization.issue(scope, authenticatedGeneration: generation);
+  }
+
+  static bool valid(AdminGrant? grant, AdminScope scope) =>
+      _authorization.valid(grant, scope);
+
+  static void require(AdminGrant grant, AdminScope scope, {bool consume = false}) =>
+      _authorization.require(grant, scope, consume: consume);
+
+  static void revoke(AdminGrant? grant) => _authorization.revoke(grant);
+
   static final _store = LocalPasswordStore(
     readSecure: () => _secureStorage.read(key: _key),
     writeSecure: (value) => _secureStorage.write(key: _key, value: value),
@@ -41,7 +68,8 @@ class PasswordService {
   }
 
   static Future<bool> authenticate(BuildContext context) async {
-    if (_busy || !context.mounted) return false;
+    if (_busy || !context.mounted || !_authorization.foreground) return false;
+    final generation = _authorization.generation;
     final strings = AppLocalizations.of(context)!;
     if (_limiter.blocked) {
       _notice(context, strings.securityRetryLater);
@@ -50,7 +78,7 @@ class PasswordService {
     _busy = true;
     try {
       final stored = await _store.migrateAndRead();
-      if (!context.mounted) return false;
+      if (!context.mounted || generation != _authorization.generation) return false;
       if (stored == null) return true;
       var entered = '';
       final submitted = await showDialog<String>(
@@ -77,7 +105,8 @@ class PasswordService {
           ],
         ),
       );
-      if (submitted == null || !context.mounted) return false;
+      if (submitted == null || !context.mounted ||
+          generation != _authorization.generation) return false;
       if (submitted != stored) {
         _limiter.failed();
         _notice(context, _limiter.blocked ? strings.securityRetryLater : strings.passwordError);
@@ -94,8 +123,10 @@ class PasswordService {
   }
 
   /// Only called from the explicitly authenticated local settings flow.
-  static Future<void> setPassword(String password) async {
+  static Future<void> setPassword(String password, {required AdminGrant grant}) async {
     if (_busy) throw StateError('Authentication busy');
+    require(grant, AdminScope.password, consume: true);
+    _authorization.revokeAll();
     _busy = true;
     try {
       await _store.replace(password);

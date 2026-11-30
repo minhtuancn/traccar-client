@@ -7,6 +7,7 @@ import 'package:traccar_client/main.dart';
 import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/preferences.dart';
 
+import 'admin_authorization.dart';
 import 'activation_code.dart';
 import 'device_dashboard_screen.dart';
 import 'qr_code_screen.dart';
@@ -376,10 +377,15 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               children: [
                 FilledButton.tonal(
                   onPressed: enrolling ? null : () async {
-                    if (await PasswordService.authenticate(context) && mounted) {
-                      await Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
-                      setState(() {});
+                    final grant = await PasswordService.authorize(context, AdminScope.settings);
+                    if (grant == null || !mounted) return;
+                    try {
+                      await Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => SettingsScreen(grant: grant)));
+                    } finally {
+                      PasswordService.revoke(grant);
                     }
+                    if (mounted) setState(() {});
                   },
                   child: Text(AppLocalizations.of(context)!.settingsButton),
                 ),

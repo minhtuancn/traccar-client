@@ -6,13 +6,15 @@ import 'package:traccar_client/main.dart';
 import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/qr_code_screen.dart';
 
+import 'admin_authorization.dart';
 import 'enhanced_tracking_service.dart';
 import 'configuration_service.dart';
 import 'l10n/app_localizations.dart';
 import 'preferences.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, required this.grant});
+  final AdminGrant grant;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -20,6 +22,38 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool advanced = false;
+  late AdminGrant _grant = widget.grant;
+
+  @override
+  void dispose() {
+    PasswordService.revoke(_grant);
+    super.dispose();
+  }
+
+  Future<bool> _ensureAuthorization() async {
+    if (PasswordService.valid(_grant, AdminScope.settings)) return true;
+    if (!mounted) return false;
+    final next = await PasswordService.authorize(context, AdminScope.settings);
+    if (next == null || !mounted) {
+      PasswordService.revoke(next);
+      return false;
+    }
+    PasswordService.revoke(_grant);
+    _grant = next;
+    return true;
+  }
+
+  Future<void> _applyLocalSetting(String key, Object value) async {
+    if (!await _ensureAuthorization() || !mounted) return;
+    try {
+      await ConfigurationService.applyLocalSetting(key, value, grant: _grant);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.securityUnavailable)),
+      );
+    }
+  }
+
 
   String _getAccuracyLabel(String? key) {
     return switch (key) {
@@ -87,19 +121,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (key == Preferences.syncBatchInterval && intValue < 1) {
             intValue = 1;
           }
-          await ConfigurationService.applyLocalSetting(key, intValue);
+          await _applyLocalSetting(key, intValue);
         } else {
           return;
         }
       } else {
-        await ConfigurationService.applyLocalSetting(key, result);
+        await _applyLocalSetting(key, result);
       }
       if (mounted) setState(() {});
     }
   }
 
   Future<void> _changePassword() async {
-    if (!await PasswordService.authenticate(context) || !mounted) return;
+    final grant = await PasswordService.authorize(context, AdminScope.password);
+    if (grant == null || !mounted) return;
     var entered = '';
     final result = await showDialog<bool>(
       context: context,
@@ -128,13 +163,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (result == true && mounted) {
       try {
-        await PasswordService.setPassword(entered);
+        await PasswordService.setPassword(entered, grant: grant);
       } catch (_) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context)!.securityUnavailable)),
         );
       }
     }
+    PasswordService.revoke(grant);
   }
 
   Widget _buildListTile(String title, String key, bool isInt) {
@@ -184,7 +220,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
         if (selectedAccuracy != null) {
-          await ConfigurationService.applyLocalSetting(
+          await _applyLocalSetting(
               Preferences.accuracy, selectedAccuracy);
           if (mounted) setState(() {});
         }
@@ -218,7 +254,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
         if (selected != null) {
-          await ConfigurationService.applyLocalSetting(
+          await _applyLocalSetting(
               Preferences.syncMode, selected);
           if (mounted) setState(() {});
         }
@@ -297,7 +333,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: Text(AppLocalizations.of(context)!.bufferLabel),
               value: bufferEnabled,
               onChanged: (value) async {
-                await ConfigurationService.applyLocalSetting(
+                await _applyLocalSetting(
                     Preferences.buffer, value);
                 if (mounted) setState(() {});
               },
@@ -307,7 +343,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: Text(AppLocalizations.of(context)!.wakelockLabel),
               value: Preferences.instance.getBool(Preferences.wakelock) ?? false,
               onChanged: (value) async {
-                await ConfigurationService.applyLocalSetting(
+                await _applyLocalSetting(
                     Preferences.wakelock, value);
                 if (mounted) setState(() {});
               },
@@ -318,7 +354,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value:
                   Preferences.instance.getBool(Preferences.stopDetection) ?? true,
               onChanged: (value) async {
-                await ConfigurationService.applyLocalSetting(
+                await _applyLocalSetting(
                     Preferences.stopDetection, value);
                 if (mounted) setState(() {});
               },
@@ -332,7 +368,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       .getBool(Preferences.preferPlatformProviders) ??
                   false,
               onChanged: (value) async {
-                await ConfigurationService.applyLocalSetting(
+                await _applyLocalSetting(
                     Preferences.preferPlatformProviders, value);
                 if (mounted) setState(() {});
               },
@@ -348,7 +384,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       .getBool(Preferences.adaptiveTracking) ??
                   true,
               onChanged: (value) async {
-                await ConfigurationService.applyLocalSetting(
+                await _applyLocalSetting(
                     Preferences.adaptiveTracking, value);
                 if (mounted) setState(() {});
               },
@@ -386,6 +422,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 'Force a durable-queue drain, including Offline mode.',
               ),
               onTap: () async {
+                if (!await _ensureAuthorization() || !mounted) return;
                 await EnhancedTrackingService.syncNow();
                 messengerKey.currentState?.showSnackBar(
                   const SnackBar(content: Text('Queue sync requested.')),

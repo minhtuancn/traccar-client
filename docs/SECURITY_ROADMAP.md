@@ -72,3 +72,28 @@ The public review model is not a security capability token. Session expiry,
 single-use authorization, managed field locks, identity migration/queue
 preservation, durable recovery and signed device acceptance remain open.
 Four new pure Dart tests await CI. No production enrollment or tracking test.
+
+## Local admin grant increment (2026-12-01)
+
+3a551fc passed Android Build 46479182357 and Flutter Analyze 46479182468.
+iOS 46479182505 was cancelled; no iOS acceptance for that head.
+
+Settings, reviewed import and password replacement now require a scoped
+in-memory AdminGrant issued after PasswordService authentication. Grants
+expire after three minutes using a monotonic clock, with no sliding renewal.
+The write owner checks Settings authorization when a queued write starts.
+Import and password grants are consumed once. Hidden/paused/detached
+lifecycle transitions invalidate existing grants and in-flight login;
+resuming does not restore old grants. Leaving Settings revokes its grant.
+Password replacement revokes all outstanding grants. Settings requests
+fresh authentication when its grant expires. Local Stop remains independent.
+
+Six new tests cover scope, issuer, expiry, background invalidation,
+single-use, revocation and expiration while queued. Hosted CI is pending.
+This is not an OS/native security boundary or server authorization.
+Devices without a configured local password still allow local access.
+Grants do not cancel an already-started SDK/storage transaction and
+do not implement a complete role policy, persistent rate limiting or
+password hashing. Enrollment, Start, identity migration, diagnostic log
+access, native/cross-isolate enforcement and MDM policies still need
+separate acceptance. Do not claim full enterprise lock-down.

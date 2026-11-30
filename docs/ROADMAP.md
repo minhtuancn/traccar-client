@@ -154,3 +154,10 @@ tuning import and review implemented; CI pending. Managed auto-apply is
 held until verified policy ownership. Keep explicit local Stop and existing
 signed beta.7. Next: validate the new commit, close local authorization
 and durable credential/recovery gaps, then Material 3 and reviewed profiles.
+
+### P0 local authorization follow-up
+
+Strict import 3a551fc passed Android and Flutter CI. Scoped grants are
+implemented for Settings/import/password; new CI pending. Enrollment/Start,
+persistent credential throttling and enterprise field-policy enforcement
+remain open. UI redesign/profile work follows the accepted P0 baseline.

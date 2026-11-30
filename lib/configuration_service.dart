@@ -4,7 +4,7 @@ import 'geolocation_service.dart';
 import 'preferences.dart';
 
 class ConfigurationService {
-  static final _writes = ConfigurationWriteGate();
+  static final _writes = ConfigurationWriteGate.shared;
 
   /// Existing user-authorized settings edit. Keep local value semantics
   /// (including highest accuracy and disabled heartbeat) unchanged.

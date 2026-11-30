@@ -232,3 +232,17 @@ the stage runner was deliberately interrupted (Process crashed, code 0).
 The new process verified the committed synthetic journal (OK (1 test), -1).
 This is post-commit process termination only; no mid-commit/power-loss,
 live SDK apply, actual tracking or physical-device acceptance is established.
+
+### P2.7 local write-owner checkpoint (2026-11-30)
+
+Exact head 22bbaf333418d63089920eccc12143821d7fe1fc passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46360443413)
+and [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46360443374),
+including Flutter tests and both native journal/recovery gates.
+The next increment shares the owner with existing Start/Stop calls in the
+main isolate: Start rejects busy requests, Stop bypasses the write FIFO,
+and an in-flight Start interrupted by Stop reasserts the same Stop before
+releasing ownership. This is NOT native cancellation, cross-isolate locking
+or proof of zero post-Stop locations. Existing requestPosition, native
+watchdog and background push paths remain outside this gate.
+New tests require hosted CI; physical-device tracking acceptance is pending.

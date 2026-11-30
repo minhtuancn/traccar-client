@@ -1,4 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:traccar_client_sdk/traccar_client_sdk.dart';
+
+import 'configuration_write_gate.dart';
 
 import 'enhanced_tracking_service.dart';
 import 'tracking_watchdog.dart';
@@ -18,6 +21,17 @@ class GeolocationService {
   }
 
   static Future<void> start() async {
+    final started = await ConfigurationWriteGate.shared.runStart(
+      start: _start,
+      stop: _stop,
+    );
+    if (!started) {
+      throw PlatformException(code: 'tracking_transition_busy',
+          message: 'Tracking start interrupted or configuration busy');
+    }
+  }
+
+  static Future<void> _start() async {
     await tracker.start();
     await Preferences.disableEnrollment();
     await Preferences.instance.setBool(Preferences.locationCommandsAllowed, true);
@@ -38,7 +52,9 @@ class GeolocationService {
     await Preferences.disableEnrollment();
   }
 
-  static Future<void> stop() async {
+  static Future<void> stop() => ConfigurationWriteGate.shared.runStop(_stop);
+
+  static Future<void> _stop() async {
     await Preferences.instance.setBool(Preferences.locationCommandsAllowed, false);
     await tracker.stop();
     try {

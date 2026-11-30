@@ -192,18 +192,21 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   if (value) {
                     FirebaseCrashlytics.instance.log('tracking_toggle_start');
                     var started = false;
+                    var transitionBusy = false;
                     try {
                       await GeolocationService.start();
                       started = true;
-                    } on PlatformException {
-                      // permission denied or startup error
+                    } on PlatformException catch (error) {
+                      transitionBusy = error.code == 'tracking_transition_busy';
                     }
                     if (!mounted) return;
                     if (!started) {
                       messengerKey.currentState?.showSnackBar(
-                        const SnackBar(
-                          content: Text('Failed to start tracking. Check location permissions.'),
-                          duration: Duration(seconds: 4),
+                        SnackBar(
+                          content: Text(transitionBusy
+                              ? AppLocalizations.of(context)!.trackingTransitionBusy
+                              : 'Failed to start tracking. Check location permissions.'),
+                          duration: const Duration(seconds: 4),
                         ),
                       );
                     }

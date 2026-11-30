@@ -106,3 +106,15 @@ native/background writers and durable journal integration remain separate
 gates; this FIFO is not atomic persistence or cross-isolate mutual exclusion.
 No new remote apply, ACK or auto tracking operation is introduced. Tests for
 the new Dart owner require hosted Flutter CI and existing UI field acceptance.
+
+### Start/Stop main-isolate coordination increment
+
+The same FIFO now coordinates existing local Start calls. Do not silently
+replay Start behind a busy write or Stop. Stop bypasses the write queue;
+subsequent writes wait for outstanding Stop operations. If an already-running
+Start races Stop, the owner repeats Stop after Start completes, before a new
+Start or write can enter. Errors remain visible to callers. This is limited to
+one Dart isolate, does not interrupt native calls, and does not prove a
+stopped tracker cannot emit positions in an in-flight race. Background FCM,
+watchdog, explicit single-position/SOS and native SDK behavior require
+separate verification. No new tracking command or remote apply is enabled.

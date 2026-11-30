@@ -73,5 +73,6 @@
   "statusQueuedPositions": "Vị trí đang chờ gửi",
   "statusLastSync": "Đồng bộ thành công gần nhất",
   "statusRefreshStale": "Dữ liệu trạng thái phản hồi chậm hoặc không có. Thông tin hiển thị có thể đã cũ.",
-  "statusClearFailed": "Không thể xóa nhật ký. Hãy thử lại."
+  "statusClearFailed": "Không thể xóa nhật ký. Hãy thử lại.",
+  "trackingTransitionBusy": "Đã ngắt yêu cầu bắt đầu theo dõi hoặc đang ghi cấu hình. Vui lòng thử lại khi sẵn sàng."
 }

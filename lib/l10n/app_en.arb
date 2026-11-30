@@ -73,5 +73,6 @@
   "statusQueuedPositions": "Queued positions",
   "statusLastSync": "Last successful sync",
   "statusRefreshStale": "Status is delayed or unavailable. Displayed data may be stale.",
-  "statusClearFailed": "Could not clear logs. Try again."
+  "statusClearFailed": "Could not clear logs. Try again.",
+  "trackingTransitionBusy": "Tracking start interrupted or configuration busy. Try again when ready."
 }

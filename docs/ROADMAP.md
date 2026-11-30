@@ -134,3 +134,15 @@ or promote a candidate to make a test pass. See DEPLOYMENT_RUNBOOK.
 Do not rebuild or overwrite the verified beta.7 lab artifact merely to include
 post-candidate changes. New runtime changes require a new candidate version
 and separate acceptance. No new PR is needed for these increments.
+
+## Security-first product increment (operator approved)
+
+See [TODO](../TODO.md) and [SECURITY_ROADMAP](SECURITY_ROADMAP.md).
+The first P0 increment migrates local credentials into verified Secure Storage,
+throttles incorrect submissions in process, gates deep-link/shortcut Start
+and QR configuration, and disables unauthenticated legacy FCM commands/token
+registration. Explicit local Stop remains available. Existing defaults are
+centralized without changing historical missing-field behavior.
+Strict import validation, service-level authorization, persistent throttling,
+enterprise policies, UX redesign, profiles and help remain follow-up gates.
+Signed beta.7 and production remain unchanged.

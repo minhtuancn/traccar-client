@@ -3,63 +3,105 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:traccar_client/l10n/app_localizations.dart';
 import 'package:traccar_client/preferences.dart';
 
+import 'local_password_store.dart';
+
 class PasswordService {
-  static final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  static const _secureStorage = FlutterSecureStorage();
+  static const _key = 'zalgps_local_admin_password_v1';
+  static final _clock = Stopwatch()..start();
+  static final _limiter = PasswordAttemptLimiter(now: () => _clock.elapsed);
+  static bool _busy = false;
+  static final _store = LocalPasswordStore(
+    readSecure: () => _secureStorage.read(key: _key),
+    writeSecure: (value) => _secureStorage.write(key: _key, value: value),
+    removeSecure: () => _secureStorage.delete(key: _key),
+    readLegacySecure: () => _secureStorage.read(key: Preferences.password),
+    removeLegacySecure: () => _secureStorage.delete(key: Preferences.password),
+    readLegacyPlain: () async {
+      await Preferences.instance.reloadCache();
+      return Preferences.instance.getString(Preferences.password);
+    },
+    removeLegacyPlain: () async {
+      await Preferences.instance.remove(Preferences.password);
+      await Preferences.instance.reloadCache();
+      if (Preferences.instance.getString(Preferences.password) != null) {
+        throw StateError('Legacy credential removal failed');
+      }
+    },
+  );
 
   static Future<void> migrate() async {
-    final oldPassword = await _secureStorage.read(key: Preferences.password);
-    if (oldPassword == null) return;
-    await Preferences.instance.setString(Preferences.password, oldPassword);
-    await _secureStorage.delete(key: Preferences.password);
+    await _store.migrateAndRead();
+  }
+
+  static void _notice(BuildContext context, String message) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   static Future<bool> authenticate(BuildContext context) async {
-    final storedPassword = Preferences.instance.getString(Preferences.password);
-    if (storedPassword == null || storedPassword.isEmpty) return true;
-    final controller = TextEditingController();
-    bool? result;
-    if (context.mounted) {
-      result = await showDialog<bool>(
+    if (_busy || !context.mounted) return false;
+    final strings = AppLocalizations.of(context)!;
+    if (_limiter.blocked) {
+      _notice(context, strings.securityRetryLater);
+      return false;
+    }
+    _busy = true;
+    try {
+      final stored = await _store.migrateAndRead();
+      if (!context.mounted) return false;
+      if (stored == null) return true;
+      var entered = '';
+      final submitted = await showDialog<String>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           scrollable: true,
           content: TextField(
-            controller: controller,
+            onChanged: (value) => entered = value,
             autofocus: true,
             obscureText: true,
-            decoration: InputDecoration(labelText: AppLocalizations.of(context)!.passwordLabel),
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(labelText: strings.passwordLabel),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(AppLocalizations.of(context)!.cancelButton),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(strings.cancelButton),
             ),
             TextButton(
-              onPressed: () async {
-                if (context.mounted) {
-                  Navigator.pop(context, storedPassword == controller.text);
-                }
-              },
-              child: Text(AppLocalizations.of(context)!.okButton),
+              onPressed: () => Navigator.pop(dialogContext, entered),
+              child: Text(strings.okButton),
             ),
           ],
         ),
       );
-    }
-    if (result != true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.passwordError)),
-      );
+      if (submitted == null || !context.mounted) return false;
+      if (submitted != stored) {
+        _limiter.failed();
+        _notice(context, _limiter.blocked ? strings.securityRetryLater : strings.passwordError);
+        return false;
+      }
+      _limiter.succeeded();
+      return true;
+    } catch (_) {
+      _notice(context, strings.securityUnavailable);
       return false;
+    } finally {
+      _busy = false;
     }
-    return result == true;
   }
 
+  /// Only called from the explicitly authenticated local settings flow.
   static Future<void> setPassword(String password) async {
-    if (password.isNotEmpty) {
-      await Preferences.instance.setString(Preferences.password, password);
-    } else {
-      await Preferences.instance.remove(Preferences.password);
+    if (_busy) throw StateError('Authentication busy');
+    _busy = true;
+    try {
+      await _store.replace(password);
+      _limiter.succeeded();
+    } finally {
+      _busy = false;
     }
   }
 }

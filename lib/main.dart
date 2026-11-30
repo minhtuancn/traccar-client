@@ -81,7 +81,13 @@ Future<void> _initialize() async {
   };
   await Preferences.init();
   await GeolocationService.init(Preferences.buildConfig());
-  await PasswordService.migrate();
+  try {
+    await PasswordService.migrate();
+  } catch (_) {
+    // Keep the UI (including Stop) available. Protected operations fail
+    // closed if the secure credential cannot be read or migrated.
+    debugPrint('ZalGps local credential migration unavailable');
+  }
   await ManagedConfigService.init();
   unawaited(PushService.init().catchError((Object error, StackTrace stack) {
     debugPrint('ZalGps notification initialization failed');
@@ -116,21 +122,40 @@ class _MainAppState extends State<MainApp> {
   }
 
   Future<void> _handleUri(Uri uri) async {
+    if (uri.scheme != 'org.traccar.client') return;
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
     if (uri.host == 'action') {
+      if (uri.pathSegments.length != 1 || uri.hasQuery || uri.hasFragment) return;
+      final action = uri.pathSegments.single;
+      if (action != 'start' && action != 'stop') return;
+      if (action == 'start' &&
+          (!await PasswordService.authenticate(context) || !context.mounted)) return;
+      final strings = AppLocalizations.of(context)!;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          content: Text(action == 'start' ? strings.startAction : strings.stopAction),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(strings.cancelButton)),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(strings.okButton)),
+          ],
+        ),
+      );
+      if (confirmed != true || !context.mounted) return;
       try {
-        switch (uri.pathSegments.firstOrNull) {
-          case 'start':
-            await GeolocationService.start();
-          case 'stop':
-            await GeolocationService.stop();
+        if (action == 'start') {
+          await GeolocationService.start();
+        } else {
+          await GeolocationService.stop();
         }
       } on PlatformException {
         // permission denied or startup error
       }
+      mainScreenKey.currentState?.refresh();
       return;
     }
-    final context = navigatorKey.currentContext;
-    if (context == null) return;
+    if (!await PasswordService.authenticate(context) || !context.mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -147,7 +172,7 @@ class _MainAppState extends State<MainApp> {
         ],
       ),
     );
-    if (confirmed == true) {
+    if (confirmed == true && context.mounted) {
       await ConfigurationService.applyUri(uri);
       mainScreenKey.currentState?.refresh();
     }

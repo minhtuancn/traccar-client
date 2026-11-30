@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'activation_code.dart';
 import 'configuration_service.dart';
 import 'l10n/app_localizations.dart';
+import 'password_service.dart';
 
 class QrCodeScreen extends StatefulWidget {
   const QrCodeScreen({super.key, this.activationOnly = false});
@@ -46,8 +47,35 @@ class _QrCodeScreenState extends State<QrCodeScreen> {
     final uri = Uri.tryParse(rawValue);
     if (uri == null || uri.scheme.isEmpty) return;
     _scanned = true;
-    await ConfigurationService.applyUri(uri);
-    if (mounted) Navigator.pop(context);
+    if (!await PasswordService.authenticate(context) || !mounted) {
+      _scanned = false;
+      return;
+    }
+    final strings = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(strings.configurationMessage),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(strings.cancelButton)),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(strings.okButton)),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (confirmed != true) {
+      _scanned = false;
+      return;
+    }
+    try {
+      await ConfigurationService.applyUri(uri);
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(strings.securityUnavailable)),
+      );
+      _scanned = false;
+    }
   }
 
   @override

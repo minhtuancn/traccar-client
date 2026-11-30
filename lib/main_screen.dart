@@ -218,7 +218,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               title: Text(AppLocalizations.of(context)!.trackingLabel),
               value: trackingEnabled,
               onChanged: enrolling ? null : (bool value) async {
-                if (await PasswordService.authenticate(context) && mounted) {
+                if ((!value || await PasswordService.authenticate(context)) && mounted) {
                   if (value) {
                     FirebaseCrashlytics.instance.log('tracking_toggle_start');
                     var started = false;

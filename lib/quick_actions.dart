@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:quick_actions/quick_actions.dart';
 
 import 'geolocation_service.dart';
+import 'password_service.dart';
 import 'main.dart';
 import 'l10n/app_localizations.dart';
 
@@ -25,6 +26,8 @@ class _QuickActionsInitializerState extends State<QuickActionsInitializer> {
       try {
         switch (shortcutType) {
           case 'start':
+            final authContext = navigatorKey.currentContext;
+            if (authContext == null || !await PasswordService.authenticate(authContext) || !mounted) return;
             await GeolocationService.start();
           case 'stop':
             await GeolocationService.stop();

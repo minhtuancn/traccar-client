@@ -99,13 +99,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _changePassword() async {
-    final controller = TextEditingController();
+    if (!await PasswordService.authenticate(context) || !mounted) return;
+    var entered = '';
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
         content: TextField(
-          controller: controller,
+          onChanged: (value) => entered = value,
+          autocorrect: false,
+          enableSuggestions: false,
           decoration: InputDecoration(
             labelText: AppLocalizations.of(context)!.passwordLabel,
           ),
@@ -123,8 +126,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-    if (result == true) {
-      await PasswordService.setPassword(controller.text);
+    if (result == true && mounted) {
+      try {
+        await PasswordService.setPassword(entered);
+      } catch (_) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.securityUnavailable)),
+        );
+      }
     }
   }
 

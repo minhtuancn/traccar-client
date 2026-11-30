@@ -428,3 +428,18 @@ device ID or arbitrary settings can be supplied by this QR mode.
 Existing configuration QR behavior is not modified except for safely
 ignoring an empty barcode list. Android camera/registration field tests
 and new CI remain pending; no network enrollment was performed.
+
+### P0 credential and command hardening
+
+QR baseline f80776e Flutter Analyze passed; Android run 46467803564 failed
+during NDK download/extraction (SeekableByteChannel), not a proven QR defect.
+The iOS QR build has not been accepted yet.
+
+The security-first development increment adds verified Secure Storage
+migration with conflict handling, five-attempt in-process throttling,
+local re-authentication, explicit deep-link action confirmation, QR config
+confirmation, and disables legacy FCM mutations and token registration.
+Local Stop stays available. Shared fresh-install defaults retain existing
+legacy fallbacks. Added five Dart migration/limiter tests; they await hosted
+CI. This is not a fully enforced enterprise policy or a physical upgrade
+result. See SECURITY_ROADMAP and TODO. Signed beta.7 remains untouched.

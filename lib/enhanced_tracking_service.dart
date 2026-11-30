@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 import 'preferences.dart';
+import 'tracking_defaults.dart';
 
 class EnhancedTrackingStatus {
   const EnhancedTrackingStatus({
@@ -53,15 +54,15 @@ class EnhancedTrackingService {
     if (!Platform.isAndroid) return;
     await _channel.invokeMethod<void>('configure', {
       'adaptiveEnabled':
-          Preferences.instance.getBool(Preferences.adaptiveTracking) ?? true,
+          Preferences.instance.getBool(Preferences.adaptiveTracking) ?? TrackingDefaults.adaptiveTracking,
       'syncMode':
-          Preferences.instance.getString(Preferences.syncMode) ?? 'instant',
+          Preferences.instance.getString(Preferences.syncMode) ?? TrackingDefaults.syncMode,
       'batchSize':
-          Preferences.instance.getInt(Preferences.syncBatchSize) ?? 25,
+          Preferences.instance.getInt(Preferences.syncBatchSize) ?? TrackingDefaults.syncBatchSize,
       'batchIntervalSeconds':
-          Preferences.instance.getInt(Preferences.syncBatchInterval) ?? 60,
+          Preferences.instance.getInt(Preferences.syncBatchInterval) ?? TrackingDefaults.syncBatchInterval,
       'heartbeatMaxAgeSeconds':
-          Preferences.instance.getInt(Preferences.heartbeatMaxAge) ?? 300,
+          Preferences.instance.getInt(Preferences.heartbeatMaxAge) ?? TrackingDefaults.heartbeatMaxAge,
     });
   }
 

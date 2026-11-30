@@ -103,5 +103,7 @@
   "dashboardPowerSaving": "Tiết kiệm pin",
   "dashboardReadOnlyNotice": "Ảnh chụp trạng thái chỉ đọc. Chưa rõ không đồng nghĩa với lỗi hoặc hoạt động tốt. Kiểm tra quyền trong cài đặt hệ thống; màn hình này không thay đổi tracking hay cấu hình.",
   "enrollScanCode": "Quét QR kích hoạt",
-  "enrollQrReview": "Quét hoặc nhập mã kích hoạt rồi xác nhận đăng ký. Quét mã không tự đăng ký hay bật tracking."
+  "enrollQrReview": "Quét hoặc nhập mã kích hoạt rồi xác nhận đăng ký. Quét mã không tự đăng ký hay bật tracking.",
+  "securityUnavailable": "Không thể thực hiện thao tác được bảo vệ. Kiểm tra mật khẩu hoặc liên hệ quản trị viên.",
+  "securityRetryLater": "Quá nhiều lần thử. Thử lại sau 30 giây."
 }

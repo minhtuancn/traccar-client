@@ -68,3 +68,13 @@ other devices. Preserve local and server data; do not force downgrade,
 clear application data or restore a stale database. A configuration recovery
 requires explicit review and a forward revision. Use supported same-key
 upgrade/recovery with an approved artifact; document unresolved evidence.
+
+## Automated UI smoke gate (development)
+
+After the native journal and process recovery tests, the hosted emulator
+runs an offline smoke of the installed APK. Verify the app starts and
+Status displays a missing journal and all nine configured values matching
+on a fresh install. A failed or unavailable observation fails the smoke;
+no fake healthy status. This does not validate tracking, enrollment, signed
+upgrade, live connectivity or actual physical-device behavior. Only sanitized
+boolean evidence is uploaded. Do not run the harness on a physical phone.

@@ -92,7 +92,10 @@ timeout 180 "$adb" -s "$serial" shell am instrument -w -r \
   | tee "$out/instrumentation.txt"
 python3 tool/verify_android_journal_result.py "$out/instrumentation.txt"
 
-# Only after all six baseline tests have passed.
+# Only after all baseline tests have passed.
 ./tool/run_android_journal_process_death.sh
 ./tool/run_android_journal_process_death.sh insert
 ./tool/run_android_journal_process_death.sh discard
+
+# Launch the real debug app only after the isolated journal gates pass.
+python3 tool/run_android_ui_smoke.py

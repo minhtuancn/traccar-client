@@ -293,3 +293,15 @@ backend without modifying the shared cache, reads the configured native SDK,
 then rechecks preferences and the main-isolate operation generation. Missing,
 unstable or malformed data is unknown, not an assumed match. No automatic
 repair or ACK. New Dart/UI changes await hosted CI and device acceptance.
+
+### Preferences/SDK diagnostic baseline — PASS (2026-11-30)
+
+Exact 3971c8e5bceeb0192323e61effde83cfc21ab575 passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46409652339)
+and [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46409652329),
+including Flutter tests and eleven native journal/recovery cases. The next
+increment adds an offline UI smoke on the same disposable emulator: launch
+the installed debug APK, navigate to Status, and require actual visible
+journal-absent and matching-nine-settings diagnostics on a fresh install.
+No enrollment, Start, SOS or location request is exercised; no raw UI trees
+are retained in artifacts. The new UI smoke is pending CI.

@@ -220,3 +220,15 @@ OK (6 tests), final instrumentation code -1. This confirms isolated native
 SQLite journal behavior on an API 35 emulator, not actual tracker apply or
 physical-device acceptance. Process-death harness is the next test increment,
 not yet verified. The signed beta.6 draft remains unchanged.
+
+### P2.6 process termination — PASS (2026-11-30)
+
+Exact head b361afff829b4d6fde18686bd88d24aa4ec4d2c0 passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46358781344)
+and [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46358781489).
+Downloaded artifact independently verifies six baseline tests and one exact
+recovery test. Host evidence staged_pid=3262, stage_process_stopped=true;
+the stage runner was deliberately interrupted (Process crashed, code 0).
+The new process verified the committed synthetic journal (OK (1 test), -1).
+This is post-commit process termination only; no mid-commit/power-loss,
+live SDK apply, actual tracking or physical-device acceptance is established.

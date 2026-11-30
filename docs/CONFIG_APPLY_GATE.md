@@ -91,3 +91,18 @@ journal stage if the hosted run passes; it does not establish interruption
 during SQLite commit, power-loss durability, actual SDK mutation, consent
 or tracking invariants. No production apply/ACK is wired. The existing six-test emulator gate passed at e905a32; the new process-death
 test is now integrated into the PR workflow but still requires execution.
+
+## P2.7 first local write-owner increment
+
+P2.6 passed at b361aff (see BUILD_STATUS). ConfigurationWriteGate now queues
+existing main-isolate settings writes and QR/deep-link/managed parameter
+application through one ConfigurationService owner, holding ownership across
+preference and SDK calls. Manual enhanced-only changes retain their previous
+SDK path. Identity comparison for manual edits occurs inside the queue.
+Errors propagate to callers and do not poison subsequent work. Enrollment finalization rechecks identity and eligibility inside the same
+queue and retains metadata writes there; network I/O remains outside. Startup
+initialization, tracking Start/Stop,
+native/background writers and durable journal integration remain separate
+gates; this FIFO is not atomic persistence or cross-isolate mutual exclusion.
+No new remote apply, ACK or auto tracking operation is introduced. Tests for
+the new Dart owner require hosted Flutter CI and existing UI field acceptance.

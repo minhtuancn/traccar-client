@@ -7,7 +7,7 @@ import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/qr_code_screen.dart';
 
 import 'enhanced_tracking_service.dart';
-import 'geolocation_service.dart';
+import 'configuration_service.dart';
 import 'l10n/app_localizations.dart';
 import 'preferences.dart';
 
@@ -28,10 +28,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       'low' => AppLocalizations.of(context)!.lowAccuracyLabel,
       _ => AppLocalizations.of(context)!.mediumAccuracyLabel,
     };
-  }
-
-  Future<void> _applyBaseConfig() async {
-    await GeolocationService.setConfig(Preferences.buildConfig());
   }
 
   Future<void> _editSetting(String title, String key, bool isInt) async {
@@ -91,17 +87,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (key == Preferences.syncBatchInterval && intValue < 1) {
             intValue = 1;
           }
-          await Preferences.instance.setInt(key, intValue);
+          await ConfigurationService.applyLocalSetting(key, intValue);
+        } else {
+          return;
         }
       } else {
-        if ((key == Preferences.id || key == Preferences.url) &&
-            result != initialValue) {
-          await Preferences.disableEnrollment();
-          await Preferences.instance.remove(Preferences.provisionedName);
-        }
-        await Preferences.instance.setString(key, result);
+        await ConfigurationService.applyLocalSetting(key, result);
       }
-      await _applyBaseConfig();
       if (mounted) setState(() {});
     }
   }
@@ -183,9 +175,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
         if (selectedAccuracy != null) {
-          await Preferences.instance
-              .setString(Preferences.accuracy, selectedAccuracy);
-          await _applyBaseConfig();
+          await ConfigurationService.applyLocalSetting(
+              Preferences.accuracy, selectedAccuracy);
           if (mounted) setState(() {});
         }
       },
@@ -218,8 +209,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
         if (selected != null) {
-          await Preferences.instance.setString(Preferences.syncMode, selected);
-          await EnhancedTrackingService.apply();
+          await ConfigurationService.applyLocalSetting(
+              Preferences.syncMode, selected);
           if (mounted) setState(() {});
         }
       },
@@ -297,8 +288,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: Text(AppLocalizations.of(context)!.bufferLabel),
               value: bufferEnabled,
               onChanged: (value) async {
-                await Preferences.instance.setBool(Preferences.buffer, value);
-                await _applyBaseConfig();
+                await ConfigurationService.applyLocalSetting(
+                    Preferences.buffer, value);
                 if (mounted) setState(() {});
               },
             ),
@@ -307,8 +298,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: Text(AppLocalizations.of(context)!.wakelockLabel),
               value: Preferences.instance.getBool(Preferences.wakelock) ?? false,
               onChanged: (value) async {
-                await Preferences.instance.setBool(Preferences.wakelock, value);
-                await _applyBaseConfig();
+                await ConfigurationService.applyLocalSetting(
+                    Preferences.wakelock, value);
                 if (mounted) setState(() {});
               },
             ),
@@ -318,9 +309,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value:
                   Preferences.instance.getBool(Preferences.stopDetection) ?? true,
               onChanged: (value) async {
-                await Preferences.instance
-                    .setBool(Preferences.stopDetection, value);
-                await _applyBaseConfig();
+                await ConfigurationService.applyLocalSetting(
+                    Preferences.stopDetection, value);
                 if (mounted) setState(() {});
               },
             ),
@@ -333,9 +323,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       .getBool(Preferences.preferPlatformProviders) ??
                   false,
               onChanged: (value) async {
-                await Preferences.instance
-                    .setBool(Preferences.preferPlatformProviders, value);
-                await _applyBaseConfig();
+                await ConfigurationService.applyLocalSetting(
+                    Preferences.preferPlatformProviders, value);
                 if (mounted) setState(() {});
               },
             ),
@@ -350,9 +339,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       .getBool(Preferences.adaptiveTracking) ??
                   true,
               onChanged: (value) async {
-                await Preferences.instance
-                    .setBool(Preferences.adaptiveTracking, value);
-                await EnhancedTrackingService.apply();
+                await ConfigurationService.applyLocalSetting(
+                    Preferences.adaptiveTracking, value);
                 if (mounted) setState(() {});
               },
             ),

@@ -92,24 +92,17 @@ class ProvisioningService {
       final registration = validateResponse(
         jsonDecode(utf8.decode(bytes)), expectedExistingId: existingId,
       );
-      if ((!linkExisting && !Preferences.canEnroll) ||
-          Preferences.instance.getString(Preferences.id) != currentId ||
-          Preferences.instance.getString(Preferences.url) != currentUrl ||
-          await GeolocationService.tracker.isTracking()) {
-        throw StateError('Tracking configuration changed during enrollment');
-      }
-      // The locally reviewed defaults are already set for fresh installations.
-      // Do not apply arbitrary remote settings or start location tracking here.
-      if (!linkExisting) {
-        await ConfigurationService.applyParameters(
-          {Preferences.id: registration['id']},
-          url: gpsUrl,
-          provisioning: true,
-        );
-      }
+      // Recheck the local identity and eligibility under the same write owner
+      // as manual/QR/managed edits, after the network request has completed.
       final name = registration['name'] as String;
-      await Preferences.instance.setString(Preferences.provisionedName, name);
-      await Preferences.disableEnrollment();
+      await ConfigurationService.finalizeEnrollment(
+        expectedId: currentId,
+        expectedUrl: currentUrl,
+        registeredId: registration['id'] as String,
+        registeredName: name,
+        registeredUrl: gpsUrl,
+        linkExisting: linkExisting,
+      );
       unawaited(PushService.refreshRegistration());
       return name;
     } finally {

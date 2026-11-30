@@ -41,6 +41,33 @@ class ConfigIntentJournalTest {
     }
 
     @Test
+    fun inspectionDoesNotCreateDatabaseAndReportsPending() {
+        assertEquals("absent", ConfigIntentJournal.inspect(context, name))
+        assertFalse(context.getDatabasePath(name).exists())
+        assertNull(journal.pending())
+        assertEquals("empty", ConfigIntentJournal.inspect(context, name))
+        journal.stage(intent())
+        assertEquals("pending", ConfigIntentJournal.inspect(context, name))
+        assertEquals(intent(), journal.pending())
+    }
+
+    @Test
+    fun inspectionFailsClosedOnCorruptJournal() {
+        journal.stage(intent())
+        journal.writableDatabase.execSQL(
+            "UPDATE pending_intent SET patch_json = ? WHERE singleton=1",
+            arrayOf<Any>("{\"tracking\":true}"),
+        )
+        assertEquals("unknown", ConfigIntentJournal.inspect(context, name))
+        journal.writableDatabase.rawQuery(
+            "SELECT count(*) FROM pending_intent", null,
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(1, cursor.getInt(0))
+        }
+    }
+
+    @Test
     fun persistsAcrossHelperReopen() {
         assertNull(journal.pending())
         journal.stage(intent())

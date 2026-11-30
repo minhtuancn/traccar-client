@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:traccar_client_sdk/traccar_client_sdk.dart';
 
+import 'config_journal_status.dart';
 import 'enhanced_tracking_service.dart';
 import 'geolocation_service.dart';
 import 'l10n/app_localizations.dart';
@@ -24,6 +26,7 @@ class _StatusScreenState extends State<StatusScreen> {
 
   List<LogEntry> _logs = const [];
   EnhancedTrackingStatus? _enhancedStatus;
+  ConfigJournalStatus _journalStatus = ConfigJournalStatus.unknown;
   Timer? _refreshTimer;
   final _refreshGate = StatusRefreshGate();
   bool _refreshFailed = false;
@@ -70,15 +73,20 @@ class _StatusScreenState extends State<StatusScreen> {
         _watchSlowOperation();
         final logs = await GeolocationService.tracker.getLogs();
         final status = await EnhancedTrackingService.getStatus();
+        final journalStatus = await ConfigJournalStatus.read();
         if (!mounted) return;
         setState(() {
           _logs = logs.reversed.toList(growable: false);
           _enhancedStatus = status;
+          _journalStatus = journalStatus;
           _refreshFailed = false;
         });
       });
     } catch (_) {
-      if (mounted) setState(() => _refreshFailed = true);
+      if (mounted) setState(() {
+        _refreshFailed = true;
+        _journalStatus = ConfigJournalStatus.unknown;
+      });
     } finally {
       _finishOperation();
     }
@@ -204,6 +212,19 @@ class _StatusScreenState extends State<StatusScreen> {
             ListTile(
               leading: const Icon(Icons.error_outline),
               title: Text(strings.statusClearFailed),
+            ),
+          if (Platform.isAndroid)
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.storage),
+              title: Text(strings.statusConfigJournal),
+              subtitle: Text(switch (_refreshFailed
+                  ? ConfigJournalStatus.unknown : _journalStatus) {
+                ConfigJournalStatus.absent => strings.statusJournalAbsent,
+                ConfigJournalStatus.empty => strings.statusJournalEmpty,
+                ConfigJournalStatus.pending => strings.statusJournalPending,
+                ConfigJournalStatus.unknown => strings.statusJournalUnknown,
+              }),
             ),
           _buildEnhancedStatus(),
           Expanded(

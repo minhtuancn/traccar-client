@@ -74,5 +74,10 @@
   "statusLastSync": "Đồng bộ thành công gần nhất",
   "statusRefreshStale": "Dữ liệu trạng thái phản hồi chậm hoặc không có. Thông tin hiển thị có thể đã cũ.",
   "statusClearFailed": "Không thể xóa nhật ký. Hãy thử lại.",
-  "trackingTransitionBusy": "Đã ngắt yêu cầu bắt đầu theo dõi hoặc đang ghi cấu hình. Vui lòng thử lại khi sẵn sàng."
+  "trackingTransitionBusy": "Đã ngắt yêu cầu bắt đầu theo dõi hoặc đang ghi cấu hình. Vui lòng thử lại khi sẵn sàng.",
+  "statusConfigJournal": "Nhật ký cấu hình cục bộ",
+  "statusJournalAbsent": "Chưa tạo nhật ký",
+  "statusJournalEmpty": "Không thấy bản ghi đang chờ",
+  "statusJournalPending": "Có bản ghi đang chờ — cần phục hồi",
+  "statusJournalUnknown": "Không đọc được hoặc không hợp lệ; chưa xác minh"
 }

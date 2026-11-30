@@ -146,3 +146,18 @@ writes, existing intent, revoked scope, missing fields, and unrelated edits.
 This is not an Android adapter; the main-isolate gate does not yet own FCM,
 watchdog or native writers. Do not call this from the application until an
 actual durable adapter and all-writer ownership are independently verified.
+
+### Real Android diagnostic increment
+
+At 0124e51, all nine executed journal/recovery tests passed. The next
+increment exposes only a read-only journal status via the existing Android
+bridge and Status screen. A missing database is explicitly absent, an
+existing empty database is empty, a validated record is pending, and
+unreadable/invalid data is unknown. These are point-in-time observations,
+not permission to apply, clear, commit, restart tracking or send an ACK.
+The inspection does not initialize a missing journal and uses the native
+read-only open mode on existing databases. No raw configuration or identity
+is exposed. The coordinator remains unwired until cross-isolate/native
+ownership, durable revision and protected-state checks are implemented.
+Go V2 control-plane APIs remain gated by CTRL-01, AUTH-01, API-01 and CTRL-02.
+Do not create a duplicate long-lived provisioning/config service.

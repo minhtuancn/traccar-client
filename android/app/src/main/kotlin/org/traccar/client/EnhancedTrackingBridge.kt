@@ -1,5 +1,6 @@
 package org.traccar.client
 
+import android.content.Context
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.CoroutineScope
@@ -7,8 +8,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class EnhancedTrackingBridge(messenger: BinaryMessenger) {
+class EnhancedTrackingBridge(messenger: BinaryMessenger, context: Context) {
+    private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val channel = MethodChannel(messenger, CHANNEL)
 
@@ -23,6 +26,9 @@ class EnhancedTrackingBridge(messenger: BinaryMessenger) {
                         }
                         "getStatus" -> result.success(getStatus())
                         "getConfiguredSettings" -> result.success(getConfiguredSettings())
+                        "getJournalStatus" -> result.success(withContext(Dispatchers.IO) {
+                            ConfigIntentJournal.inspect(appContext)
+                        })
                         "syncNow" -> {
                             sharedTracker()?.syncNow()
                             result.success(null)

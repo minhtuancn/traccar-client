@@ -74,5 +74,10 @@
   "statusLastSync": "Last successful sync",
   "statusRefreshStale": "Status is delayed or unavailable. Displayed data may be stale.",
   "statusClearFailed": "Could not clear logs. Try again.",
-  "trackingTransitionBusy": "Tracking start interrupted or configuration busy. Try again when ready."
+  "trackingTransitionBusy": "Tracking start interrupted or configuration busy. Try again when ready.",
+  "statusConfigJournal": "Local configuration journal",
+  "statusJournalAbsent": "No journal created",
+  "statusJournalEmpty": "No pending record observed",
+  "statusJournalPending": "Pending record — recovery required",
+  "statusJournalUnknown": "Unavailable or invalid; do not assume healthy"
 }

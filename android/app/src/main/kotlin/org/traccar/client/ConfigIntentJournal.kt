@@ -13,7 +13,7 @@ import org.json.JSONObject
  */
 internal class ConfigIntentJournal(
     context: Context,
-    databaseName: String = "zalgps-config-intent.db",
+    databaseName: String = DATABASE_NAME,
 ) : SQLiteOpenHelper(context.applicationContext, databaseName, null, 1) {
 
     data class Intent(
@@ -79,19 +79,37 @@ internal class ConfigIntentJournal(
         }
     }
 
-    private fun read(db: SQLiteDatabase): Intent? =
-        db.rawQuery(
-            "SELECT scope_epoch,base_revision,revision,baseline_json,patch_json FROM pending_intent WHERE singleton=1",
-            null,
-        ).use { cursor ->
-            if (!cursor.moveToFirst()) return@use null
-            checked(Intent(
-                cursor.getLong(0), cursor.getLong(1), cursor.getLong(2),
-                decode(cursor.getString(3)), decode(cursor.getString(4)),
-            ))
+    companion object {
+        private const val DATABASE_NAME = "zalgps-config-intent.db"
+
+        /** Local diagnostic only. Never create a DB, write settings or ACK. */
+        fun inspect(context: Context, databaseName: String = DATABASE_NAME): String {
+            val file = context.getDatabasePath(databaseName)
+            if (!file.exists()) return "absent"
+            return try {
+                SQLiteDatabase.openDatabase(
+                    file.absolutePath, null, SQLiteDatabase.OPEN_READONLY,
+                ).use { db ->
+                    if (db.version != 1) "unknown"
+                    else if (read(db) == null) "empty" else "pending"
+                }
+            } catch (_: Exception) {
+                "unknown"
+            }
         }
 
-    companion object {
+        private fun read(db: SQLiteDatabase): Intent? =
+            db.rawQuery(
+                "SELECT scope_epoch,base_revision,revision,baseline_json,patch_json FROM pending_intent WHERE singleton=1",
+                null,
+            ).use { cursor ->
+                if (!cursor.moveToFirst()) return@use null
+                checked(Intent(
+                    cursor.getLong(0), cursor.getLong(1), cursor.getLong(2),
+                    decode(cursor.getString(3)), decode(cursor.getString(4)),
+                ))
+            }
+
         private const val MAX_REVISION = 9007199254740991L
         private val bounds = mapOf(
             "interval" to 15L..3600L,

@@ -15,7 +15,7 @@ def transcript():
                 f"INSTRUMENTATION_STATUS: test={name}",
                 f"INSTRUMENTATION_STATUS_CODE: {code}",
             ])
-    return "\n".join(lines + ["OK (6 tests)", "INSTRUMENTATION_CODE: -1"])
+    return "\n".join(lines + ["OK (8 tests)", "INSTRUMENTATION_CODE: -1"])
 
 
 class JournalResultTests(unittest.TestCase):
@@ -41,9 +41,9 @@ class JournalResultTests(unittest.TestCase):
 
     def test_false_success_and_abort(self):
         for output in (
-            "OK (6 tests)\nINSTRUMENTATION_CODE: -1",
+            "OK (8 tests)\nINSTRUMENTATION_CODE: -1",
             transcript().replace("CODE: -1", "CODE: 0"),
-            transcript().replace("OK (6 tests)", "OK (0 tests)"),
+            transcript().replace("OK (8 tests)", "OK (0 tests)"),
             transcript() + "\nINSTRUMENTATION_ABORTED",
         ):
             with self.assertRaises(ValueError):

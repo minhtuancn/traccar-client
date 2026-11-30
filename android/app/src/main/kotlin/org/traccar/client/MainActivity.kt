@@ -15,6 +15,7 @@ class MainActivity : FlutterActivity() {
         enhancedTrackingBridge?.dispose()
         enhancedTrackingBridge = EnhancedTrackingBridge(
             flutterEngine.dartExecutor.binaryMessenger,
+            applicationContext,
         )
 
         MethodChannel(

@@ -7,6 +7,8 @@ from pathlib import Path
 CLASS = "org.traccar.client.ConfigIntentJournalTest"
 EXPECTED = {
     "persistsAcrossHelperReopen",
+    "inspectionDoesNotCreateDatabaseAndReportsPending",
+    "inspectionFailsClosedOnCorruptJournal",
     "secondIntentCannotReplaceFirst",
     "discardRequiresExactMatch",
     "corruptedStoredPatchIsNotTreatedAsMissingOrDiscarded",

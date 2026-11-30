@@ -258,3 +258,21 @@ emulator harness tests two separate faults: process termination while an
 outer SQLite transaction holding a journal insert or discard is still open.
 Neither transaction is marked successful. Both must recover in a new process.
 Pending CI; no live apply or ACK.
+
+### P2.8 SQLite rollback execution — PASS (2026-11-30)
+
+Exact head 0124e5146c2f0bc178544dcc02ba784f67d75efb passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46365611059)
+and [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46365611115).
+Downloaded and independently verified all six base journal cases, the
+post-commit recovery test, and both uncommitted insert/discard recovery
+tests. All three host transcripts confirm the stage process stopped.
+The debug APK artifact SHA-256 matched its CI checksum. Debug artifacts
+are lab-only and not the immutable signed beta.6 candidate.
+
+Next increment integrates the unwired reference coordinator and a live
+read-only Android journal diagnostic in the Status screen. The native
+inspection does not create a missing database, returns absent/empty/pending/
+unknown, validates stored intent, and exposes no values or mutation methods.
+New Kotlin and Dart tests are pending hosted CI. No remote configuration
+apply, ACK or live Go control-plane integration is enabled.

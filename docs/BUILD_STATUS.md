@@ -246,3 +246,15 @@ releasing ownership. This is NOT native cancellation, cross-isolate locking
 or proof of zero post-Stop locations. Existing requestPosition, native
 watchdog and background push paths remain outside this gate.
 New tests require hosted CI; physical-device tracking acceptance is pending.
+
+### P2.7 Start/Stop main-isolate gate — PASS (2026-11-30)
+
+Exact head 27ff0f757f0bf1a02b4008af0f8f1e47b7999d0c passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46362988362)
+and [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46362988361).
+The five new Dart transition tests passed in hosted CI. This is not an
+end-to-end tracking Stop/FCM/native acceptance. Next, the existing disposable
+emulator harness tests two separate faults: process termination while an
+outer SQLite transaction holding a journal insert or discard is still open.
+Neither transaction is marked successful. Both must recover in a new process.
+Pending CI; no live apply or ACK.

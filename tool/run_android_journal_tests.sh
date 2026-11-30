@@ -94,3 +94,5 @@ python3 tool/verify_android_journal_result.py "$out/instrumentation.txt"
 
 # Only after all six baseline tests have passed.
 ./tool/run_android_journal_process_death.sh
+./tool/run_android_journal_process_death.sh insert
+./tool/run_android_journal_process_death.sh discard

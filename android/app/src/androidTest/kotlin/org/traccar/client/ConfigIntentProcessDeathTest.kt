@@ -48,8 +48,13 @@ class ConfigIntentProcessDeathTest {
         assertNull(journal.pending())
         journal.stage(intent)
         assertEquals(intent, journal.pending())
-        // Publish readiness only after the SQLite transaction has committed.
-        // Keep the helper open and block until the host kills this process.
+        holdUntilKilled()
+        journal.close()
+    }
+
+    private fun holdUntilKilled() {
+        // Publish readiness only after the intended stage has completed.
+        // The host verifies this PID is alive before terminating it.
         val temporary = File(marker.parentFile, marker.name + ".tmp")
         FileOutputStream(temporary).use {
             it.write(Process.myPid().toString().toByteArray(Charsets.UTF_8))
@@ -57,17 +62,90 @@ class ConfigIntentProcessDeathTest {
         }
         assertTrue(temporary.renameTo(marker))
         Thread.sleep(120_000)
-        journal.close()
         fail("Host failed to terminate the staged process")
+    }
+
+    @Test
+    fun holdUncommittedInsert() {
+        requirePhase("insert")
+        assertFalse(marker.exists())
+        assertFalse(context.getDatabasePath(name).exists())
+        val journal = ConfigIntentJournal(context, name)
+        val db = journal.writableDatabase
+        db.beginTransaction()
+        try {
+            // stage() has a nested transaction; the outer transaction is
+            // deliberately never marked successful.
+            journal.stage(intent)
+            assertEquals(intent, journal.pending())
+            assertTrue(db.inTransaction())
+            holdUntilKilled()
+        } finally {
+            db.endTransaction()
+            journal.close()
+        }
+    }
+
+    @Test
+    fun holdUncommittedDiscard() {
+        requirePhase("discard")
+        assertFalse(marker.exists())
+        assertFalse(context.getDatabasePath(name).exists())
+        val journal = ConfigIntentJournal(context, name)
+        journal.stage(intent)
+        val db = journal.writableDatabase
+        db.beginTransaction()
+        try {
+            assertTrue(journal.discardMatching(intent))
+            assertNull(journal.pending())
+            assertTrue(db.inTransaction())
+            holdUntilKilled()
+        } finally {
+            db.endTransaction()
+            journal.close()
+        }
+    }
+
+    private fun requireNewProcess() {
+        assertTrue("Missing stage readiness", marker.isFile)
+        val oldPid = marker.readText().trim().toInt()
+        assertNotEquals("Recovery ran in the original process", oldPid, Process.myPid())
+        assertTrue(context.getDatabasePath(name).isFile)
+    }
+
+    @Test
+    fun recoverUncommittedInsert() {
+        requirePhase("recoverInsert")
+        requireNewProcess()
+        ConfigIntentJournal(context, name).use { journal ->
+            assertNull("Uncommitted insert must be rolled back", journal.pending())
+            journal.stage(intent)
+            assertEquals(intent, journal.pending())
+            assertTrue(journal.discardMatching(intent))
+        }
+        assertTrue(context.deleteDatabase(name))
+        assertTrue(marker.delete())
+    }
+
+    @Test
+    fun recoverUncommittedDiscard() {
+        requirePhase("recoverDiscard")
+        requireNewProcess()
+        ConfigIntentJournal(context, name).use { journal ->
+            assertEquals("Uncommitted discard must be rolled back", intent, journal.pending())
+            assertFalse(journal.discardMatching(intent.copy(revision = 3L)))
+            assertEquals(intent, journal.pending())
+            assertTrue(journal.discardMatching(intent))
+            assertNull(journal.pending())
+        }
+        assertTrue(context.deleteDatabase(name))
+        assertTrue(marker.delete())
     }
 
     @Test
     fun recoverInNewProcess() {
         requirePhase("recover")
-        assertTrue("Missing stage readiness", marker.isFile)
-        val oldPid = marker.readText().trim().toInt()
-        assertNotEquals("Recovery ran in the original process", oldPid, Process.myPid())
-        assertTrue(context.getDatabasePath(name).isFile)
+        requireNewProcess()
         ConfigIntentJournal(context, name).use { journal ->
             assertEquals(intent, journal.pending())
             assertFalse(journal.discardMatching(intent.copy(revision = 3L)))

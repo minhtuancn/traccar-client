@@ -118,3 +118,18 @@ one Dart isolate, does not interrupt native calls, and does not prove a
 stopped tracker cannot emit positions in an in-flight race. Background FCM,
 watchdog, explicit single-position/SOS and native SDK behavior require
 separate verification. No new tracking command or remote apply is enabled.
+
+### P2.8 interrupted journal transaction increment
+
+The emulator now additionally stages a journal insert within an uncommitted
+outer SQLite transaction, and separately discards a committed pending record
+within another uncommitted outer transaction. The host confirms each process
+is alive, force-stops only the synthetic emulator package, then verifies the
+exact expected recovery test in a new process. Insert must roll back to
+empty; discard must roll back to the original intent. This is a test of
+SQLite transaction rollback, not an atomic commit across preferences, SDK
+and journal, nor a simulated power failure. No production hooks are added.
+Native watchdog checks persisted SDK enabled state; FCM background initializes
+its own tracker and Dart isolate. Both remain outside the main-isolate write
+owner and can race its observations. Keep remote apply disabled until these
+paths, explicit consent/scope and durable commit are covered.

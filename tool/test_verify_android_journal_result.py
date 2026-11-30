@@ -2,6 +2,7 @@ import unittest
 
 from verify_android_journal_result import (
     CLASS, EXPECTED, PROCESS_CLASS, PROCESS_EXPECTED, verify,
+    INSERT_EXPECTED, DISCARD_EXPECTED,
 )
 
 
@@ -68,3 +69,21 @@ class ProcessDeathResultTests(unittest.TestCase):
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 verify(bad, PROCESS_CLASS, PROCESS_EXPECTED)
+
+    def test_interrupted_transaction_results_are_not_interchangeable(self):
+        for expected in (INSERT_EXPECTED, DISCARD_EXPECTED):
+            name = next(iter(expected))
+            output = "\n".join([
+                f"INSTRUMENTATION_STATUS: class={PROCESS_CLASS}",
+                f"INSTRUMENTATION_STATUS: test={name}",
+                "INSTRUMENTATION_STATUS_CODE: 1",
+                f"INSTRUMENTATION_STATUS: class={PROCESS_CLASS}",
+                f"INSTRUMENTATION_STATUS: test={name}",
+                "INSTRUMENTATION_STATUS_CODE: 0",
+                "OK (1 test)", "INSTRUMENTATION_CODE: -1",
+            ])
+            verify(output, PROCESS_CLASS, expected)
+            for other in (INSERT_EXPECTED, DISCARD_EXPECTED, PROCESS_EXPECTED):
+                if other != expected:
+                    with self.assertRaises(ValueError):
+                        verify(output, PROCESS_CLASS, other)

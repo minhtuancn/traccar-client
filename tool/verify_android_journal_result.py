@@ -17,6 +17,8 @@ EXPECTED = {
 
 PROCESS_CLASS = "org.traccar.client.ConfigIntentProcessDeathTest"
 PROCESS_EXPECTED = {"recoverInNewProcess"}
+INSERT_EXPECTED = {"recoverUncommittedInsert"}
+DISCARD_EXPECTED = {"recoverUncommittedDiscard"}
 
 
 def verify(output: str, test_class=CLASS, expected=EXPECTED) -> None:
@@ -52,10 +54,18 @@ def verify(output: str, test_class=CLASS, expected=EXPECTED) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("result", type=Path)
-    parser.add_argument("--process-death", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--process-death", action="store_true")
+    modes.add_argument("--uncommitted-insert", action="store_true")
+    modes.add_argument("--uncommitted-discard", action="store_true")
     args = parser.parse_args()
-    test_class = PROCESS_CLASS if args.process_death else CLASS
-    expected = PROCESS_EXPECTED if args.process_death else EXPECTED
+    test_class, expected = CLASS, EXPECTED
+    if args.process_death:
+        test_class, expected = PROCESS_CLASS, PROCESS_EXPECTED
+    elif args.uncommitted_insert:
+        test_class, expected = PROCESS_CLASS, INSERT_EXPECTED
+    elif args.uncommitted_discard:
+        test_class, expected = PROCESS_CLASS, DISCARD_EXPECTED
     try:
         verify(args.result.read_text(), test_class, expected)
     except (ValueError, OSError) as exc:

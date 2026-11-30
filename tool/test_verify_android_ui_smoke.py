@@ -1,6 +1,6 @@
 import unittest
 import xml.etree.ElementTree as ET
-from run_android_ui_smoke import PACKAGE, center, find_label
+from run_android_ui_smoke import PACKAGE, center, find_label, redaction_regions
 
 
 class UiSmokeTests(unittest.TestCase):
@@ -17,3 +17,11 @@ class UiSmokeTests(unittest.TestCase):
         for bounds in ("", "[0,0][0,1]", "bad"):
             with self.assertRaises(ValueError):
                 center(ET.Element("node", bounds=bounds))
+
+    def test_synthetic_identifier_nodes_are_masked(self):
+        root = ET.fromstring(
+            f'<hierarchy><node package="{PACKAGE}" content-desc="Device identifier 12345678" bounds="[0,10][50,40]"/>'
+            f'<node package="{PACKAGE}" text="30 seconds" bounds="[0,50][50,80]"/>'
+            f'<node package="{PACKAGE}" text="87654321" bounds="[10,90][90,120]"/></hierarchy>'
+        )
+        self.assertEqual(redaction_regions(root), [(0,10,50,40), (10,90,90,120)])

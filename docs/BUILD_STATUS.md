@@ -305,3 +305,14 @@ the installed debug APK, navigate to Status, and require actual visible
 journal-absent and matching-nine-settings diagnostics on a fresh install.
 No enrollment, Start, SOS or location request is exercised; no raw UI trees
 are retained in artifacts. The new UI smoke is pending CI.
+
+### Offline UI smoke baseline — PASS (2026-11-30)
+
+Exact 395c85f2b6d5eff6beaf5c1f1f3b84053d8722ac passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46413032562).
+The real APK launched offline and the visible Status diagnostics passed.
+The initial run retained text evidence only. The next increment captures
+PNG screenshots of the disposable synthetic home/tracking/Status views
+in the existing evidence artifact, masking visible eight-digit synthetic
+identifier nodes. Raw UI trees and unredacted screenshot bytes are not
+uploaded. Screenshot capture remains pending its first hosted execution.

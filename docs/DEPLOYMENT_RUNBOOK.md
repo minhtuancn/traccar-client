@@ -76,5 +76,6 @@ runs an offline smoke of the installed APK. Verify the app starts and
 Status displays a missing journal and all nine configured values matching
 on a fresh install. A failed or unavailable observation fails the smoke;
 no fake healthy status. This does not validate tracking, enrollment, signed
-upgrade, live connectivity or actual physical-device behavior. Only sanitized
-boolean evidence is uploaded. Do not run the harness on a physical phone.
+upgrade, live connectivity or actual physical-device behavior. Sanitized boolean evidence and emulator PNG screenshots are uploaded to the
+Android journal evidence artifact. Never capture real device identifiers or
+production data with this harness. Do not run the harness on a physical phone.

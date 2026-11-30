@@ -98,4 +98,4 @@ python3 tool/verify_android_journal_result.py "$out/instrumentation.txt"
 ./tool/run_android_journal_process_death.sh discard
 
 # Launch the real debug app only after the isolated journal gates pass.
-python3 tool/run_android_ui_smoke.py
+/usr/bin/python3 tool/run_android_ui_smoke.py

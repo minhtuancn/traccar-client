@@ -48,7 +48,7 @@ jobs:
         run: flutter pub get
 
       - name: Install branding renderer
-        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin python3-pil
 
       - name: Generate ZalGps launcher icons
         run: ./tool/generate_branding.sh

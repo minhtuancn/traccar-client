@@ -192,3 +192,10 @@ for every expected test, failures, skips, missing results and runner completion.
 This new execution gate is pending its first successful hosted run. It is not
 process-death, SDK application or physical-device acceptance. No signed
 candidate, live tracking, enrollment or server settings are changed.
+
+First emulator attempt at 120ce5e: [run 46341862859](https://github.com/minhtuancn/traccar-client/actions/runs/46341862859)
+passed SDK/Flutter/debug APK and instrumentation compilation, but exited 127
+before starting the emulator because adb was unavailable on PATH. Install
+platform-tools explicitly using the selected SDK, resolve absolute adb and
+avdmanager paths, and retain setup logs even if boot never starts.
+No native journal execution evidence was produced by the failed run.

@@ -330,3 +330,22 @@ exact visible Status button and records allowlisted observation flags.
 The same journal-absent and nine-field-match assertions remain mandatory.
 No app runtime or production change. Screenshots are available in the failed
 run's evidence artifact; Status capture remains pending.
+
+### Offline UI screenshots and Status diagnostics — PASS (2026-11-30)
+
+Exact 8b8ef57b5085d3f400b0e40ef700f0bc8dd8034e passed
+[Build](https://github.com/minhtuancn/traccar-client/actions/runs/46423540214)
+and [Analyze](https://github.com/minhtuancn/traccar-client/actions/runs/46423540247).
+Independently downloaded the evidence and verified eight base native tests,
+three distinct process-death recovery tests, and UI smoke PASS.
+The real API 35 emulator displayed the expected missing journal and all nine
+configured values matching; the Status navigation succeeded on its first
+recorded attempt. Screenshots are available in the
+[CI evidence artifact](https://github.com/minhtuancn/traccar-client/actions/runs/46423540214/artifacts/15379989174)
+under ui-screenshots. Home redaction may cover a whole merged Flutter
+semantics node; the dark rectangles are masking, not application rendering.
+The Status screenshot shows DEFAULT profile, INSTANT sync, zero queued
+positions and no successful sync on a fresh offline install. These are
+observations of a disposable device, not field GPS/delivery evidence.
+Signed beta.6 is unchanged; no remote apply, live enrollment or release
+promotion was performed.

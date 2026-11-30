@@ -68,7 +68,7 @@ See:
 ## Deployment status (2026-11-30)
 
 - Signed beta.6: lab acceptance required; do not overwrite this release.
-- Development PR #7: [last verified baseline 8b3cae8](https://github.com/minhtuancn/traccar-client/actions/runs/46386785514), including eight native journal tests and three process-death recovery tests on Android API 35. Debug APK is for a disposable emulator or separate test installation, not an upgrade over a release-signed app.
+- Development PR #7: [verified UI baseline 8b8ef57](https://github.com/minhtuancn/traccar-client/actions/runs/46423540214), including eight native journal tests, three process-death recovery tests and an actual offline Home/Status UI smoke on Android API 35. Sanitized screenshots are in the CI evidence artifact. Debug APK is for a disposable emulator or separate test installation, not an upgrade over a release-signed app.
 - Existing provisioning/Traccar remain the operational backend. Go V2 management is the planned single authority; live config integration is gated by server AUTH-01/API-01/CTRL-02 and client durable apply/consent checks.
 - See [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md) and [field acceptance](docs/FIELD_ACCEPTANCE.md). No public rollout or production change is implied by green CI.
 

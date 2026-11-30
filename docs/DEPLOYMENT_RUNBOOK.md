@@ -79,3 +79,27 @@ no fake healthy status. This does not validate tracking, enrollment, signed
 upgrade, live connectivity or actual physical-device behavior. Sanitized boolean evidence and emulator PNG screenshots are uploaded to the
 Android journal evidence artifact. Never capture real device identifiers or
 production data with this harness. Do not run the harness on a physical phone.
+
+### Verified UI reference and remaining field gate
+
+[8b8ef57 emulator evidence](https://github.com/minhtuancn/traccar-client/actions/runs/46423540214)
+passed the offline Home/Status walkthrough and produced PNG screenshots.
+The screenshots use synthetic data and may mask merged UI nodes. They are
+not evidence of an actual GPS upload or a production installation.
+
+Record one authorized physical test run with the following public-safe fields
+before considering a new signed candidate. Keep the private identity and
+queue comparison evidence off Git; record only whether preservation passed.
+
+| Check | Result |
+| --- | --- |
+| Model, OS, installed/candidate version | NOT VERIFIED |
+| Same-key upgrade without clearing data | NOT VERIFIED |
+| Identity, configuration and queue preserved | NOT VERIFIED |
+| Visible tracking notification and genuine GPS history | NOT VERIFIED |
+| Explicit Stop remains stopped after reboot | NOT VERIFIED |
+| Offline queue drains after network recovery | NOT VERIFIED |
+| Existing-ID linking creates no duplicate | NOT VERIFIED |
+
+Do not infer these results from green hosted CI or replace the existing
+signed draft. Proceed with one authorized device and keep the other stable.

@@ -108,7 +108,8 @@ are verified.
 | P2.8 SQLite rollback and journal status | 8b3cae8, eight journal tests plus three recovery tests PASS on Android; real transaction adapter and durable revision/ACK incomplete |
 | P2.9 Go V2 integration | BLOCKED by server AUTH-01/API-01/CTRL-02; no duplicate API |
 | P3 real-device reliability | physical Stop/reboot/queue/battery checks pending |
-| New Preferences/SDK comparison | source implemented, new CI pending |
+| Preferences/SDK comparison | 3971c8e CI PASS; 8b8ef57 fresh-install Android UI PASS |
+| Offline APK startup and UI screenshots | 8b8ef57 PASS, actual screenshots retained; physical device and signed upgrade pending |
 
 Execution priority: verify new PR head, exercise existing signed candidate on
 one authorized phone without uninstall or clear data, record field evidence,

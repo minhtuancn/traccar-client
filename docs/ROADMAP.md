@@ -265,3 +265,12 @@ legacy removal implemented, CI pending. Next: KDF/password verifier,
 durable attempt limiter, scoped Start/Enrollment, transactional
 configuration recovery, then beta.8 candidate gates. Physical device,
 iOS latest-head CI, MDM and V2 integration gates remain.
+
+### P0 verifier checkpoint
+
+4a99f4c Android/Analyze PASS. Versioned salted PBKDF2 local
+credential verifier implemented with migration/readback and regression
+tests; new CI pending. Next accept CI, measure real-device latency
+and credential migration, persistent retry limiter, scoped Start/
+Enrollment and config recovery. Existing signed artifacts untouched;
+beta.8 is not yet release-ready.

@@ -152,3 +152,39 @@ closed and require supported recovery. No new remote reset or bypass.
 Existing password is still recoverable plaintext inside OS Secure
 Storage; KDF verifier, durable retry limit and physical migration are
 next gates. New Dart tests await CI.
+
+### P0 local password verifier migration
+
+Use package:cryptography PBKDF2-HMAC-SHA256, 600,000 iterations,
+128-bit CSPRNG salt, 256-bit digest, fixed version/work factor and
+canonical bounded record format. KDF runs in a Dart isolate and digest
+comparison traverses all 32 bytes. No password is included in the new
+record. Store the verifier inside OS Secure Storage under a distinct
+v2 key; preserve a separate non-secret expected-record marker. A
+passwordless state after explicit disable has its own record. Fresh
+passwordless installs remain unchanged.
+
+The migration first uses the verified v1 migration path, writes and
+reads back the v2 verifier, verifies any surviving old plaintext copies
+against that verifier, persists and re-reads both markers, then deletes
+old copies with readback. Retry on partial cleanup; mismatch, missing
+expected record, invalid format or storage errors deny authentication.
+The v1 expected marker is retained for marker-aware downgrade versions;
+older builds that ignore it are not covered. Do not downgrade/clear
+data to recover credentials. No remote password reset. Stop unchanged.
+
+Ten tests cover fresh/disabled states, migration/reopen, write/marker/
+deletion failures, conflicting and missing data, salt/record validation
+and one 600,000-round known-answer fixture independently calculated
+using Python hashlib. CI and phone performance/secure-storage migration
+remain unverified for this increment. PBKDF2 chosen for maintained
+portable library availability, not a FIPS certification. OWASP prefers
+Argon2id generally and lists PBKDF2-HMAC-SHA256 at 600,000 iterations:
+https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+API: https://pub.dev/documentation/cryptography/latest/cryptography/Pbkdf2-class.html
+
+No claim of tamper-proof storage, memory zeroization, cross-store
+atomicity or protection against simultaneous store erasure. Credential
+derivation in an isolate does not eliminate all transient plaintext in
+memory. Persistent retry throttling, scoped Start/Enrollment and physical
+upgrade remain open gates.

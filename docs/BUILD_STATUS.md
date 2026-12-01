@@ -646,3 +646,16 @@ not a tamper-proof or cross-store atomic boundary. If both stores are
 erased or rolled back, the marker cannot prove prior credential state.
 Do not reset data to bypass a missing credential; use a separately
 authorized recovery procedure. Stop remains available.
+
+### Credential verifier increment
+
+4a99f4c2ef325779bef54fe29911b415e5dd7a52 Android 46672789868
+and Flutter Analyze 46672790553 SUCCESS; iOS 46672790338 not yet
+accepted. New versioned PBKDF2-HMAC-SHA256 verifier and migration,
+separate expected marker, fixed parameters and strict readback are
+implemented. Ten Dart tests added; independent Python reference
+digest computed, but Dart compilation and tests require hosted CI.
+No signed release or production change. Phone latency and platform
+Secure Storage behavior need field tests; durable attempt limiting
+remains TODO. Offline upgrade PASS 46637688010 applies to immutable
+beta.6 and beta.7, not this development increment.

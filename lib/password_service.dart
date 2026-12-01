@@ -5,10 +5,12 @@ import 'package:traccar_client/preferences.dart';
 
 import 'admin_authorization.dart';
 import 'local_password_store.dart';
+import 'credential_verifier_store.dart';
 
 class PasswordService {
   static const _secureStorage = FlutterSecureStorage();
   static const _key = 'zalgps_local_admin_password_v1';
+  static const _verifierKey = 'zalgps_local_admin_verifier_v2';
   static final _clock = Stopwatch()..start();
   static final _limiter = PasswordAttemptLimiter(now: () => _clock.elapsed);
   static bool _busy = false;
@@ -38,7 +40,7 @@ class PasswordService {
 
   static void revoke(AdminGrant? grant) => _authorization.revoke(grant);
 
-  static final _store = LocalPasswordStore(
+  static final _legacy = LocalPasswordStore(
     readSecure: () => _secureStorage.read(key: _key),
     writeSecure: (value) => _secureStorage.write(key: _key, value: value),
     readRecordExpected: () async {
@@ -63,6 +65,22 @@ class PasswordService {
         throw StateError('Legacy credential removal failed');
       }
     },
+  );
+
+  static final _store = CredentialVerifierStore(
+    legacy: _legacy,
+    readVerifier: () => _secureStorage.read(key: _verifierKey),
+    writeVerifier: (value) => _secureStorage.write(key: _verifierKey, value: value),
+    removeOldSecure: () => _secureStorage.delete(key: _key),
+    readExpected: () async {
+      await Preferences.instance.reloadCache();
+      final marker = Preferences.instance.get(Preferences.credentialVerifierExpected);
+      if (marker == null) return false;
+      if (marker != true) throw StateError('Invalid verifier marker');
+      return true;
+    },
+    markExpected: () => Preferences.instance.setBool(
+        Preferences.credentialVerifierExpected, true),
   );
 
   static Future<void> migrate() async {
@@ -93,7 +111,7 @@ class PasswordService {
     try {
       final stored = await _store.migrateAndRead();
       if (!context.mounted || generation != _authorization.generation) return false;
-      if (stored == null) return true;
+      if (stored == null || stored.disabled) return true;
       var entered = '';
       final submitted = await showDialog<String>(
         context: context,
@@ -121,7 +139,9 @@ class PasswordService {
       );
       if (submitted == null || !context.mounted ||
           generation != _authorization.generation) return false;
-      if (submitted != stored) {
+      final matched = await stored.matches(submitted);
+      if (!context.mounted || generation != _authorization.generation) return false;
+      if (!matched) {
         _limiter.failed();
         _notice(context, _limiter.blocked ? strings.securityRetryLater : strings.passwordError);
         return false;

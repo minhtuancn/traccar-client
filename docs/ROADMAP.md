@@ -192,3 +192,21 @@ after toggling the disposable emulator OS theme while offline and retains
 and persistence are not exercised by this smoke. No new UI evidence yet.
 Next: accept CI, add onboarding and help, then enterprise field policy
 and iOS runtime screenshot lane.
+
+### P1 onboarding and help (2026-12-01)
+
+096c585 and c416dc7 passed all Android, Flutter and unsigned iOS CI.
+Android evidence 46544643502 includes light_palette_observed=true,
+dark_palette_observed=true, dashboard_observed=true and ui_smoke=PASS.
+Preset catalog tests passed; physical application, battery and native
+atomic rollback remain unverified.
+
+Optional getting-started guide and permanent Help icon are implemented
+for Android/iOS. Eight localized EN/VI expandable topics cover enrollment,
+permissions, profiles, explicit Start/Stop, offline queue, battery, privacy
+and approved updates. The guide cannot start tracking, request permissions,
+modify GPS settings or perform enrollment. Marking it read only changes
+zalgps_guide_read_v1. No blocking startup wizard on upgraded installations.
+iOS unsupported features are disclosed. Three widget tests and new CI
+pending. Next: policy engine, read-only MDM ownership observation and
+isolated iOS runtime evidence.

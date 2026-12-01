@@ -10,6 +10,7 @@ import 'package:traccar_client/preferences.dart';
 import 'admin_authorization.dart';
 import 'activation_code.dart';
 import 'device_dashboard_screen.dart';
+import 'help_screen.dart';
 import 'qr_code_screen.dart';
 import 'geolocation_service.dart';
 import 'l10n/app_localizations.dart';
@@ -441,12 +442,39 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _openHelp() async {
+    await Navigator.push(context, MaterialPageRoute(
+      builder: (_) => HelpScreen(
+        android: Platform.isAndroid,
+        onComplete: Preferences.instance.getBool(Preferences.guideRead) == true
+          ? null : () => Preferences.instance.setBool(Preferences.guideRead, true),
+      ),
+    ));
+    if (mounted) setState(() {});
+  }
+
+  Widget _buildGuideCard() {
+    final s = AppLocalizations.of(context)!;
+    return Card(child: ListTile(
+      leading: const Icon(Icons.menu_book_outlined),
+      title: Text(s.helpWelcome),
+      subtitle: Text(s.helpIntro),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: _openHelp,
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('ZalGps'),
         actions: [
+          IconButton(
+            tooltip: AppLocalizations.of(context)!.helpTitle,
+            icon: const Icon(Icons.help_outline),
+            onPressed: _openHelp,
+          ),
           PopupMenuButton<ThemeMode>(
             tooltip: AppLocalizations.of(context)!.appearanceTitle,
             icon: const Icon(Icons.brightness_6_outlined),
@@ -481,6 +509,10 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             ],
             _buildTrackingCard(),
             const SizedBox(height: 16),
+            if (Preferences.instance.getBool(Preferences.guideRead) != true) ...[
+              _buildGuideCard(),
+              const SizedBox(height: 16),
+            ],
             _buildSettingsCard(),
           ],
         ),

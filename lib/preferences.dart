@@ -12,6 +12,7 @@ class Preferences {
   static late SharedPreferencesWithCache instance;
 
   static const String appearance = 'zalgps_appearance';
+  static const String guideRead = 'zalgps_guide_read_v1';
   static const String id = 'id';
   static const String url = 'url';
   static const String accuracy = 'accuracy';
@@ -52,6 +53,7 @@ class Preferences {
       cacheOptions: SharedPreferencesWithCacheOptions(
         allowList: {
           appearance,
+          guideRead,
           id,
           url,
           accuracy,

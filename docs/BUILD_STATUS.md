@@ -493,3 +493,19 @@ Light/Dark dashboard screenshots with a coarse pixel-luminance check.
 The smoke keeps the existing offline/emulator-only and redaction guards.
 Python syntax, localization JSON and git diff checks passed; new Dart
 and emulator tests await CI. No new signed APK or production change.
+
+### Accepted UI/preset baseline and help increment
+
+096c585 all checks PASS (46544135674, 46544135709, 46544135817).
+c416dc7 all checks PASS: Android 46544643502, Analyze 46544643433,
+unsigned iOS 46544643378. Downloaded emulator evidence to
+/mnt/shared500/ZalGPS/artifacts/client-presets-c416dc7-run46544643502.
+Verified ui-smoke transcript shows both light/dark palette observations.
+Evidence artifact 15438538107; debug APK artifact 15438727471.
+This validates the system-following theme, not manual selection persistence
+or actual field preset performance.
+
+Optional guide/Help UI added with platform-specific EN/VI content and
+independent read preference. Three Flutter widget tests await hosted CI.
+No automatic GPS actions or new signed release. Physical acceptance and
+iOS runtime screenshots remain pending.

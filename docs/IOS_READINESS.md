@@ -86,3 +86,25 @@ are pending CI; no physical iPhone, signing or TestFlight acceptance.
 References:
 - https://docs.flutter.dev/platform-integration/platform-channels
 - https://developer.apple.com/documentation/corelocation/cllocationmanager
+
+### Isolated simulator UI lane
+
+The unsigned main application artifact is uploaded before building a
+separate debug simulator target (tool/ios_dashboard_preview.dart).
+A fresh hosted iPhone simulator is created and deleted by the test
+script. The preview launch skips GeneratedPluginRegistrant only in
+DEBUG simulator builds with the explicit environment marker; the Dart
+preview requires confirmation from the native channel that plugin
+registration was skipped. No production Dart startup, tracking SDK,
+Firebase, enrollment or configured destination is initialized by the
+preview. This is not a general network sandbox.
+
+The real Swift channel must return typed authorization/location-service/
+power observations; optional battery is range checked. Tracking and HTTPS
+flags are explicitly synthetic; queue and validated network remain unknown.
+Both OS appearances are tested in separate launches; an atomic sandbox
+marker confirms native response, frame completion and expected appearance
+before each screenshot. Evidence contains only simulator screenshots and
+test markers, not app data or raw identifiers. Screenshots still require
+visual review; this does not validate the complete production startup or
+background operation. The workflow and native compilation await hosted CI.

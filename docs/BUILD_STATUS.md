@@ -554,3 +554,15 @@ location-services availability, battery and power-mode diagnostics with
 shared Dart parsing. Unsupported fields stay unknown. Five-second
 per-read timeouts limit UI waiting, not native execution. New CI pending.
 No production or signed beta.7 changes.
+
+### Simulator runtime preview lane
+
+d6288ab Android 46559300732 and Analyze 46559300675 were in progress;
+iOS 46559300595 queued when this increment was prepared. The new preview
+lane builds a second unsigned debug target after archiving the original
+app. It verifies the actual read-only native bridge and explicit
+debug-simulator isolation marker, captures light/dark screenshots on a
+new disposable iPhone simulator, and uploads distinct evidence.
+Shell syntax and diff checks passed locally; macOS build/launch and
+screenshots remain NOT VERIFIED until CI. No changes to signed beta.7,
+release pipeline, or physical devices.

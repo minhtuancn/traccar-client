@@ -12,7 +12,16 @@ import UIKit
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
-    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // Dedicated CI preview runs no tracking, Firebase or other plugin startup.
+    // The switch is compiled out of physical-device and release builds.
+    #if DEBUG && targetEnvironment(simulator)
+    let preview = ProcessInfo.processInfo.environment["ZALGPS_DIAGNOSTICS_PREVIEW"] == "1"
+    #else
+    let preview = false
+    #endif
+    if !preview {
+      GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    }
     let diagnostics = FlutterMethodChannel(
       name: "zalgps/device_info",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
@@ -30,6 +39,9 @@ import UIKit
         "backgroundPermission": status == .authorizedAlways,
         "powerSaving": ProcessInfo.processInfo.isLowPowerModeEnabled,
       ]
+      if preview {
+        snapshot["previewPluginRegistrationSkipped"] = true
+      }
       // Monitoring is app-local; restore its previous state. A simulator
       // or unavailable battery reading must remain unknown.
       let device = UIDevice.current

@@ -237,3 +237,12 @@ offline dashboard palettes PASS. Actual managed-device test is BLOCKED.
 iOS native diagnostics bridge implemented; new CI and simulator runtime
 screenshots pending. Next: isolated simulator UI runtime test, then
 immutable same-key Android upgrade evidence and signed candidate gates.
+
+### Isolated iOS runtime checkpoint
+
+Dedicated diagnostics preview target and hosted simulator capture lane
+implemented, CI pending. Native channel data is real simulator
+observation; tracking and HTTPS are synthetic. No production startup.
+Next: accept both build and runtime evidence, then Android same-key
+upgrade lab and beta.8 gates. Apple signing and field acceptance remain
+blocked; do not promote the preview artifact.

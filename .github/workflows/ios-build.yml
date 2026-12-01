@@ -50,3 +50,18 @@ jobs:
             zalgps-ios-simulator.zip.sha256
           if-no-files-found: error
           retention-days: 14
+
+      # Keep the original unsigned application artifact separate from the
+      # non-distributable, synthetic preview entrypoint.
+      - name: Build isolated diagnostics preview
+        run: flutter build ios --simulator --debug --no-codesign --target=tool/ios_dashboard_preview.dart
+      - name: Run native diagnostics and capture simulator preview
+        timeout-minutes: 12
+        run: ./tool/run_ios_dashboard_preview.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zalgps-ios-dashboard-preview-evidence
+          path: ${{ runner.temp }}/zalgps-ios-preview/
+          if-no-files-found: ignore
+          retention-days: 14

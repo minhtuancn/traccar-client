@@ -15,7 +15,7 @@ Do not use NVMe512 or change production during development.
 | P1 | Help and diagnostics | Dashboard light/dark PASS; EN/VI help PASS Android/Analyze dadf58e |
 | P1 | Client Policy Engine / field authorization | d36160c Android and Analyze PASS; 4 native policy tests PASS; actual managed-device enforcement pending |
 | P1 | Android Enterprise policy testing | Native parser and standard emulator 4/4 PASS d36160c; real managed-device tests BLOCKED |
-| P1 | iOS Simulator and UI parity | Unsigned build PASS at d9b3da1; d36160c iOS queued; native diagnostics bridge implemented, CI and runtime screenshots pending |
+| P1 | iOS Simulator and UI parity | Unsigned build PASS at d9b3da1; d36160c iOS queued; native diagnostics bridge and dedicated simulator runtime workflow implemented; CI and actual screenshots pending |
 | P2 | Go V2 / MDM | BLOCKED: server prerequisites |
 | P2 | Apple signing / TestFlight | BLOCKED: account and bundle ownership |
 

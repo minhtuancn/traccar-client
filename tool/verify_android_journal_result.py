@@ -17,6 +17,14 @@ EXPECTED = {
 }
 
 
+POLICY_CLASS = "org.traccar.client.ManagedFieldRestrictionsTest"
+POLICY_EXPECTED = {
+    "emptyAndUnrelatedRestrictionsHaveNoLocks",
+    "validBooleanLocksArePreserved",
+    "pendingOrMalformedPolicyFailsClosed",
+    "realUnmanagedEmulatorObservationIsReadable",
+}
+
 PROCESS_CLASS = "org.traccar.client.ConfigIntentProcessDeathTest"
 PROCESS_EXPECTED = {"recoverInNewProcess"}
 INSERT_EXPECTED = {"recoverUncommittedInsert"}
@@ -57,12 +65,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("result", type=Path)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--managed-policy", action="store_true")
     modes.add_argument("--process-death", action="store_true")
     modes.add_argument("--uncommitted-insert", action="store_true")
     modes.add_argument("--uncommitted-discard", action="store_true")
     args = parser.parse_args()
     test_class, expected = CLASS, EXPECTED
-    if args.process_death:
+    if args.managed_policy:
+        test_class, expected = POLICY_CLASS, POLICY_EXPECTED
+    elif args.process_death:
         test_class, expected = PROCESS_CLASS, PROCESS_EXPECTED
     elif args.uncommitted_insert:
         test_class, expected = PROCESS_CLASS, INSERT_EXPECTED
@@ -72,4 +83,4 @@ if __name__ == "__main__":
         verify(args.result.read_text(), test_class, expected)
     except (ValueError, OSError) as exc:
         sys.exit(str(exc))
-    print(f"Verified {len(expected)} isolated Android journal tests")
+    print(f"Verified {len(expected)} isolated Android instrumentation tests")

@@ -2,7 +2,7 @@ import unittest
 
 from verify_android_journal_result import (
     CLASS, EXPECTED, PROCESS_CLASS, PROCESS_EXPECTED, verify,
-    INSERT_EXPECTED, DISCARD_EXPECTED,
+    INSERT_EXPECTED, DISCARD_EXPECTED, POLICY_CLASS, POLICY_EXPECTED,
 )
 
 
@@ -87,3 +87,20 @@ class ProcessDeathResultTests(unittest.TestCase):
                 if other != expected:
                     with self.assertRaises(ValueError):
                         verify(output, PROCESS_CLASS, other)
+
+class PolicyResultTests(unittest.TestCase):
+    def test_policy_requires_all_four_exact_tests(self):
+        lines = []
+        for name in sorted(POLICY_EXPECTED):
+            for code in (1, 0):
+                lines.extend([
+                    f"INSTRUMENTATION_STATUS: class={POLICY_CLASS}",
+                    f"INSTRUMENTATION_STATUS: test={name}",
+                    f"INSTRUMENTATION_STATUS_CODE: {code}",
+                ])
+        result = "\n".join(lines + ["OK (4 tests)", "INSTRUMENTATION_CODE: -1"])
+        verify(result, POLICY_CLASS, POLICY_EXPECTED)
+        for bad in (result.replace("STATUS_CODE: 0", "STATUS_CODE: -2", 1),
+                    "\n".join(result.splitlines()[6:])):
+            with self.assertRaises(ValueError):
+                verify(bad, POLICY_CLASS, POLICY_EXPECTED)

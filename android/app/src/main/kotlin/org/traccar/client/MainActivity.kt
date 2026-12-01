@@ -95,25 +95,7 @@ class MainActivity : FlutterActivity() {
         val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
             ?: error("Device policy unavailable")
         val restrictions = manager.applicationRestrictions ?: error("Restrictions unavailable")
-        if (restrictions.containsKey(RestrictionsManager.KEY_RESTRICTIONS_PENDING)) {
-            @Suppress("DEPRECATION")
-            val pending = restrictions.get(RestrictionsManager.KEY_RESTRICTIONS_PENDING)
-            if (pending != false) error("Restrictions pending or invalid")
-        }
-        val fields = setOf("id", "url", "accuracy", "interval", "distance", "angle",
-            "heartbeat", "buffer", "wakelock", "stop_detection", "prefer_platform_providers",
-            "adaptive_tracking", "sync_mode", "sync_batch_size", "sync_batch_interval",
-            "heartbeat_max_age")
-        val locks = mutableMapOf<String, Boolean>()
-        for (key in restrictions.keySet()) {
-            if (!key.startsWith("zalgps_lock_")) continue
-            val field = key.removePrefix("zalgps_lock_")
-            if (field !in fields) error("Unknown lock field")
-            @Suppress("DEPRECATION")
-            val value = restrictions.get(key)
-            if (value !is Boolean) error("Invalid lock value")
-            locks[field] = value
-        }
+        val locks = ManagedFieldRestrictions.parse(restrictions)
         return mapOf(
             "deviceOwner" to dpm.isDeviceOwnerApp(packageName),
             "profileOwner" to dpm.isProfileOwnerApp(packageName),

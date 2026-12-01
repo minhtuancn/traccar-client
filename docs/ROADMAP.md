@@ -221,3 +221,11 @@ No automatic managed writes or location-control policies. New CI and real
 managed-device acceptance pending. iOS enforcement not implemented.
 Next: verify standard-device CI, authorized managed-device test harness,
 iOS runtime UI evidence and native diagnostics.
+
+### Policy correction and acceptance gate
+
+d9b3da1 iOS Build PASS; both Android workflows failed at the same Kotlin
+constant reference. Fixed with UserManager.KEY_RESTRICTIONS_PENDING and
+isolated native parser tests. CI pending; do not promote or create a
+new signed candidate until Android passes. Next: actual standard emulator
+evidence, authorized managed-device acceptance, iOS diagnostics/runtime.

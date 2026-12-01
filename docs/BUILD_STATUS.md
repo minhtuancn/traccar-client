@@ -520,3 +520,21 @@ Four policy tests and one widget test added. JSON, XML, restriction key
 and git diff checks passed; new Dart/native CI pending. Actual DPC policy
 delivery and real Android Enterprise acceptance not verified.
 No signed release or production mutation.
+
+### Android policy compilation regression and correction
+
+d9b3da11791f7e540afbe6d3f2851d74cdcedf90 passed unsigned iOS Build
+46555867180. Android Build 46555867262 and Analyze workflow 46555867289
+failed in compileDebugKotlin: KEY_RESTRICTIONS_PENDING belongs to
+android.os.UserManager, not RestrictionsManager. This was a source
+regression, not an NDK or runner failure.
+
+The correction extracts ManagedFieldRestrictions.parse(Bundle) and uses
+the public UserManager constant (API 22+). Pending or malformed policies
+still fail closed. Four isolated native tests cover empty/unrelated keys,
+valid locks, pending/invalid/unknown fields and actual standard-device
+RestrictionsManager observation. CI requires exact start/pass records
+for all four. The focused host transcript verifier passed 8/8 tests;
+Kotlin build and native emulator tests await new CI. These are not actual
+DPC-delivery tests: no device owner is provisioned or policy applied.
+No changes to signed beta.7, production, or location permissions.

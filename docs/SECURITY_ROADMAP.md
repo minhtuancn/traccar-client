@@ -127,3 +127,13 @@ describe ZalGPS only; do not infer an external DPC's identity or global
 management coverage. There is no durable atomic policy/write transaction,
 policy-generation revocation, native enforcement, signed server policy or
 verified physical MDM scenario yet. Five Dart tests and native build await CI.
+
+### Native policy regression correction
+
+Use UserManager.KEY_RESTRICTIONS_PENDING, as documented in
+https://developer.android.com/reference/android/os/UserManager#KEY_RESTRICTIONS_PENDING.
+Extract and test the same Bundle parser called by the production bridge.
+Keep pending/invalid observations fail closed; do not remove the guard to
+make builds pass. New native tests use synthetic Bundles and read-only
+standard-emulator observation. Actual authorized MDM policy delivery,
+policy/write atomicity and native enforcement remain unverified.

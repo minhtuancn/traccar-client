@@ -274,3 +274,11 @@ tests; new CI pending. Next accept CI, measure real-device latency
 and credential migration, persistent retry limiter, scoped Start/
 Enrollment and config recovery. Existing signed artifacts untouched;
 beta.8 is not yet release-ready.
+
+### Durable retry checkpoint
+
+fe4fd90 all Android/Analyze/iOS workflows PASS. Persistent retry
+budget implemented; new CI pending. Next accept CI, scoped
+Start/Enrollment authorization and configuration recovery, then
+beta.8 candidate gates. Real-device credential migration, OS process
+death and clock behavior remain unverified.

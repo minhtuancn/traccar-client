@@ -6,13 +6,29 @@ import 'package:traccar_client/preferences.dart';
 import 'admin_authorization.dart';
 import 'local_password_store.dart';
 import 'credential_verifier_store.dart';
+import 'persistent_password_attempts.dart';
 
 class PasswordService {
   static const _secureStorage = FlutterSecureStorage();
   static const _key = 'zalgps_local_admin_password_v1';
   static const _verifierKey = 'zalgps_local_admin_verifier_v2';
   static final _clock = Stopwatch()..start();
-  static final _limiter = PasswordAttemptLimiter(now: () => _clock.elapsed);
+  static const _retryKey = 'zalgps_password_retry_budget_v1';
+  static final _limiter = PersistentPasswordAttempts(
+    read: () => _secureStorage.read(key: _retryKey),
+    write: (value) => _secureStorage.write(key: _retryKey, value: value),
+    readExpected: () async {
+      await Preferences.instance.reloadCache();
+      final marker = Preferences.instance.get(Preferences.passwordRetryExpected);
+      if (marker == null) return false;
+      if (marker != true) throw StateError('Invalid retry marker');
+      return true;
+    },
+    markExpected: () => Preferences.instance.setBool(
+        Preferences.passwordRetryExpected, true),
+    wallMillis: () => DateTime.now().millisecondsSinceEpoch,
+    monotonicNow: () => _clock.elapsed,
+  );
   static bool _busy = false;
   static final _authorization = AdminAuthorization(now: () => _clock.elapsed);
 
@@ -103,15 +119,16 @@ class PasswordService {
     if (_busy || !context.mounted || !_authorization.foreground) return false;
     final generation = _authorization.generation;
     final strings = AppLocalizations.of(context)!;
-    if (_limiter.blocked) {
-      _notice(context, strings.securityRetryLater);
-      return false;
-    }
     _busy = true;
     try {
       final stored = await _store.migrateAndRead();
       if (!context.mounted || generation != _authorization.generation) return false;
       if (stored == null || stored.disabled) return true;
+      if (await _limiter.blocked()) {
+        _notice(context, strings.securityRetryLater);
+        return false;
+      }
+      if (!context.mounted || generation != _authorization.generation) return false;
       var entered = '';
       final submitted = await showDialog<String>(
         context: context,
@@ -139,15 +156,20 @@ class PasswordService {
       );
       if (submitted == null || !context.mounted ||
           generation != _authorization.generation) return false;
+      if (!await _limiter.reserve()) {
+        _notice(context, strings.securityRetryLater);
+        return false;
+      }
+      if (!context.mounted || generation != _authorization.generation) return false;
       final matched = await stored.matches(submitted);
       if (!context.mounted || generation != _authorization.generation) return false;
       if (!matched) {
-        _limiter.failed();
-        _notice(context, _limiter.blocked ? strings.securityRetryLater : strings.passwordError);
+        final blocked = await _limiter.blocked();
+        _notice(context, blocked ? strings.securityRetryLater : strings.passwordError);
         return false;
       }
-      _limiter.succeeded();
-      return true;
+      await _limiter.succeeded();
+      return context.mounted && generation == _authorization.generation;
     } catch (_) {
       _notice(context, strings.securityUnavailable);
       return false;
@@ -163,8 +185,11 @@ class PasswordService {
     _authorization.revokeAll();
     _busy = true;
     try {
+      // A fresh password must not be enabled with an unusable retry store.
+      if (password.isNotEmpty && await _limiter.blocked()) {
+        throw StateError('Password retry budget unavailable');
+      }
       await _store.replace(password);
-      _limiter.succeeded();
     } finally {
       _busy = false;
     }

@@ -188,3 +188,23 @@ atomicity or protection against simultaneous store erasure. Credential
 derivation in an isolate does not eliminate all transient plaintext in
 memory. Persistent retry throttling, scoped Start/Enrollment and physical
 upgrade remain open gates.
+
+### Persistent local retry budget
+
+fe4fd90 PBKDF2 migration passed Android, Analyze and iOS hosted
+workflows. Replace the process-only counter with a strict versioned
+Secure Storage budget and independent non-secret expected marker.
+Persist and read back an attempt reservation before KDF; canceling a
+dialog before submission consumes nothing, but interruption after
+reservation cannot refund it. Fifth submitted attempt is allowed;
+further attempts wait 30 seconds. Successful comparison in the current
+foreground session resets the budget before a grant is returned.
+Invalid/missing expected record, failed write/readback and backwards
+wall-clock movement deny authentication. Same-process monotonic
+cooldown protects against forward wall-clock jumps while alive.
+Clock manipulation across process restarts, store erasure/rollback,
+rooted devices and multi-isolate writers are not a trusted security
+boundary. The cooldown starts at reservation, not KDF completion.
+Do not clear data to recover access; explicit Stop is unchanged.
+Ten regression tests added; latest CI and physical process-death,
+storage behavior and timing acceptance pending.

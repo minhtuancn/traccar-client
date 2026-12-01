@@ -5,7 +5,7 @@ Do not use NVMe512 or change production during development.
 
 | Priority | Work | State |
 | --- | --- | --- |
-| P0 | Credential migration and local authentication | Record-loss guard Android/Analyze PASS 4a99f4c; versioned PBKDF2 verifier migration implemented, CI pending; physical migration pending |
+| P0 | Credential migration and local authentication | PBKDF2 verifier fe4fd90 Android/Analyze/iOS PASS; persistent retry budget implemented, CI pending; physical migration pending |
 | P0 | FCM/deep link/QR/quick action review | Strict import/review PASS Android and Analyze at 3a551fc; full policy authorization pending |
 | P0 | Scoped local admin authorization | Settings/import/password grants PASS Android/iOS/Analyze at 6749aa6; enrollment/start grants pending |
 | P0 | Central defaults, preserve existing installs | Android CI PASS at ee5d373; physical upgrade pending |

@@ -27,6 +27,7 @@ class Preferences {
   static const String password = 'password';
   static const String credentialRecordExpected = 'zalgps_credential_record_expected_v1';
   static const String credentialVerifierExpected = 'zalgps_credential_verifier_expected_v2';
+  static const String passwordRetryExpected = 'zalgps_password_retry_expected_v1';
   static const String provisioningEligible = 'provisioning_eligible';
   static const String provisionedName = 'provisioned_name';
   static const String locationCommandsAllowed = 'location_commands_allowed';
@@ -70,6 +71,7 @@ class Preferences {
           password,
           credentialRecordExpected,
           credentialVerifierExpected,
+          passwordRetryExpected,
           provisioningEligible,
           provisionedName,
           locationCommandsAllowed,

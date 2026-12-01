@@ -659,3 +659,14 @@ No signed release or production change. Phone latency and platform
 Secure Storage behavior need field tests; durable attempt limiting
 remains TODO. Offline upgrade PASS 46637688010 applies to immutable
 beta.6 and beta.7, not this development increment.
+
+### PBKDF2 CI acceptance and persistent retry checkpoint
+
+fe4fd900c159d5d39911a3cfa8078920531c3d12 Android 46675875623,
+Analyze 46675875466 and iOS 46675875228 SUCCESS. This accepts the
+shared verifier and migration tests, not physical-device migration
+or latency. Optional signed-upgrade job is intentionally skipped on PR.
+Persistent retry budget, verified attempt reservation before KDF,
+record-loss guard, clock checks and ten regression tests implemented.
+No Dart SDK on LXC103; new compile/tests await hosted CI. Existing
+signed beta.7 unchanged. No production changes.

@@ -78,30 +78,3 @@ class LocalPasswordStore {
     await _markAndVerify();
   }
 }
-
-/// In-process throttling. Does not claim to resist process restarts.
-class PasswordAttemptLimiter {
-  PasswordAttemptLimiter({required this.now});
-  final Duration Function() now;
-  int _failures = 0;
-  Duration? _until;
-
-  bool get blocked {
-    final until = _until;
-    if (until == null) return false;
-    if (now() < until) return true;
-    _until = null;
-    _failures = 0;
-    return false;
-  }
-
-  void failed() {
-    if (blocked) return;
-    if (++_failures >= 5) _until = now() + const Duration(seconds: 30);
-  }
-
-  void succeeded() {
-    _failures = 0;
-    _until = null;
-  }
-}

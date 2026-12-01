@@ -122,21 +122,4 @@ void main() {
     await expectLater(f.store.replace(''), throwsStateError);
     expect(await f.store.migrateAndRead(), 'old-test');
   });
-  test('five wrong attempts block for 30 seconds; success resets', () {
-    var now = Duration.zero;
-    final limiter = PasswordAttemptLimiter(now: () => now);
-    for (var i = 0; i < 4; i++) {
-      limiter.failed();
-      expect(limiter.blocked, isFalse);
-    }
-    limiter.failed();
-    expect(limiter.blocked, isTrue);
-    now += const Duration(seconds: 29);
-    expect(limiter.blocked, isTrue);
-    now += const Duration(seconds: 1);
-    expect(limiter.blocked, isFalse);
-    limiter.failed();
-    limiter.succeeded();
-    expect(limiter.blocked, isFalse);
-  });
 }

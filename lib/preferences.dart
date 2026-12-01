@@ -25,6 +25,7 @@ class Preferences {
   static const String stopDetection = 'stop_detection';
   static const String preferPlatformProviders = 'prefer_platform_providers';
   static const String password = 'password';
+  static const String credentialRecordExpected = 'zalgps_credential_record_expected_v1';
   static const String provisioningEligible = 'provisioning_eligible';
   static const String provisionedName = 'provisioned_name';
   static const String locationCommandsAllowed = 'location_commands_allowed';
@@ -66,6 +67,7 @@ class Preferences {
           stopDetection,
           preferPlatformProviders,
           password,
+          credentialRecordExpected,
           provisioningEligible,
           provisionedName,
           locationCommandsAllowed,

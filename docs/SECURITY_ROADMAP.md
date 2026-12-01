@@ -137,3 +137,18 @@ Keep pending/invalid observations fail closed; do not remove the guard to
 make builds pass. New native tests use synthetic Bundles and read-only
 standard-emulator observation. Actual authorized MDM policy delivery,
 policy/write atomicity and native enforcement remain unverified.
+
+### Credential loss detection checkpoint
+
+Protect migration and explicit changes with a non-secret expected-record
+marker in the existing preference backend. The secure credential copy
+and marker must be confirmed before deleting legacy records; both
+legacy deletions are independently read back. Expected-but-missing
+secure record rejects local authentication; authorized password disable
+uses an explicit empty record. This guards record loss when the marker
+survives, not a hostile OS, simultaneous store loss, malicious rollback,
+or a transaction across the two stores. Interrupted writes may fail
+closed and require supported recovery. No new remote reset or bypass.
+Existing password is still recoverable plaintext inside OS Secure
+Storage; KDF verifier, durable retry limit and physical migration are
+next gates. New Dart tests await CI.

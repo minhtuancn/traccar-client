@@ -41,7 +41,15 @@ class PasswordService {
   static final _store = LocalPasswordStore(
     readSecure: () => _secureStorage.read(key: _key),
     writeSecure: (value) => _secureStorage.write(key: _key, value: value),
-    removeSecure: () => _secureStorage.delete(key: _key),
+    readRecordExpected: () async {
+      await Preferences.instance.reloadCache();
+      final marker = Preferences.instance.get(Preferences.credentialRecordExpected);
+      if (marker == null) return false;
+      if (marker != true) throw StateError('Invalid credential record marker');
+      return true;
+    },
+    markRecordExpected: () => Preferences.instance.setBool(
+        Preferences.credentialRecordExpected, true),
     readLegacySecure: () => _secureStorage.read(key: Preferences.password),
     removeLegacySecure: () => _secureStorage.delete(key: Preferences.password),
     readLegacyPlain: () async {
@@ -58,7 +66,13 @@ class PasswordService {
   );
 
   static Future<void> migrate() async {
-    await _store.migrateAndRead();
+    if (_busy) throw StateError('Authentication busy');
+    _busy = true;
+    try {
+      await _store.migrateAndRead();
+    } finally {
+      _busy = false;
+    }
   }
 
   static void _notice(BuildContext context, String message) {

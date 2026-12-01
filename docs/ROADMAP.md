@@ -256,3 +256,12 @@ implemented and local parser tests PASS; actual upgrade pending.
 Next: accept upgrade transcript, fix any lab or app regressions,
 then harden credential persistence and Start/Enrollment authorization,
 before beta.8 release candidate. Real-device and MDM gates remain.
+
+### Signed upgrade and security checkpoint
+
+Immutable beta.6 to beta.7 offline upgrade PASS 46637688010; five
+configuration observations preserved. P0 record-loss guard and verified
+legacy removal implemented, CI pending. Next: KDF/password verifier,
+durable attempt limiter, scoped Start/Enrollment, transactional
+configuration recovery, then beta.8 candidate gates. Physical device,
+iOS latest-head CI, MDM and V2 integration gates remain.

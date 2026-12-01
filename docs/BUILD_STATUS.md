@@ -613,3 +613,36 @@ with the previously downloaded draft. No new permission, token,
 release, rebuild or publication. Explicit upgrade-only dispatch
 skips the redundant standard Android job; PR checks remain unchanged.
 Hosted artifact access, independent apksigner and runtime remain pending.
+
+### Signed in-place upgrade accepted (offline emulator only)
+
+5c217f05fdd2c6ad5da91122f8876df34986197d Android PR Build
+46637698257 and Analyze 46637698318 PASS; iOS 46637698275 cancelled.
+Opt-in same-key upgrade 46637688010 SUCCESS, evidence artifact
+15483176509 downloaded to shared500/artifacts under
+ZalGPS/artifacts/client-upgrade-beta6-beta7/run46637688010.
+The transcript records independent SHA256/signer/version checks for
+both APKs, a non-default configuration surviving reopen, in-place
+upgrade with preserved first install time, and unchanged Device ID,
+URL, accuracy, distance and heartbeat. No app uninstall/clear-data.
+Queue, GPS delivery, password migration and physical Samsung acceptance
+remain NOT VERIFIED/BLOCKED. No change to either signed binary.
+
+### P0 credential record-loss guard
+
+A separate non-secret expected-record marker is added to preferences.
+The secure credential is verified and marker re-read before legacy
+deletion; legacy plaintext and secure deletions both require readback.
+If an expected secure key is missing, authentication fails closed rather
+than treating it as a passwordless installation, including when stale
+legacy data remains. Explicit authenticated password disable writes
+an empty secure record rather than deleting the key. Existing
+passwordless installations without records remain usable. Startup
+migration shares the existing busy guard. Six new fake-store tests
+cover missing records, incomplete marker writes, deletion failures,
+disabled record loss and failed changes. Dart/physical tests pending.
+This does not implement a salted KDF or persistent attempt throttling;
+not a tamper-proof or cross-store atomic boundary. If both stores are
+erased or rolled back, the marker cannot prove prior credential state.
+Do not reset data to bypass a missing credential; use a separately
+authorized recovery procedure. Stop remains available.

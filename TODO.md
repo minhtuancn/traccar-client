@@ -5,11 +5,11 @@ Do not use NVMe512 or change production during development.
 
 | Priority | Work | State |
 | --- | --- | --- |
-| P0 | Credential migration and local authentication | Android CI and Flutter Analyze PASS at ee5d373; physical migration pending |
+| P0 | Credential migration and local authentication | Credential record-loss fail-closed guard and legacy removal readback implemented; new CI and physical migration pending |
 | P0 | FCM/deep link/QR/quick action review | Strict import/review PASS Android and Analyze at 3a551fc; full policy authorization pending |
 | P0 | Scoped local admin authorization | Settings/import/password grants PASS Android/iOS/Analyze at 6749aa6; enrollment/start grants pending |
 | P0 | Central defaults, preserve existing installs | Android CI PASS at ee5d373; physical upgrade pending |
-| P0 | Samsung same-key upgrade, GPS/queue/Stop | BLOCKED: physical device; exact beta6/beta7 bytes verified; isolated same-key upgrade lab prepared, runtime pending |
+| P0 | Samsung same-key upgrade, GPS/queue/Stop | BLOCKED: physical device; offline same-key upgrade lab PASS 46637688010 (five config fields); actual GPS/queue/password and physical device pending |
 | P1 | Material 3, Light/Dark | PASS Android/iOS/Analyze c416dc7; system light/dark screenshots verified; manual preference persistence field test pending |
 | P1 | Presets and onboarding | Six Android presets PASS CI c416dc7; guide PASS Android/Analyze dadf58e |
 | P1 | Help and diagnostics | Dashboard light/dark PASS; EN/VI help PASS Android/Analyze dadf58e |

@@ -229,3 +229,11 @@ constant reference. Fixed with UserManager.KEY_RESTRICTIONS_PENDING and
 isolated native parser tests. CI pending; do not promote or create a
 new signed candidate until Android passes. Next: actual standard emulator
 evidence, authorized managed-device acceptance, iOS diagnostics/runtime.
+
+### P1 native iOS diagnostics checkpoint
+
+d36160c Android and Analyze PASS, native restriction decoder 4/4 PASS,
+offline dashboard palettes PASS. Actual managed-device test is BLOCKED.
+iOS native diagnostics bridge implemented; new CI and simulator runtime
+screenshots pending. Next: isolated simulator UI runtime test, then
+immutable same-key Android upgrade evidence and signed candidate gates.

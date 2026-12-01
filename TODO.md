@@ -13,9 +13,9 @@ Do not use NVMe512 or change production during development.
 | P1 | Material 3, Light/Dark | PASS Android/iOS/Analyze c416dc7; system light/dark screenshots verified; manual preference persistence field test pending |
 | P1 | Presets and onboarding | Six Android presets PASS CI c416dc7; guide PASS Android/Analyze dadf58e |
 | P1 | Help and diagnostics | Dashboard light/dark PASS; EN/VI help PASS Android/Analyze dadf58e |
-| P1 | Client Policy Engine / field authorization | d9b3da1 iOS PASS, Android Kotlin compile FAIL; public API correction and native parser tests implemented, CI pending |
-| P1 | Android Enterprise policy testing | OS restriction schema/ownership observation implemented; unmanaged-emulator observation and synthetic Bundle tests added; real managed-device tests BLOCKED |
-| P1 | iOS Simulator and UI parity | Unsigned build PASS at d9b3da1; runtime screenshots TODO |
+| P1 | Client Policy Engine / field authorization | d36160c Android and Analyze PASS; 4 native policy tests PASS; actual managed-device enforcement pending |
+| P1 | Android Enterprise policy testing | Native parser and standard emulator 4/4 PASS d36160c; real managed-device tests BLOCKED |
+| P1 | iOS Simulator and UI parity | Unsigned build PASS at d9b3da1; d36160c iOS queued; native diagnostics bridge implemented, CI and runtime screenshots pending |
 | P2 | Go V2 / MDM | BLOCKED: server prerequisites |
 | P2 | Apple signing / TestFlight | BLOCKED: account and bundle ownership |
 

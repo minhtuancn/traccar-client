@@ -538,3 +538,19 @@ for all four. The focused host transcript verifier passed 8/8 tests;
 Kotlin build and native emulator tests await new CI. These are not actual
 DPC-delivery tests: no device owner is provisioned or policy applied.
 No changes to signed beta.7, production, or location permissions.
+
+### Policy acceptance and iOS diagnostics
+
+d36160c4ffcd52f7822e6d8b96d5250c55ad974d Android Build 46557210984
+and Flutter Analyze 46557211091 passed; iOS 46557211255 queued at
+observation. Downloaded evidence artifact 15443369364 to
+/mnt/shared500/ZalGPS/artifacts/client-policy-d36160c-run46557210984.
+Native managed-policy transcript shows OK (4 tests) and
+INSTRUMENTATION_CODE: -1; offline UI smoke and both palettes PASS.
+This is not actual DPC policy delivery on a managed device.
+
+Next increment implements iOS read-only Core Location authorization,
+location-services availability, battery and power-mode diagnostics with
+shared Dart parsing. Unsupported fields stay unknown. Five-second
+per-read timeouts limit UI waiting, not native execution. New CI pending.
+No production or signed beta.7 changes.

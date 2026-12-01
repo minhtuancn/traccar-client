@@ -43,4 +43,17 @@ void main() {
       expect(DeviceDiagnostics.serverUsesHttps(value), isNull);
     }
   });
+  test('partial iOS observation leaves unsupported delivery and network unknown', () {
+    final d = DeviceDiagnostics.fromNative({
+      'locationPermission': true, 'backgroundPermission': false,
+      'locationEnabled': true, 'powerSaving': false,
+    }, tracking: false, secureServer: true);
+    expect(d.locationPermission, isTrue);
+    expect(d.backgroundPermission, isFalse);
+    expect(d.locationEnabled, isTrue);
+    expect(d.powerSaving, isFalse);
+    expect(d.batteryPercent, isNull);
+    expect(d.validatedNetwork, isNull);
+    expect(d.enhanced, isNull);
+  });
 }

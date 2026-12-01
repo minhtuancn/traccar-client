@@ -74,7 +74,8 @@ class SdkTrackingDiagnostics implements TrackingDiagnosticsPort {
     EnhancedTrackingStatus? enhanced;
     Map<String, Object?>? native;
     try {
-      tracking = await GeolocationService.tracker.isTracking();
+      tracking = await GeolocationService.tracker.isTracking()
+          .timeout(const Duration(seconds: 5));
     } catch (_) {}
     try {
       secureServer = DeviceDiagnostics.serverUsesHttps(
@@ -83,10 +84,14 @@ class SdkTrackingDiagnostics implements TrackingDiagnosticsPort {
     } catch (_) {}
     if (Platform.isAndroid) {
       try {
-        enhanced = await EnhancedTrackingService.getStatus();
+        enhanced = await EnhancedTrackingService.getStatus()
+            .timeout(const Duration(seconds: 5));
       } catch (_) {}
+    }
+    if (Platform.isAndroid || Platform.isIOS) {
       try {
-        native = await _channel.invokeMapMethod<String, Object?>('diagnostics');
+        native = await _channel.invokeMapMethod<String, Object?>('diagnostics')
+            .timeout(const Duration(seconds: 5));
       } catch (_) {}
     }
     return DeviceDiagnostics.fromNative(native, tracking: tracking,

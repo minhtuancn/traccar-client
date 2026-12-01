@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -103,8 +104,10 @@ class _DeviceDashboardScreenState extends State<DeviceDashboardScreen> {
               flag(d.locationEnabled, s.dashboardOn, s.dashboardOff)),
           item(Icons.gps_fixed, s.dashboardLocationPermission,
               flag(d.locationPermission, s.dashboardGranted, s.dashboardNotGranted)),
-          item(Icons.location_searching, s.dashboardBackgroundPermission,
-              flag(d.backgroundPermission, s.dashboardGranted, s.dashboardNotGranted)),
+          item(Icons.location_searching,
+              Platform.isIOS ? s.dashboardAlwaysAuthorization : s.dashboardBackgroundPermission,
+              flag(d.backgroundPermission, s.dashboardGranted, s.dashboardNotGranted),
+              detail: Platform.isIOS ? s.dashboardAlwaysHint : null),
           item(Icons.battery_std, s.dashboardBattery, d.batteryPercent == null
               ? s.dashboardUnknown : '${d.batteryPercent}%'),
           item(Icons.battery_saver, s.dashboardPowerSaving,

@@ -68,3 +68,21 @@ Apple signing and physical iPhone acceptance remain BLOCKED.
 The zip checksum was independently verified. This confirms compilation and
 packaging only. No simulator launch/UI screenshot, physical GPS, signed
 IPA or TestFlight has been verified. iOS enrollment remains disabled.
+
+### Native diagnostics increment (2026-12-01)
+
+The Swift bridge registers zalgps/device_info during implicit engine
+initialization using Flutter's application registrar. It reports the
+current Core Location authorization, Always authorization, global
+location-services availability, Low Power Mode and battery level if
+available. Battery monitoring is restored to its prior app-local state.
+No permission requests, location fixes, background starts or network
+probes. Always authorization is not evidence of background execution.
+Simulator battery, validated internet, enhanced queue/sync and any
+unavailable values remain unknown. Dart reads are bounded by five seconds
+per SDK/bridge observation (timeout does not cancel native work).
+New shared parser test added. Swift compilation and native iOS runtime
+are pending CI; no physical iPhone, signing or TestFlight acceptance.
+References:
+- https://docs.flutter.dev/platform-integration/platform-channels
+- https://developer.apple.com/documentation/corelocation/cllocationmanager

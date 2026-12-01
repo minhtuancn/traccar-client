@@ -159,5 +159,7 @@
   "policyProfileOwner": "ZalGPS là Profile Owner",
   "policyLockedFields": "Trường cấu hình bị khóa",
   "policyNoLocks": "Không thấy khóa trường cấu hình ZalGPS",
-  "policyEditDenied": "Cấu hình bị khóa hoặc chưa xác minh được chính sách. Liên hệ quản trị viên."
+  "policyEditDenied": "Cấu hình bị khóa hoặc chưa xác minh được chính sách. Liên hệ quản trị viên.",
+  "dashboardAlwaysAuthorization": "Quyền vị trí Luôn luôn",
+  "dashboardAlwaysHint": "Chỉ là trạng thái quyền; không chứng minh định vị đang chạy nền."
 }

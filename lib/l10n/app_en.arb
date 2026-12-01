@@ -159,5 +159,7 @@
   "policyProfileOwner": "ZalGPS is Profile Owner",
   "policyLockedFields": "Locked configuration fields",
   "policyNoLocks": "No ZalGPS field locks observed",
-  "policyEditDenied": "Configuration is locked or policy cannot be verified. Contact your administrator."
+  "policyEditDenied": "Configuration is locked or policy cannot be verified. Contact your administrator.",
+  "dashboardAlwaysAuthorization": "Always location authorization",
+  "dashboardAlwaysHint": "Authorization only; not proof of background execution."
 }

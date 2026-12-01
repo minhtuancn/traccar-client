@@ -97,3 +97,11 @@ do not implement a complete role policy, persistent rate limiting or
 password hashing. Enrollment, Start, identity migration, diagnostic log
 access, native/cross-isolate enforcement and MDM policies still need
 separate acceptance. Do not claim full enterprise lock-down.
+
+### Scoped authorization CI checkpoint
+
+6749aa6 passed Android Build 46540914707, Flutter Analyze 46540914722
+and unsigned iOS Build 46540914700. This establishes compilation and
+automated regression results, not native enforcement or physical
+device upgrade acceptance. The appearance preference is separate
+from administrator-controlled GPS configuration.

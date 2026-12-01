@@ -161,3 +161,13 @@ Strict import 3a551fc passed Android and Flutter CI. Scoped grants are
 implemented for Settings/import/password; new CI pending. Enrollment/Start,
 persistent credential throttling and enterprise field-policy enforcement
 remain open. UI redesign/profile work follows the accepted P0 baseline.
+
+### P1 appearance
+
+6749aa6 passed Android, Flutter and unsigned iOS CI. Shared Material 3
+theme and persistent system/light/dark selector implemented with a
+read-only Home state summary and adaptive width. New CI pending.
+Next: verify actual light/dark UI, review profiles and onboarding,
+then help center and verified enterprise field policy. Native iOS
+runtime smoke, device acceptance, enrollment/start authorization and
+persistent credential hardening remain open.

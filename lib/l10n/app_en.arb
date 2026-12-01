@@ -107,5 +107,11 @@
   "securityUnavailable": "Protected action unavailable. Check local credentials or contact your administrator.",
   "securityRetryLater": "Too many attempts. Try again in 30 seconds.",
   "importReviewNotice": "Only tracking settings are imported. Stop tracking first. Device ID and server remain unchanged.",
-  "importRejected": "Configuration rejected. Check the supported fields, stop tracking and scan again."
+  "importRejected": "Configuration rejected. Check the supported fields, stop tracking and scan again.",
+  "appearanceTitle": "Appearance",
+  "appearanceSystem": "System default",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
+  "appearanceSaveFailed": "Could not save appearance",
+  "trackingStateHint": "Local tracking state, not proof of GPS delivery."
 }

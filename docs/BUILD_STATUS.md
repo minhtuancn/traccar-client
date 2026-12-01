@@ -462,3 +462,19 @@ iOS job 46479182505 was cancelled. Next patch adds three-minute scoped
 local grants checked at configuration write dispatch, single-use import
 and password authorization, lifecycle and credential-change revocation.
 Six new Dart tests pending CI. No field or signed release acceptance.
+
+### Material 3 appearance increment (2026-12-01)
+
+Exact security head 6749aa6d101ab657e595a1b004469448820fccef passed
+Android Build 46540914707, Flutter Analyze 46540914722 and unsigned
+iOS Build 46540914700. This includes the scoped grant and strict
+import regression tests; no physical security or upgrade acceptance.
+
+The following development increment introduces ZalGpsTheme with shared
+teal/navy Light and Dark Material 3 palettes, a persisted appearance
+preference (system/light/dark) independent of tracking settings, a Home
+tracking observation card, and bounded layout for larger screens.
+Unknown SDK observations are explicitly labeled unknown; local tracking
+state is not proof of delivery. No change to enrollment, policy grants,
+remote command restrictions or signed beta.7. Two theme unit tests
+and hosted build/UI checks await CI; actual new screenshots pending.

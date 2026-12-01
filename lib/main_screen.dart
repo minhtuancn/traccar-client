@@ -19,7 +19,9 @@ import 'status_screen.dart';
 import 'update_service.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+  const MainScreen({super.key, required this.themeMode, required this.onThemeChanged});
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeChanged;
 
   @override
   State<MainScreen> createState() => MainScreenState();
@@ -27,6 +29,8 @@ class MainScreen extends StatefulWidget {
 
 class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   bool trackingEnabled = false;
+  bool _trackingObserved = false;
+  int _trackingReadGeneration = 0;
   bool enrolling = false;
   bool _checkingUpdate = false;
 
@@ -51,11 +55,19 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _refreshState() async {
-    final tracking = await GeolocationService.tracker.isTracking();
-    if (!mounted) return;
-    setState(() {
-      trackingEnabled = tracking;
-    });
+    final generation = ++_trackingReadGeneration;
+    try {
+      final tracking = await GeolocationService.tracker.isTracking();
+      if (!mounted || generation != _trackingReadGeneration) return;
+      setState(() {
+        trackingEnabled = tracking;
+        _trackingObserved = true;
+      });
+    } catch (_) {
+      if (mounted && generation == _trackingReadGeneration) {
+        setState(() => _trackingObserved = false);
+      }
+    }
   }
 
   void refresh() {
@@ -191,17 +203,41 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildTrackingCard() {
+    final strings = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(AppLocalizations.of(context)!.trackingTitle),
-              titleTextStyle: Theme.of(context).textTheme.headlineMedium,
-            ),
+            Row(children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Icon(Icons.location_on_outlined,
+                    size: 28, color: colors.onPrimaryContainer),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(strings.trackingTitle, style: theme.textTheme.titleLarge),
+                  Text(_trackingObserved
+                    ? (trackingEnabled ? strings.dashboardOn : strings.dashboardOff)
+                    : strings.dashboardUnknown,
+                    style: theme.textTheme.titleMedium),
+                  Text(strings.trackingStateHint, style: theme.textTheme.bodySmall),
+                ],
+              )),
+            ]),
+            const SizedBox(height: 8),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(AppLocalizations.of(context)!.idLabel),
@@ -241,11 +277,11 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                         ),
                       );
                     }
-                    setState(() => trackingEnabled = started);
+                    await _refreshState();
                   } else {
                     FirebaseCrashlytics.instance.log('tracking_toggle_stop');
                     await GeolocationService.stop();
-                    if (mounted) setState(() => trackingEnabled = false);
+                    await _refreshState();
                   }
                 }
               },
@@ -411,6 +447,20 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       appBar: AppBar(
         title: const Text('ZalGps'),
         actions: [
+          PopupMenuButton<ThemeMode>(
+            tooltip: AppLocalizations.of(context)!.appearanceTitle,
+            icon: const Icon(Icons.brightness_6_outlined),
+            initialValue: widget.themeMode,
+            onSelected: widget.onThemeChanged,
+            itemBuilder: (context) {
+              final s = AppLocalizations.of(context)!;
+              return [
+                PopupMenuItem(value: ThemeMode.system, child: Text(s.appearanceSystem)),
+                PopupMenuItem(value: ThemeMode.light, child: Text(s.appearanceLight)),
+                PopupMenuItem(value: ThemeMode.dark, child: Text(s.appearanceDark)),
+              ];
+            },
+          ),
           IconButton(
             tooltip: AppLocalizations.of(context)!.dashboardTitle,
             icon: const Icon(Icons.monitor_heart_outlined),
@@ -421,7 +471,9 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
+        child: Center(child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Column(
           children: [
             if (Platform.isAndroid) ...[
               _buildEnrollmentCard(),
@@ -432,6 +484,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             _buildSettingsCard(),
           ],
         ),
+        )),
       ),
     );
   }

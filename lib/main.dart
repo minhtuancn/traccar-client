@@ -17,6 +17,7 @@ import 'l10n/app_localizations.dart';
 import 'main_screen.dart';
 import 'managed_config_service.dart';
 import 'preferences.dart';
+import 'zalgps_theme.dart';
 
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 final navigatorKey = GlobalKey<NavigatorState>();
@@ -102,6 +103,8 @@ class MainApp extends StatefulWidget {
 }
 
 class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
+  late ThemeMode _themeMode = ZalGpsTheme.parse(Preferences.instance.get(Preferences.appearance));
+  bool _savingAppearance = false;
   RateMyApp rateMyApp = RateMyApp(minDays: 7, minLaunches: 10);
 
   @override
@@ -175,6 +178,24 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _changeAppearance(ThemeMode mode) async {
+    if (_savingAppearance || mode == _themeMode) return;
+    _savingAppearance = true;
+    try {
+      await Preferences.instance.setString(Preferences.appearance, mode.name);
+      if (mounted) setState(() => _themeMode = mode);
+    } catch (_) {
+      final context = navigatorKey.currentContext;
+      if (context != null && context.mounted) {
+        messengerKey.currentState?.showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context)!.appearanceSaveFailed),
+        ));
+      }
+    } finally {
+      _savingAppearance = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -183,22 +204,13 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
       navigatorKey: navigatorKey,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.green,
-          brightness: Brightness.light,
-        ),
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.green,
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: ZalGpsTheme.build(Brightness.light),
+      darkTheme: ZalGpsTheme.build(Brightness.dark),
+      themeMode: _themeMode,
       home: Stack(
         children: [
           const QuickActionsInitializer(),
-          MainScreen(key: mainScreenKey),
+          MainScreen(key: mainScreenKey, themeMode: _themeMode, onThemeChanged: _changeAppearance),
         ],
       ),
     );

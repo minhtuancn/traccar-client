@@ -11,6 +11,7 @@ class Preferences {
   static Future<void>? _initFuture;
   static late SharedPreferencesWithCache instance;
 
+  static const String appearance = 'zalgps_appearance';
   static const String id = 'id';
   static const String url = 'url';
   static const String accuracy = 'accuracy';
@@ -50,6 +51,7 @@ class Preferences {
           : SharedPreferencesOptions(),
       cacheOptions: SharedPreferencesWithCacheOptions(
         allowList: {
+          appearance,
           id,
           url,
           accuracy,

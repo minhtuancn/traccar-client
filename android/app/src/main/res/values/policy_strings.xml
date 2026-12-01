@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="policy_lock_id">Lock id</string>
+    <string name="policy_lock_url">Lock url</string>
+    <string name="policy_lock_accuracy">Lock accuracy</string>
+    <string name="policy_lock_interval">Lock interval</string>
+    <string name="policy_lock_distance">Lock distance</string>
+    <string name="policy_lock_angle">Lock angle</string>
+    <string name="policy_lock_heartbeat">Lock heartbeat</string>
+    <string name="policy_lock_buffer">Lock buffer</string>
+    <string name="policy_lock_wakelock">Lock wakelock</string>
+    <string name="policy_lock_stop_detection">Lock stop detection</string>
+    <string name="policy_lock_prefer_platform_providers">Lock prefer platform providers</string>
+    <string name="policy_lock_adaptive_tracking">Lock adaptive tracking</string>
+    <string name="policy_lock_sync_mode">Lock sync mode</string>
+    <string name="policy_lock_sync_batch_size">Lock sync batch size</string>
+    <string name="policy_lock_sync_batch_interval">Lock sync batch interval</string>
+    <string name="policy_lock_heartbeat_max_age">Lock heartbeat max age</string>
+</resources>

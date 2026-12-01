@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'device_diagnostics.dart';
+import 'client_policy_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'status_refresh_gate.dart';
 
@@ -109,6 +110,13 @@ class _DeviceDashboardScreenState extends State<DeviceDashboardScreen> {
           item(Icons.battery_saver, s.dashboardPowerSaving,
               flag(d.powerSaving, s.dashboardOn, s.dashboardOff)),
         ])),
+        Card(child: ListTile(
+          leading: const Icon(Icons.shield_outlined),
+          title: Text(s.policyTitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context, MaterialPageRoute(
+            builder: (_) => const ClientPolicyScreen())),
+        )),
         Text(s.dashboardReadOnlyNotice),
       ]),
     );

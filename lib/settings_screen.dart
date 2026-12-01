@@ -7,6 +7,7 @@ import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/qr_code_screen.dart';
 
 import 'admin_authorization.dart';
+import 'client_policy.dart';
 import 'enhanced_tracking_service.dart';
 import 'configuration_service.dart';
 import 'configuration_import_dialog.dart';
@@ -49,10 +50,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!await _ensureAuthorization() || !mounted) return;
     try {
       await ConfigurationService.applyLocalSetting(key, value, grant: _grant);
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.securityUnavailable)),
-      );
+    } catch (error) {
+      if (mounted) {
+        final s = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(error is ConfigurationPolicyDenied
+            ? s.policyEditDenied : s.securityUnavailable),
+        ));
+      }
     }
   }
 

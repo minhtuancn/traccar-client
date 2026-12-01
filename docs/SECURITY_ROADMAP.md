@@ -114,3 +114,16 @@ consent, buffering or tracking enablement. Batch/Offline needs existing
 buffering. This does not establish atomic SDK rollback, cancellation of an
 already-started write or native policy enforcement. No enterprise policy
 or remote writes enabled.
+
+### Android configuration policy boundary
+
+OS-delivered boolean field locks are read fresh at the local configuration
+write owner and enrollment preflight/finalization. Invalid or unavailable
+Android observations deny edits. The grant is checked again after the
+policy observation for manual edits. No automatic managed value writes,
+remote commands, permission changes or Stop controls are introduced.
+iOS reports unsupported (local authentication remains). Owner flags
+describe ZalGPS only; do not infer an external DPC's identity or global
+management coverage. There is no durable atomic policy/write transaction,
+policy-generation revocation, native enforcement, signed server policy or
+verified physical MDM scenario yet. Five Dart tests and native build await CI.

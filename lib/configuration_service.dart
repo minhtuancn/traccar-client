@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'admin_authorization.dart';
+import 'client_policy_service.dart';
 import 'password_service.dart';
 import 'configuration_import.dart';
 import 'configuration_write_gate.dart';
@@ -17,6 +18,8 @@ class ConfigurationService {
   /// (including highest accuracy and disabled heartbeat) unchanged.
   static Future<void> applyLocalSetting(String key, Object value, {required AdminGrant grant}) {
     return _writes.run(() async {
+      PasswordService.require(grant, AdminScope.settings);
+      await ClientPolicyService.requireFields([key]);
       PasswordService.require(grant, AdminScope.settings);
       const strings = {
         Preferences.id, Preferences.url, Preferences.accuracy, Preferences.syncMode,
@@ -64,6 +67,7 @@ class ConfigurationService {
     required bool linkExisting,
   }) {
     return _writes.run(() async {
+      await ClientPolicyService.requireFields([Preferences.id, Preferences.url]);
       if ((!linkExisting && !Preferences.canEnroll) ||
           Preferences.instance.getString(Preferences.id) != expectedId ||
           Preferences.instance.getString(Preferences.url) != expectedUrl ||
@@ -109,6 +113,7 @@ class ConfigurationService {
       final validated = RemoteConfigPolicy.validate({
         'schema': 1, 'revision': 1, 'settings': review.settings,
       }, 0).settings;
+      await ClientPolicyService.requireFields(validated.keys);
       if (!review.matches(
         currentId: Preferences.instance.getString(Preferences.id),
         currentUrl: Preferences.instance.getString(Preferences.url),

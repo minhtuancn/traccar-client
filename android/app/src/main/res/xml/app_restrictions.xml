@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction android:key="zalgps_lock_id" android:title="@string/policy_lock_id"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_url" android:title="@string/policy_lock_url"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_accuracy" android:title="@string/policy_lock_accuracy"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_interval" android:title="@string/policy_lock_interval"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_distance" android:title="@string/policy_lock_distance"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_angle" android:title="@string/policy_lock_angle"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_heartbeat" android:title="@string/policy_lock_heartbeat"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_buffer" android:title="@string/policy_lock_buffer"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_wakelock" android:title="@string/policy_lock_wakelock"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_stop_detection" android:title="@string/policy_lock_stop_detection"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_prefer_platform_providers" android:title="@string/policy_lock_prefer_platform_providers"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_adaptive_tracking" android:title="@string/policy_lock_adaptive_tracking"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_sync_mode" android:title="@string/policy_lock_sync_mode"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_sync_batch_size" android:title="@string/policy_lock_sync_batch_size"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_sync_batch_interval" android:title="@string/policy_lock_sync_batch_interval"
+        android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="zalgps_lock_heartbeat_max_age" android:title="@string/policy_lock_heartbeat_max_age"
+        android:restrictionType="bool" android:defaultValue="false" />
+</restrictions>

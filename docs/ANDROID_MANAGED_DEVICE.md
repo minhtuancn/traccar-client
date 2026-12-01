@@ -135,3 +135,32 @@ Before production deployment perform real-device tests for:
 7. Batch mode and manual Offline `Sync now`.
 8. Queue count/last-success telemetry while accumulating and draining positions.
 9. OEM battery restriction behavior on the target device model.
+
+## Development: configuration-only managed locks
+
+The PR #7 client declares 16 boolean restrictions in app_restrictions.xml
+(named zalgps_lock_<field>). Defaults are false; an authorized Android
+management provider may supply true for an individual field, such as id,
+url or interval. The app reads its OS-delivered restrictions through
+RestrictionsManager and observes whether ZalGPS itself is Device Owner or
+Profile Owner via DevicePolicyManager. Neither false owner flag implies
+the device is unmanaged; neither true flag proves an external policy issuer.
+Missing, pending or malformed observations fail closed for Android edits.
+Absent lock keys in a valid observation mean no corresponding lock.
+
+Manual edits, reviewed import/preset patches and enrollment preflight and
+finalization check the relevant fields. Enrollment is conservatively
+denied if either identity field is locked, including existing-device link.
+A valid local password does not override an observed lock. Dashboard >
+Configuration policy exposes only ownership flags and locked field names.
+No policy payload value or credential is logged. Legacy automatic value
+application stays disabled. No permission grants, kiosk restrictions,
+uninstall controls, GPS actions or Stop restrictions are added. iOS
+managed enforcement is unsupported; existing local authorization remains.
+
+This is a configuration guard, not an EMM/DPC product or device-wide
+security boundary. OS observations are point-in-time: a policy change
+during an already-started write is not an atomic revocation. No owner
+provisioning performed on real devices. Test standard, fully managed
+and work-profile cases with explicit administrator and device-owner
+authorization before deployment. Existing beta.7 is unchanged.

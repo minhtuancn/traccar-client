@@ -148,5 +148,16 @@
   "helpUpdateAndroid": "Use an approved signed update. Do not uninstall or clear data to force an upgrade; ask support if signature verification or installation fails.",
   "helpUpdateIos": "Use an authorized distribution channel once available. Unsigned Simulator builds cannot be installed on a real iPhone.",
   "helpDone": "Mark guide as read",
-  "helpSaveFailed": "Could not save guide preference"
+  "helpSaveFailed": "Could not save guide preference",
+  "policyTitle": "Configuration policy",
+  "policyNotice": "Read-only OS observation. Ownership refers to this app, not all management on the device. Restrictions can govern configuration edits, not your location permissions or Stop.",
+  "policyObservation": "Policy observation",
+  "policyObserved": "Observed",
+  "policyUnavailable": "Unavailable; configuration edits denied on Android",
+  "policyUnsupported": "Managed policy not supported on this platform",
+  "policyDeviceOwner": "ZalGPS is Device Owner",
+  "policyProfileOwner": "ZalGPS is Profile Owner",
+  "policyLockedFields": "Locked configuration fields",
+  "policyNoLocks": "No ZalGPS field locks observed",
+  "policyEditDenied": "Configuration is locked or policy cannot be verified. Contact your administrator."
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'admin_authorization.dart';
+import 'client_policy.dart';
 import 'configuration_service.dart';
 import 'configuration_import.dart';
 import 'tracking_presets.dart';
@@ -58,9 +59,10 @@ Future<bool> _reviewAndApply(BuildContext context,
       PasswordService.revoke(grant);
     }
     return true;
-  } catch (_) {
+  } catch (error) {
     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(strings.importRejected)),
+      SnackBar(content: Text(error is ConfigurationPolicyDenied
+        ? strings.policyEditDenied : strings.importRejected)),
     );
     return false;
   }

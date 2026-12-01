@@ -210,3 +210,14 @@ zalgps_guide_read_v1. No blocking startup wizard on upgraded installations.
 iOS unsupported features are disclosed. Three widget tests and new CI
 pending. Next: policy engine, read-only MDM ownership observation and
 isolated iOS runtime evidence.
+
+### P1 configuration policy checkpoint
+
+dadf58e Android Build 46549862490 and Analyze 46549862601 PASS; iOS
+46549862734 cancelled. Onboarding/help baseline accepted on Android CI.
+Next increment: 16 Android OS-managed boolean field locks and read-only
+policy diagnostics, checked at configuration write boundary and enrollment.
+No automatic managed writes or location-control policies. New CI and real
+managed-device acceptance pending. iOS enforcement not implemented.
+Next: verify standard-device CI, authorized managed-device test harness,
+iOS runtime UI evidence and native diagnostics.

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'activation_code.dart';
+import 'client_policy_service.dart';
 import 'configuration_service.dart';
 import 'geolocation_service.dart';
 import 'preferences.dart';
@@ -56,6 +57,7 @@ class ProvisioningService {
   }
 
   static Future<String> enroll(String code, {bool linkExisting = false}) async {
+    await ClientPolicyService.requireFields([Preferences.id, Preferences.url]);
     final currentId = Preferences.instance.getString(Preferences.id);
     final currentUrl = Preferences.instance.getString(Preferences.url);
     final existingId = linkExisting ? currentId : null;

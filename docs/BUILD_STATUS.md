@@ -509,3 +509,14 @@ Optional guide/Help UI added with platform-specific EN/VI content and
 independent read preference. Three Flutter widget tests await hosted CI.
 No automatic GPS actions or new signed release. Physical acceptance and
 iOS runtime screenshots remain pending.
+
+### Policy guard increment
+
+dadf58e Android Build 46549862490 and Flutter Analyze 46549862601 passed;
+iOS 46549862734 cancelled. New code declares 16 Android OS-managed
+configuration lock fields, reports ZalGPS owner flags and locks in a
+read-only screen, and guards manual/import/preset/enrollment writes.
+Four policy tests and one widget test added. JSON, XML, restriction key
+and git diff checks passed; new Dart/native CI pending. Actual DPC policy
+delivery and real Android Enterprise acceptance not verified.
+No signed release or production mutation.

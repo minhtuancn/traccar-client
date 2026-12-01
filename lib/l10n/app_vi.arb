@@ -148,5 +148,16 @@
   "helpUpdateAndroid": "Dùng bản cập nhật có chữ ký được phê duyệt. Không gỡ ứng dụng hoặc xóa dữ liệu để ép nâng cấp. Liên hệ hỗ trợ nếu xác minh chữ ký hoặc cài đặt thất bại.",
   "helpUpdateIos": "Dùng kênh phân phối được cấp phép khi có. Bản Simulator chưa ký không cài được lên iPhone thật.",
   "helpDone": "Đánh dấu đã đọc hướng dẫn",
-  "helpSaveFailed": "Không thể lưu trạng thái hướng dẫn"
+  "helpSaveFailed": "Không thể lưu trạng thái hướng dẫn",
+  "policyTitle": "Chính sách cấu hình",
+  "policyNotice": "Thông tin chỉ đọc từ hệ điều hành. Trạng thái Owner chỉ nói về ZalGPS, không phải toàn bộ quản lý thiết bị. Chính sách kiểm soát sửa cấu hình, không kiểm soát quyền vị trí hay Stop.",
+  "policyObservation": "Trạng thái chính sách",
+  "policyObserved": "Đã quan sát",
+  "policyUnavailable": "Chưa xác minh; Android từ chối sửa cấu hình",
+  "policyUnsupported": "Nền tảng này chưa hỗ trợ chính sách quản lý",
+  "policyDeviceOwner": "ZalGPS là Device Owner",
+  "policyProfileOwner": "ZalGPS là Profile Owner",
+  "policyLockedFields": "Trường cấu hình bị khóa",
+  "policyNoLocks": "Không thấy khóa trường cấu hình ZalGPS",
+  "policyEditDenied": "Cấu hình bị khóa hoặc chưa xác minh được chính sách. Liên hệ quản trị viên."
 }

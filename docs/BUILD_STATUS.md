@@ -598,3 +598,18 @@ Evidence excludes raw identifiers, preferences, XML and location.
 Three local UI row-parser tests PASS; runtime and actual hosted
 artifact access pending. No claim about real GPS, queue or password
 migration, or field acceptance. No new signed release.
+
+### Upgrade lab artifact access correction
+
+d7d29468afe5981d8fb649df45468b03eb7733a0 Android 46631205156 and
+Analyze 46631205110 PASS. iOS 46631205081 cancelled. Manual lab
+46631217346 failed at draft download ("release not found"), before
+any device installation. The ordinary Android job passed. The
+read-only workflow token cannot access the draft via that route.
+Use original successful Beta Release run 46209498063 at
+269c08a70b63708bff1d0e04e456a16b8515777c, artifact 15289051844.
+Downloaded its APK and verified pinned SHA256 and byte equality
+with the previously downloaded draft. No new permission, token,
+release, rebuild or publication. Explicit upgrade-only dispatch
+skips the redundant standard Android job; PR checks remain unchanged.
+Hosted artifact access, independent apksigner and runtime remain pending.

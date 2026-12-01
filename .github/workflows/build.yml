@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   android:
+    if: github.event_name != 'workflow_dispatch' || !inputs.run_upgrade_lab
     name: Verify and build Android
     runs-on: ubuntu-latest
     steps:
@@ -120,7 +121,8 @@ jobs:
           set -euo pipefail
           input="$RUNNER_TEMP/zalgps-upgrade-input"
           mkdir -p "$input/beta6" "$input/beta7"
-          gh release download v10.2.0-beta.6 -p 'zalgps-10.2.0-beta.6.apk' -D "$input/beta6"
+          gh run view 46209498063 --json headSha,conclusion --jq 'select(.headSha=="269c08a70b63708bff1d0e04e456a16b8515777c" and .conclusion=="success") | .headSha' | grep -Fx 269c08a70b63708bff1d0e04e456a16b8515777c
+          gh run download 46209498063 -n zalgps-10.2.0-beta.6 -D "$input/beta6"
           gh run view 46442341700 --json headSha,conclusion --jq 'select(.headSha=="07378f162eaab22deb63000ea4786056f2f84574" and .conclusion=="success") | .headSha' | grep -Fx 07378f162eaab22deb63000ea4786056f2f84574
           gh run download 46442341700 -n zalgps-10.2.0-beta.7 -D "$input/beta7"
       - name: Run isolated same-key upgrade

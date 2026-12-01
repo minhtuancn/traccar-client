@@ -41,3 +41,9 @@ tree retained. If draft/artifact access fails or evidence is missing,
 mark BLOCKED/NOT VERIFIED, never fetch replacement unpinned bytes.
 Actual GPS/queue, protected credentials, physical Samsung upgrade
 and OS background behavior remain separate field gates.
+
+For read-only CI access, use the immutable beta.6 original build
+artifact 15289051844 from run 46209498063, not the draft download.
+The artifact APK was independently byte-compared with the original
+draft on shared500. If either pinned run or artifact is unavailable,
+HOLD; do not publish the draft or increase token privileges.

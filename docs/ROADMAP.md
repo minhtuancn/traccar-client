@@ -246,3 +246,13 @@ observation; tracking and HTTPS are synthetic. No production startup.
 Next: accept both build and runtime evidence, then Android same-key
 upgrade lab and beta.8 gates. Apple signing and field acceptance remain
 blocked; do not promote the preview artifact.
+
+### Runtime evidence and upgrade gate
+
+a24e54a all three workflows PASS; isolated simulator native/light/dark
+evidence and unsigned app checksums verified. Pinned beta.6 and
+beta.7 original bytes verified. Opt-in hosted signed-upgrade lab
+implemented and local parser tests PASS; actual upgrade pending.
+Next: accept upgrade transcript, fix any lab or app regressions,
+then harden credential persistence and Start/Enrollment authorization,
+before beta.8 release candidate. Real-device and MDM gates remain.

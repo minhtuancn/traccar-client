@@ -26,3 +26,18 @@ On a separate authorized Android test phone, install the signed candidate with t
 ### Beta.6 field sequence (pending)
 
 Use the exact authorized signed draft and verify SHA-256 against BUILD_STATUS. On an authorized test phone, record current beta.5 version, settings and queue count privately; upgrade without uninstall/clear data. Verify unchanged ID/settings/queue, visible notification, genuine GPS/history, explicit Stop and ordinary reboot recovery. Keep other phones on the working beta.5 while testing. The draft is intentionally excluded from update discovery: the beta.6 client cannot prove its own in-app upgrade by discovering itself. Test a newer compatible signed candidate via a separately approved test channel before declaring P1 end-to-end PASS. No real identifiers, location traces or credentials in Git.
+
+### Automated same-key upgrade supplement
+
+Run the existing Build workflow on the development branch with
+run_upgrade_lab=true. This is an opt-in hosted offline emulator lab
+for immutable beta.6 and beta.7 bytes, not a release or rebuild.
+Verify independent apksigner certificate equality, exact pinned
+SHA256/size/version/package, non-default setting persistence before
+upgrade, adb install -r without uninstall/clear-data, unchanged
+firstInstallTime and observed ID/URL/accuracy/distance/heartbeat.
+Review zalgps-signed-upgrade-evidence/upgrade.txt; no raw ID or UI
+tree retained. If draft/artifact access fails or evidence is missing,
+mark BLOCKED/NOT VERIFIED, never fetch replacement unpinned bytes.
+Actual GPS/queue, protected credentials, physical Samsung upgrade
+and OS background behavior remain separate field gates.

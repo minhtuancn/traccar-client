@@ -7,6 +7,11 @@ on:
       - 'beta/**'
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_upgrade_lab:
+        description: Verify immutable beta.6 to beta.7 upgrade on a fresh offline emulator
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -93,4 +98,37 @@ jobs:
             zalgps-*-debug.apk
             zalgps-*-debug.apk.sha256
           if-no-files-found: error
+          retention-days: 30
+
+  signed-upgrade-lab:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_upgrade_lab && github.repository == 'minhtuancn/traccar-client'
+    name: Immutable signed beta upgrade lab
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch pinned existing signed APKs (no signing secrets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: minhtuancn/traccar-client
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/zalgps-upgrade-input"
+          mkdir -p "$input/beta6" "$input/beta7"
+          gh release download v10.2.0-beta.6 -p 'zalgps-10.2.0-beta.6.apk' -D "$input/beta6"
+          gh run view 46442341700 --json headSha,conclusion --jq 'select(.headSha=="07378f162eaab22deb63000ea4786056f2f84574" and .conclusion=="success") | .headSha' | grep -Fx 07378f162eaab22deb63000ea4786056f2f84574
+          gh run download 46442341700 -n zalgps-10.2.0-beta.7 -D "$input/beta7"
+      - name: Run isolated same-key upgrade
+        run: ./tool/run_android_journal_tests.sh --upgrade-pair
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zalgps-signed-upgrade-evidence
+          path: ${{ runner.temp }}/zalgps-upgrade-evidence/
+          if-no-files-found: ignore
           retention-days: 30

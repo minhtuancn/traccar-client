@@ -566,3 +566,35 @@ new disposable iPhone simulator, and uploads distinct evidence.
 Shell syntax and diff checks passed locally; macOS build/launch and
 screenshots remain NOT VERIFIED until CI. No changes to signed beta.7,
 release pipeline, or physical devices.
+
+### Accepted iOS preview and immutable signed upgrade lab (2026-12-01)
+
+d6288ab Android 46559300732, Analyze 46559300675, iOS 46559300595
+all SUCCESS. a24e54a497cc3fec8d18c2f58eaed5f3ba7c0206 Android
+46560102991, Analyze 46560103125, iOS 46560103012 all SUCCESS.
+The isolated iOS preview evidence artifact 15445674231 (five files in
+SHA256SUMS) and unsigned app artifact 15446042922 have been downloaded
+and rechecked on shared500. The simulator preview marker reports
+PASS, synthetic tracking/transport, no production SDK startup.
+No real iPhone, background delivery or full production startup claim.
+
+The original beta.6 draft APK (build 164, 70,902,202 bytes) and beta.7
+signing-lab APK (build 165, 71,000,682 bytes) were downloaded/retained
+and checked against the exact previously pinned SHA256 values.
+Published beta.6 draft metadata and previous beta.7 signing evidence
+agree on the certificate. Independent apksigner verification and
+actual in-place upgrade are not yet verified.
+
+New opt-in Build workflow dispatch input run_upgrade_lab starts a
+separate hosted job with read-only contents/actions permissions and
+no signing secrets. It fetches the exact draft and existing run
+46442341700 artifact (not a rebuilt APK), verifies hash/size/signer/
+package/version before installation, uses a new offline emulator,
+edits only synthetic distance=57 via beta.6 UI, verifies it survives
+reopen, then adb install -r beta.7 and compares first install time,
+Device ID, URL, accuracy, distance and heartbeat. No uninstall or
+clear-data between versions; no tracking start, SOS or enrollment.
+Evidence excludes raw identifiers, preferences, XML and location.
+Three local UI row-parser tests PASS; runtime and actual hosted
+artifact access pending. No claim about real GPS, queue or password
+migration, or field acceptance. No new signed release.

@@ -9,7 +9,10 @@ serial=emulator-5554
 # Debug instrumentation still runs first; the actual release bytes then
 # receive a separate fresh-install smoke with no signing secrets in scope.
 signed_apk=""
-if (( $# > 0 )); then
+upgrade_pair=false
+if [[ "$#" == 1 && "$1" == --upgrade-pair ]]; then
+  upgrade_pair=true
+elif (( $# > 0 )); then
   [[ $# == 2 && "$1" == --signed-apk ]]
   signed_apk="$(realpath "$2")"
   [[ -f "$signed_apk" && "$signed_apk" == "$PWD"/zalgps-*-beta.*.apk ]]
@@ -18,6 +21,9 @@ fi
 avd=zalgps-journal-ci
 image='system-images;android-35;google_apis;x86_64'
 out="${RUNNER_TEMP:?}/zalgps-journal"
+if [[ "$upgrade_pair" == true ]]; then
+  out="$RUNNER_TEMP/zalgps-upgrade-evidence"
+fi
 mkdir -p "$out"
 # Retain setup failures too, not just output from a successfully booted AVD.
 exec > >(tee -a "$out/setup.log") 2>&1
@@ -91,6 +97,10 @@ done
 # Tests use synthetic local SQLite only; don't start the activity or enroll.
 "$adb" -s "$serial" shell svc wifi disable
 "$adb" -s "$serial" shell svc data disable
+if [[ "$upgrade_pair" == true ]]; then
+  /usr/bin/python3 tool/run_android_signed_upgrade.py
+  exit 0
+fi
 mapfile -t test_apks < <(find build/app/outputs/apk/androidTest -type f -name '*.apk')
 [[ "${#test_apks[@]}" == 1 ]]
 "$adb" -s "$serial" install build/app/outputs/flutter-apk/app-debug.apk

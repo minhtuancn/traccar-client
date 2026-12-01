@@ -105,3 +105,12 @@ and unsigned iOS Build 46540914700. This establishes compilation and
 automated regression results, not native enforcement or physical
 device upgrade acceptance. The appearance preference is separate
 from administrator-controlled GPS configuration.
+
+### Preset boundary
+
+Local presets reuse the strict allowlist and reviewed import write owner.
+Only five tuning keys are proposed. They cannot change identity, destination,
+consent, buffering or tracking enablement. Batch/Offline needs existing
+buffering. This does not establish atomic SDK rollback, cancellation of an
+already-started write or native policy enforcement. No enterprise policy
+or remote writes enabled.

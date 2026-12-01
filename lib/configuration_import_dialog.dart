@@ -2,15 +2,25 @@ import 'package:flutter/material.dart';
 
 import 'admin_authorization.dart';
 import 'configuration_service.dart';
+import 'configuration_import.dart';
+import 'tracking_presets.dart';
 import 'l10n/app_localizations.dart';
 import 'password_service.dart';
 
 /// Shared QR/deep link review. Show only allowlisted tracking values; never
 /// display raw QR data, credentials or a supplied device identifier.
 Future<bool> reviewConfigurationImport(BuildContext context, Uri uri) async {
+  return _reviewAndApply(context, () => ConfigurationService.reviewUri(uri));
+}
+
+Future<bool> reviewTrackingPreset(BuildContext context, TrackingPreset preset) =>
+    _reviewAndApply(context, () => ConfigurationService.reviewPreset(preset));
+
+Future<bool> _reviewAndApply(BuildContext context,
+    ConfigurationImportReview Function() createReview) async {
   final strings = AppLocalizations.of(context)!;
   try {
-    final review = ConfigurationService.reviewUri(uri);
+    final review = createReview();
     final grant = await PasswordService.authorize(context, AdminScope.import);
     if (grant == null || !context.mounted) {
       return false;
@@ -27,7 +37,7 @@ Future<bool> reviewConfigurationImport(BuildContext context, Uri uri) async {
             Text(strings.importReviewNotice),
             const SizedBox(height: 12),
             for (final entry in review.settings.entries)
-              Text('${entry.key}: ${review.baseline[entry.key] ?? "—"} → ${entry.value}'),
+              Text('${_fieldLabel(strings, entry.key)}: ${review.baseline[entry.key] ?? "—"} → ${entry.value}'),
           ],
         ),
         actions: [
@@ -55,3 +65,12 @@ Future<bool> reviewConfigurationImport(BuildContext context, Uri uri) async {
     return false;
   }
 }
+
+String _fieldLabel(AppLocalizations s, String key) => switch (key) {
+  'interval' => s.intervalLabel,
+  'distance' => s.distanceLabel,
+  'heartbeat' => s.heartbeatLabel,
+  'accuracy' => s.accuracyLabel,
+  'sync_mode' => s.presetSyncMode,
+  _ => key,
+};

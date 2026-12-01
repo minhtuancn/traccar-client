@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'admin_authorization.dart';
 import 'password_service.dart';
 import 'configuration_import.dart';
@@ -6,6 +8,7 @@ import 'remote_config_policy.dart';
 import 'enhanced_tracking_service.dart';
 import 'geolocation_service.dart';
 import 'preferences.dart';
+import 'tracking_presets.dart';
 
 class ConfigurationService {
   static final _writes = ConfigurationWriteGate.shared;
@@ -85,6 +88,18 @@ class ConfigurationService {
     final id = Preferences.instance.getString(Preferences.id);
     final url = Preferences.instance.getString(Preferences.url);
     final settings = ConfigurationImport.parse(uri, currentUrl: url, currentId: id);
+    return _reviewTuning(settings, id: id, url: url);
+  }
+
+  static ConfigurationImportReview reviewPreset(TrackingPreset preset) {
+    if (!Platform.isAndroid) throw UnsupportedError('Android preset integration only');
+    return _reviewTuning(TrackingPresets.values(preset),
+      id: Preferences.instance.getString(Preferences.id),
+      url: Preferences.instance.getString(Preferences.url));
+  }
+
+  static ConfigurationImportReview _reviewTuning(Map<String, Object> settings,
+      {required String? id, required String? url}) {
     return ConfigurationImportReview(id: id, url: url, settings: settings,
       baseline: {for (final key in settings.keys) key: Preferences.instance.get(key)});
   }
@@ -100,6 +115,11 @@ class ConfigurationService {
         current: {for (final key in validated.keys) key: Preferences.instance.get(key)},
       ) || await GeolocationService.tracker.isTracking()) {
         throw StateError('Configuration review stale or tracking active');
+      }
+      if (validated.containsKey(Preferences.syncMode) &&
+          !TrackingPresets.supportsBuffer(validated,
+            bufferEnabled: Preferences.instance.getBool(Preferences.buffer) ?? true)) {
+        throw StateError('Batch and offline sync require buffering');
       }
       PasswordService.require(grant, AdminScope.import, consume: true);
       await _applyParameters(validated, url: null, provisioning: false);

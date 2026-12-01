@@ -10,8 +10,8 @@ Do not use NVMe512 or change production during development.
 | P0 | Scoped local admin authorization | Settings/import/password grants PASS Android/iOS/Analyze at 6749aa6; enrollment/start grants pending |
 | P0 | Central defaults, preserve existing installs | Android CI PASS at ee5d373; physical upgrade pending |
 | P0 | Samsung same-key upgrade, GPS/queue/Stop | BLOCKED: physical device |
-| P1 | Material 3, Light/Dark | Shared theme, persisted appearance and Home state card implemented; new CI pending |
-| P1 | Presets and onboarding | TODO |
+| P1 | Material 3, Light/Dark | Shared theme and persisted appearance implemented; 096c585 CI in progress; new system-theme screenshot gate added |
+| P1 | Presets and onboarding | Six Android presets with reviewed apply implemented; CI pending; onboarding TODO |
 | P1 | Help and diagnostics | Dashboard baseline PASS; help TODO |
 | P1 | Client Policy Engine / field authorization | TODO |
 | P1 | Android Enterprise policy testing | TODO; authorized managed device required for field tests |

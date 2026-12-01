@@ -9,6 +9,8 @@ import 'package:traccar_client/qr_code_screen.dart';
 import 'admin_authorization.dart';
 import 'enhanced_tracking_service.dart';
 import 'configuration_service.dart';
+import 'configuration_import_dialog.dart';
+import 'tracking_presets.dart';
 import 'l10n/app_localizations.dart';
 import 'preferences.dart';
 
@@ -262,6 +264,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _choosePreset() async {
+    final strings = AppLocalizations.of(context)!;
+    if (!await _ensureAuthorization() || !mounted) return;
+    final selected = await showDialog<TrackingPreset>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(strings.presetTitle),
+        children: [
+          Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+            child: Text(strings.presetNotice)),
+          for (final preset in TrackingPreset.values)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(dialogContext, preset),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(switch (preset) {
+                  TrackingPreset.balanced => strings.presetBalanced,
+                  TrackingPreset.vehicle => strings.presetVehicle,
+                  TrackingPreset.motorcycle => strings.presetMotorcycle,
+                  TrackingPreset.walking => strings.presetWalking,
+                  TrackingPreset.stationary => strings.presetStationary,
+                  TrackingPreset.batterySaver => strings.presetBatterySaver,
+                }),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (selected == null || !mounted) return;
+    await reviewTrackingPreset(context, selected);
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final isHighestAccuracy =
@@ -283,13 +318,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 context,
                 MaterialPageRoute(builder: (_) => const QrCodeScreen()),
               );
-              setState(() {});
+              if (mounted) setState(() {});
             },
           ),
         ],
       ),
       body: ListView(
         children: [
+          if (Platform.isAndroid)
+            ListTile(
+              leading: const Icon(Icons.tune),
+              title: Text(AppLocalizations.of(context)!.presetTitle),
+              subtitle: Text(AppLocalizations.of(context)!.presetNotice),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: _choosePreset,
+            ),
           _buildListTile(
             AppLocalizations.of(context)!.idLabel,
             Preferences.id,

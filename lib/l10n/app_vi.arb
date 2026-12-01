@@ -107,11 +107,20 @@
   "securityUnavailable": "Không thể thực hiện thao tác được bảo vệ. Kiểm tra mật khẩu hoặc liên hệ quản trị viên.",
   "securityRetryLater": "Quá nhiều lần thử. Thử lại sau 30 giây.",
   "importReviewNotice": "Chỉ nhập thông số định vị. Hãy dừng tracking trước. ID và máy chủ không thay đổi.",
-  "importRejected": "Cấu hình bị từ chối. Kiểm tra trường được hỗ trợ, dừng tracking và quét lại.",
+  "importRejected": "Cấu hình bị từ chối. Kiểm tra thông số và lưu đệm, dừng tracking rồi thử lại.",
   "appearanceTitle": "Giao diện",
   "appearanceSystem": "Theo hệ thống",
   "appearanceLight": "Sáng",
   "appearanceDark": "Tối",
   "appearanceSaveFailed": "Không thể lưu giao diện",
-  "trackingStateHint": "Trạng thái định vị cục bộ, không chứng minh GPS đã gửi thành công."
+  "trackingStateHint": "Trạng thái định vị cục bộ, không chứng minh GPS đã gửi thành công.",
+  "presetTitle": "Profile định vị",
+  "presetNotice": "Thông số gợi ý, chưa đo thời lượng pin. Dừng tracking trước khi áp dụng. Chế độ Batch cần lưu đệm.",
+  "presetBalanced": "Cân bằng (mặc định)",
+  "presetVehicle": "Ô tô / xe tải",
+  "presetMotorcycle": "Xe máy",
+  "presetWalking": "Đi bộ",
+  "presetStationary": "Thiết bị cố định",
+  "presetBatterySaver": "Tiết kiệm pin",
+  "presetSyncMode": "Chế độ Smart Sync"
 }

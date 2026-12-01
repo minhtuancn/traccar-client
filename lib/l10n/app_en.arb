@@ -107,11 +107,20 @@
   "securityUnavailable": "Protected action unavailable. Check local credentials or contact your administrator.",
   "securityRetryLater": "Too many attempts. Try again in 30 seconds.",
   "importReviewNotice": "Only tracking settings are imported. Stop tracking first. Device ID and server remain unchanged.",
-  "importRejected": "Configuration rejected. Check the supported fields, stop tracking and scan again.",
+  "importRejected": "Configuration rejected. Check the supported fields and buffering, stop tracking, and try again.",
   "appearanceTitle": "Appearance",
   "appearanceSystem": "System default",
   "appearanceLight": "Light",
   "appearanceDark": "Dark",
   "appearanceSaveFailed": "Could not save appearance",
-  "trackingStateHint": "Local tracking state, not proof of GPS delivery."
+  "trackingStateHint": "Local tracking state, not proof of GPS delivery.",
+  "presetTitle": "Tracking presets",
+  "presetNotice": "Suggested settings, not measured battery life. Stop tracking before applying. Batch requires buffering.",
+  "presetBalanced": "Balanced (default)",
+  "presetVehicle": "Car / truck",
+  "presetMotorcycle": "Motorcycle",
+  "presetWalking": "Walking",
+  "presetStationary": "Stationary device",
+  "presetBatterySaver": "Battery saver",
+  "presetSyncMode": "Smart Sync mode"
 }

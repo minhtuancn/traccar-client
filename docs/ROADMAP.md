@@ -171,3 +171,24 @@ Next: verify actual light/dark UI, review profiles and onboarding,
 then help center and verified enterprise field policy. Native iOS
 runtime smoke, device acceptance, enrollment/start authorization and
 persistent credential hardening remain open.
+
+### P1 tracking preset increment (2026-12-01)
+
+Six Android-only starter presets are available in Settings. Balanced uses
+TrackingDefaults. Car/truck, motorcycle, walking, stationary and battery
+saver are suggested initial values, not field-measured guarantees. The
+preview is shared with the reviewed import workflow and is authenticated
+with a single-use grant. Only interval, distance, heartbeat, accuracy and
+sync mode are proposed; identity, endpoint, buffering and permission
+settings are excluded. Stop is required and the write owner rechecks
+identity, reviewed values and authorization; Batch/Offline with disabled
+buffer is rejected. No auto Start or auto-application. Native atomic
+apply/recovery and real device profile tests remain pending.
+iOS preset UI is deferred until enhanced SDK parity is verified.
+
+The new hosted Android smoke checks actual light/dark dashboard pixels
+after toggling the disposable emulator OS theme while offline and retains
+04-dashboard.png and 05-dashboard-dark.png. Manual app appearance selection
+and persistence are not exercised by this smoke. No new UI evidence yet.
+Next: accept CI, add onboarding and help, then enterprise field policy
+and iOS runtime screenshot lane.

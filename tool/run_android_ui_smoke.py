@@ -90,6 +90,7 @@ def run(*, signed=False):
     if device("shell", "settings", "get", "global", "wifi_on") != "0":
         raise RuntimeError("Wi-Fi not disabled")
     log("offline_emulator=true")
+    device("shell", "cmd", "uimode", "night", "no")
     device("shell", "input", "keyevent", "82")
     # Explicitly deny notifications on this disposable API 35 install so an
     # asynchronous permission prompt cannot intercept the navigation tap.
@@ -106,13 +107,23 @@ def run(*, signed=False):
         device("shell", "uiautomator", "dump", path, timeout=15)
         return ET.fromstring(device("shell", "cat", path))
 
-    def capture(root, filename):
+    def capture(root, filename, expected_dark=None):
         from PIL import Image, ImageDraw
         # Capture bytes in memory; never write a raw screenshot.
         raw = subprocess.run([str(adb), "-s", SERIAL, "exec-out", "screencap", "-p"],
                              check=True, capture_output=True, timeout=20).stdout
         with Image.open(io.BytesIO(raw)) as screenshot:
             frame = screenshot.convert("RGB")
+        if expected_dark is not None:
+            # Verify actual rendered palette, not just an OS setting value.
+            histogram = frame.convert("L").histogram()
+            pixels = frame.width * frame.height
+            dark_fraction = sum(histogram[:110]) / pixels
+            light_fraction = sum(histogram[175:]) / pixels
+            if expected_dark and dark_fraction < 0.55:
+                return False
+            if not expected_dark and light_fraction < 0.55:
+                return False
         draw = ImageDraw.Draw(frame)
         for x1, y1, x2, y2 in redaction_regions(root):
             draw.rectangle((max(0,x1-6), max(0,y1-6),
@@ -122,6 +133,7 @@ def run(*, signed=False):
         target.mkdir(exist_ok=True)
         frame.save(target / filename, format="PNG")
         log("screenshot=" + filename)
+        return True
 
     def tap(node):
         x, y = center(node)
@@ -228,10 +240,12 @@ def run(*, signed=False):
                             if node.get("package") == PACKAGE for value in labels(node))
         if all(label in visible for label in ("Device diagnostics",
                 "Server transport", "Validated internet", "Observed at", "HTTPS")):
-            capture(root, "04-dashboard.png")
+            if not capture(root, "04-dashboard.png", expected_dark=False):
+                time.sleep(2)
+                continue
             log("dashboard_observed=true")
-            log("ui_smoke=PASS")
-            return
+            log("light_palette_observed=true")
+            break
         button = find_label(root, "Device diagnostics", {PACKAGE})
         if button is not None and "Server transport" not in visible and attempts < 4:
             tap(button)
@@ -239,7 +253,38 @@ def run(*, signed=False):
             time.sleep(3)
             continue
         time.sleep(2)
-    raise RuntimeError("Expected dashboard observations not visible")
+    else:
+        raise RuntimeError("Expected dashboard observations/light palette not visible")
+
+    # Exercise the fresh-install system-following theme on the isolated,
+    # offline emulator. No setting, permission, GPS or server action in app.
+    device("shell", "cmd", "uimode", "night", "yes")
+    try:
+        deadline = time.monotonic() + 60
+        attempts = 0
+        while time.monotonic() < deadline:
+            try:
+                root = tree()
+            except (subprocess.SubprocessError, ET.ParseError):
+                continue
+            visible = "\n".join(value for node in root.iter("node")
+                                if node.get("package") == PACKAGE for value in labels(node))
+            if all(label in visible for label in ("Device diagnostics",
+                    "Server transport", "Validated internet", "Observed at", "HTTPS")):
+                if capture(root, "05-dashboard-dark.png", expected_dark=True):
+                    log("dark_palette_observed=true")
+                    break
+            else:
+                button = find_label(root, "Device diagnostics", {PACKAGE})
+                if button is not None and attempts < 4:
+                    tap(button)
+                    attempts += 1
+            time.sleep(2)
+        else:
+            raise RuntimeError("Expected dashboard dark palette not visible")
+    finally:
+        device("shell", "cmd", "uimode", "night", "no")
+    log("ui_smoke=PASS")
 
 
 if __name__ == "__main__":

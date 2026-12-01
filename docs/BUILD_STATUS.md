@@ -478,3 +478,18 @@ Unknown SDK observations are explicitly labeled unknown; local tracking
 state is not proof of delivery. No change to enrollment, policy grants,
 remote command restrictions or signed beta.7. Two theme unit tests
 and hosted build/UI checks await CI; actual new screenshots pending.
+
+### Preset and palette checkpoint
+
+096c585 CI was still running when the next incremental patch was prepared:
+Android 46544135674, Analyze 46544135709, iOS 46544135817. Do not treat
+this head as accepted before completion.
+
+New patch adds six reviewed Android presets and three Dart catalog/buffer
+tests. The same serialized import apply path enforces stopped state,
+baseline and single-use authorization; a Batch/Offline import cannot
+proceed when buffering is disabled. Android smoke now requires system
+Light/Dark dashboard screenshots with a coarse pixel-luminance check.
+The smoke keeps the existing offline/emulator-only and redaction guards.
+Python syntax, localization JSON and git diff checks passed; new Dart
+and emulator tests await CI. No new signed APK or production change.

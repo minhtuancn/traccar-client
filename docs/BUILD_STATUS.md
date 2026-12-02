@@ -703,3 +703,15 @@ startup initialization, native watchdog, and manual single-position/
 SOS are outside this guard. iOS lacks a native journal and is not
 covered. Full ownership and startup recovery must precede wiring
 a durable production transaction. No release or production changes.
+
+### Recovery guard accepted; Settings privacy checkpoint
+
+d6665e5228b8b3c8995bfa7b0d777069b9a79b6e Android 46815095437,
+Analyze 46815095709 and iOS 46815095705 SUCCESS. Protected Settings
+visibility, private dialog navigator, lock view (Material 3
+light/dark), authorization change notifications and removal of
+server URL from home are implemented. Four widget tests verify
+no grant, expiry with an open editor, background/resume and
+revocation. Dart compilation and actual widget tests await CI.
+No native screenshot protection or full config transaction claim.
+Signed beta.7 unchanged; no release or production changes.

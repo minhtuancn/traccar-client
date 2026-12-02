@@ -248,3 +248,24 @@ change startup SDK initialization or manual SOS/one-shot location,
 and has no iOS journal equivalent. Do not stage live intents until
 startup/SDK/watchdog ownership, protected identity/queue invariants,
 durable commit/recovery and operator acceptance are verified.
+
+### Protected Settings visibility
+
+Product owner requires configuration layers to be absent from the UI
+while authorization is missing, expired or revoked, not merely
+disabled controls. A grant-gated subtree builds settings only while
+the three-minute grant is valid; an exact-expiry timer and issuer
+notifications replace it with a minimal lock screen. A private
+navigator owns settings editors, QR and review dialogs; invalidation
+removes the subtree. Owned dialog routes complete pending dialog
+futures as cancellation on disposal. No automatic grant renewal or
+replay of the prior edit. Import review uses a separately gated
+dialog, including deep-link entry. Home no longer displays the server
+URL even on passwordless installs. Password change, Stop, and
+background/hidden/detached transitions revoke grants. Existing
+tracking and the credential-free Stop path remain independent.
+This is app-layer visibility, not a platform screenshot/recents
+protection guarantee. Read-only operational ID, diagnostics and logs
+are not converted into administrator-only screens in this increment.
+Native OS lifecycle/camera permission behavior and actual device
+privacy acceptance remain pending.

@@ -1,5 +1,10 @@
 {
   "trackingTitle": "Theo dõi",
+  "settingsAdminTitle": "Cài đặt quản trị",
+  "settingsAdminNotice": "Chỉ hiển thị cấu hình sau khi xác thực.",
+  "settingsLockedTitle": "Cài đặt đã khóa",
+  "settingsLockedNotice": "Xác thực lại để xem hoặc thay đổi cài đặt. Theo dõi đang chạy không bị gián đoạn; vẫn có thể dừng.",
+  "settingsUnlock": "Mở khóa cài đặt",
   "settingsTitle": "Cài đặt",
   "statusTitle": "Nhật ký",
   "saveButton": "Lưu",

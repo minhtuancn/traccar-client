@@ -4,6 +4,7 @@ import 'package:traccar_client/l10n/app_localizations.dart';
 import 'package:traccar_client/preferences.dart';
 
 import 'admin_authorization.dart';
+import 'owned_dialog.dart';
 import 'local_password_store.dart';
 import 'credential_verifier_store.dart';
 import 'persistent_password_attempts.dart';
@@ -31,14 +32,28 @@ class PasswordService {
   );
   static bool _busy = false;
   static final _authorization = AdminAuthorization(now: () => _clock.elapsed);
+  static final _authorizationChanges = ValueNotifier<int>(0);
+  static Listenable get authorizationChanges => _authorizationChanges;
+
+  static Duration remaining(AdminGrant? grant, AdminScope scope) =>
+      _authorization.remaining(grant, scope);
+
+  static void _notifyAuthorizationChanged() => _authorizationChanges.value++;
+
+  static void _revokeAll() {
+    _authorization.revokeAll();
+    _notifyAuthorizationChanged();
+  }
 
   static void updateLifecycle(AppLifecycleState state) {
+    final previous = _authorization.generation;
     if (state == AppLifecycleState.resumed) {
       _authorization.setForeground(true);
     } else if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
       _authorization.setForeground(false);
     }
+    if (_authorization.generation != previous) _notifyAuthorizationChanged();
   }
 
   static Future<AdminGrant?> authorize(BuildContext context, AdminScope scope) async {
@@ -51,12 +66,18 @@ class PasswordService {
   static bool valid(AdminGrant? grant, AdminScope scope) =>
       _authorization.valid(grant, scope);
 
-  static void require(AdminGrant grant, AdminScope scope, {bool consume = false}) =>
-      _authorization.require(grant, scope, consume: consume);
+  static void require(AdminGrant grant, AdminScope scope, {bool consume = false}) {
+    _authorization.require(grant, scope, consume: consume);
+    if (consume) _notifyAuthorizationChanged();
+  }
 
-  static void revoke(AdminGrant? grant) => _authorization.revoke(grant);
+  static void revoke(AdminGrant? grant) {
+    if (grant == null) return;
+    _authorization.revoke(grant);
+    _notifyAuthorizationChanged();
+  }
 
-  static void invalidateForStop() => _authorization.revokeAll();
+  static void invalidateForStop() => _revokeAll();
 
   static final _legacy = LocalPasswordStore(
     readSecure: () => _secureStorage.read(key: _key),
@@ -132,9 +153,9 @@ class PasswordService {
       }
       if (!context.mounted || generation != _authorization.generation) return false;
       var entered = '';
-      final submitted = await showDialog<String>(
+      final submitted = await showOwnedDialog<String>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+          builder: (dialogContext) => AlertDialog(
           scrollable: true,
           content: TextField(
             onChanged: (value) => entered = value,
@@ -184,7 +205,7 @@ class PasswordService {
   static Future<void> setPassword(String password, {required AdminGrant grant}) async {
     if (_busy) throw StateError('Authentication busy');
     require(grant, AdminScope.password, consume: true);
-    _authorization.revokeAll();
+    _revokeAll();
     _busy = true;
     try {
       // A fresh password must not be enabled with an unusable retry store.

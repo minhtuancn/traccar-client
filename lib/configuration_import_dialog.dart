@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'admin_authorization.dart';
+import 'owned_dialog.dart';
+import 'grant_privacy_gate.dart';
 import 'config_journal_status.dart';
 import 'client_policy.dart';
 import 'configuration_service.dart';
@@ -23,14 +25,25 @@ Future<bool> _reviewAndApply(BuildContext context,
   final strings = AppLocalizations.of(context)!;
   AdminGrant? grant;
   try {
-    final review = createReview();
     grant = await PasswordService.authorize(context, AdminScope.import);
     if (grant == null || !context.mounted) {
       return false;
     }
-    final confirmed = await showDialog<bool>(
+    final review = createReview();
+    final confirmed = await showOwnedDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => GrantPrivacyGate(
+        changes: PasswordService.authorizationChanges,
+        remaining: () => PasswordService.remaining(grant, AdminScope.import),
+        locked: (_) => AlertDialog(
+          title: Text(strings.settingsLockedTitle),
+          content: Text(strings.settingsLockedNotice),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(strings.cancelButton)),
+          ],
+        ),
+        unlocked: (_) => AlertDialog(
         scrollable: true,
         title: Text(strings.configurationMessage),
         content: Column(
@@ -49,6 +62,7 @@ Future<bool> _reviewAndApply(BuildContext context,
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
               child: Text(strings.okButton)),
         ],
+        ),
       ),
     );
     if (confirmed != true || !context.mounted) {

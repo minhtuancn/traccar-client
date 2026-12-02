@@ -7,6 +7,9 @@ import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/qr_code_screen.dart';
 
 import 'admin_authorization.dart';
+import 'owned_dialog.dart';
+import 'grant_privacy_gate.dart';
+import 'settings_locked_view.dart';
 import 'config_journal_status.dart';
 import 'client_policy.dart';
 import 'enhanced_tracking_service.dart';
@@ -25,8 +28,25 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool advanced = false;
-  late AdminGrant _grant = widget.grant;
+  late AdminGrant? _grant = widget.grant;
+  bool _unlocking = false;
+  final _protectedNavigator = GlobalKey<NavigatorState>();
+
+  Future<void> _unlock() async {
+    if (_unlocking) return;
+    setState(() => _unlocking = true);
+    AdminGrant? next;
+    try {
+      next = await PasswordService.authorize(context, AdminScope.settings);
+      if (!mounted || next == null) return;
+      PasswordService.revoke(_grant);
+      setState(() => _grant = next);
+      next = null;
+    } finally {
+      PasswordService.revoke(next);
+      if (mounted) setState(() => _unlocking = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -34,18 +54,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
-  Future<bool> _ensureAuthorization() async {
-    if (PasswordService.valid(_grant, AdminScope.settings)) return true;
-    if (!mounted) return false;
-    final next = await PasswordService.authorize(context, AdminScope.settings);
-    if (next == null || !mounted) {
-      PasswordService.revoke(next);
-      return false;
-    }
-    PasswordService.revoke(_grant);
-    _grant = next;
-    return true;
-  }
+  @override
+  Widget build(BuildContext context) => GrantPrivacyGate(
+    changes: PasswordService.authorizationChanges,
+    remaining: () => PasswordService.remaining(_grant, AdminScope.settings),
+    locked: (_) => SettingsLockedView(onUnlock: _unlock, busy: _unlocking),
+    // Isolate all settings dialogs and QR routes in this removable subtree.
+    unlocked: (_) => NavigatorPopHandler<Object?>(
+      onPopWithResult: (result) => _protectedNavigator.currentState?.pop(result),
+      child: Navigator(
+        key: _protectedNavigator,
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
+          allowSnapshotting: false,
+          builder: (_) => _SettingsContent(
+            grant: _grant!,
+            onExit: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SettingsContent extends StatefulWidget {
+  const _SettingsContent({required this.grant, required this.onExit});
+  final AdminGrant grant;
+  final VoidCallback onExit;
+
+  @override
+  State<_SettingsContent> createState() => _SettingsContentState();
+}
+
+class _SettingsContentState extends State<_SettingsContent> {
+  bool advanced = false;
+  AdminGrant get _grant => widget.grant;
+
+  Future<bool> _ensureAuthorization() async =>
+      mounted && PasswordService.valid(_grant, AdminScope.settings);
 
   Future<void> _applyLocalSetting(String key, Object value) async {
     if (!await _ensureAuthorization() || !mounted) return;
@@ -74,20 +119,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _editSetting(String title, String key, bool isInt) async {
+    if (!await _ensureAuthorization() || !mounted) return;
     final initialValue = isInt
         ? Preferences.instance.getInt(key)?.toString() ?? '0'
         : Preferences.instance.getString(key) ?? '';
 
-    final controller = TextEditingController(text: initialValue);
+    var entered = initialValue;
     final errorMessage = AppLocalizations.of(context)!.invalidValue;
 
-    final result = await showDialog<String>(
+    final result = await showOwnedDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
         title: Text(title),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: initialValue,
+          onChanged: (value) => entered = value,
           keyboardType: isInt ? TextInputType.number : TextInputType.text,
           inputFormatters:
               isInt ? [FilteringTextInputFormatter.digitsOnly] : [],
@@ -98,14 +145,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Text(AppLocalizations.of(context)!.cancelButton),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, controller.text),
+            onPressed: () => Navigator.pop(context, entered),
             child: Text(AppLocalizations.of(context)!.saveButton),
           ),
         ],
       ),
     );
 
-    if (result != null && result.isNotEmpty) {
+    if (result != null && result.isNotEmpty && mounted) {
       if (key == Preferences.url) {
         final uri = Uri.tryParse(result);
         if (uri == null ||
@@ -142,44 +189,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _changePassword() async {
+    if (!await _ensureAuthorization() || !mounted) return;
     final grant = await PasswordService.authorize(context, AdminScope.password);
-    if (grant == null || !mounted) return;
-    var entered = '';
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        content: TextField(
-          onChanged: (value) => entered = value,
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: InputDecoration(
-            labelText: AppLocalizations.of(context)!.passwordLabel,
-          ),
-          obscureText: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context)!.cancelButton),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context)!.saveButton),
-          ),
-        ],
-      ),
-    );
-    if (result == true && mounted) {
-      try {
-        await PasswordService.setPassword(entered, grant: grant);
-      } catch (_) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.securityUnavailable)),
-        );
-      }
+    if (grant == null || !mounted) {
+      PasswordService.revoke(grant);
+      return;
     }
-    PasswordService.revoke(grant);
+    try {
+      var entered = '';
+      final result = await showOwnedDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          content: TextField(
+            onChanged: (value) => entered = value,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)!.passwordLabel,
+            ),
+            obscureText: true,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(AppLocalizations.of(context)!.cancelButton),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(AppLocalizations.of(context)!.saveButton),
+            ),
+          ],
+        ),
+      );
+      if (result == true && mounted && PasswordService.valid(_grant, AdminScope.settings)) {
+        try {
+          await PasswordService.setPassword(entered, grant: grant);
+        } catch (_) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.securityUnavailable)),
+          );
+        }
+      }
+    } finally {
+      PasswordService.revoke(grant);
+    }
   }
 
   Widget _buildListTile(String title, String key, bool isInt) {
@@ -214,9 +268,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
       onTap: () async {
-        final selectedAccuracy = await showDialog<String>(
+        if (!await _ensureAuthorization() || !mounted) return;
+        final selectedAccuracy = await showOwnedDialog<String>(
           context: context,
-          builder: (context) => SimpleDialog(
+              builder: (context) => SimpleDialog(
             title: Text(AppLocalizations.of(context)!.accuracyLabel),
             children: accuracyOptions
                 .map(
@@ -244,9 +299,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       title: const Text('Smart sync mode'),
       subtitle: Text(current.toUpperCase()),
       onTap: () async {
-        final selected = await showDialog<String>(
+        if (!await _ensureAuthorization() || !mounted) return;
+        final selected = await showOwnedDialog<String>(
           context: context,
-          builder: (context) => SimpleDialog(
+              builder: (context) => SimpleDialog(
             title: const Text('Smart sync mode'),
             children: const [
               ('instant', 'Instant - upload as soon as possible'),
@@ -274,7 +330,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _choosePreset() async {
     final strings = AppLocalizations.of(context)!;
     if (!await _ensureAuthorization() || !mounted) return;
-    final selected = await showDialog<TrackingPreset>(
+    final selected = await showOwnedDialog<TrackingPreset>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
         title: Text(strings.presetTitle),
@@ -316,14 +372,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: BackButton(onPressed: widget.onExit),
         title: Text(AppLocalizations.of(context)!.settingsTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.qr_code_scanner),
             onPressed: () async {
+              if (!await _ensureAuthorization() || !mounted) return;
               await Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const QrCodeScreen()),
+                MaterialPageRoute(allowSnapshotting: false, builder: (_) => const QrCodeScreen()),
               );
               if (mounted) setState(() {});
             },

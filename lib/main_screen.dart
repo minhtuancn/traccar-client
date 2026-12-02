@@ -429,8 +429,9 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(AppLocalizations.of(context)!.urlLabel),
-              subtitle: Text(Preferences.instance.getString(Preferences.url) ?? ''),
+              leading: const Icon(Icons.lock_outline),
+              title: Text(AppLocalizations.of(context)!.settingsAdminTitle),
+              subtitle: Text(AppLocalizations.of(context)!.settingsAdminNotice),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -440,9 +441,13 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 FilledButton.tonal(
                   onPressed: enrolling ? null : () async {
                     final grant = await PasswordService.authorize(context, AdminScope.settings);
-                    if (grant == null || !mounted) return;
+                    if (grant == null || !mounted) {
+                      PasswordService.revoke(grant);
+                      return;
+                    }
                     try {
                       await Navigator.push(context, MaterialPageRoute(
+                        allowSnapshotting: false,
                         builder: (_) => SettingsScreen(grant: grant)));
                     } finally {
                       PasswordService.revoke(grant);

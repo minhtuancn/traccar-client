@@ -7,7 +7,7 @@ Do not use NVMe512 or change production during development.
 | --- | --- | --- |
 | P0 | Credential migration and local authentication | PBKDF2 verifier fe4fd90 Android/Analyze/iOS PASS; persistent retry budget Android/Analyze PASS 5181274; iOS cancelled; physical migration pending |
 | P0 | FCM/deep link/QR/quick action review | Strict import/review PASS Android and Analyze at 3a551fc; full policy authorization pending |
-| P0 | Scoped local admin authorization | Settings/import/password grants PASS Android/iOS/Analyze at 6749aa6; scoped Start/Enrollment 5362326 Android/Analyze/iOS PASS; Android recovery hold implemented, CI pending |
+| P0 | Scoped local admin authorization | Settings/import/password grants PASS Android/iOS/Analyze at 6749aa6; scoped Start/Enrollment 5362326 Android/Analyze/iOS PASS; Android recovery hold d6665e5 Android/Analyze/iOS PASS; protected Settings visibility implemented, CI pending |
 | P0 | Central defaults, preserve existing installs | Android CI PASS at ee5d373; physical upgrade pending |
 | P0 | Samsung same-key upgrade, GPS/queue/Stop | BLOCKED: physical device; offline same-key upgrade lab PASS 46637688010 (five config fields); actual GPS/queue/password and physical device pending |
 | P1 | Material 3, Light/Dark | PASS Android/iOS/Analyze c416dc7; system light/dark screenshots verified; manual preference persistence field test pending |

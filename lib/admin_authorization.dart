@@ -31,6 +31,9 @@ class AdminAuthorization {
       grant.scope == scope && grant._generation == _generation &&
       _foreground && now() < grant._expires;
 
+  Duration remaining(AdminGrant? grant, AdminScope scope) =>
+      valid(grant, scope) ? grant!._expires - now() : Duration.zero;
+
   void require(AdminGrant grant, AdminScope scope, {bool consume = false}) {
     if (!valid(grant, scope)) throw StateError('Local authorization expired');
     if (consume) grant._revoked = true;

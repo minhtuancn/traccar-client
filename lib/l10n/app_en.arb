@@ -1,5 +1,10 @@
 {
   "trackingTitle": "Tracking",
+  "settingsAdminTitle": "Administrator settings",
+  "settingsAdminNotice": "Configuration is shown only after authorization.",
+  "settingsLockedTitle": "Settings locked",
+  "settingsLockedNotice": "Authorize again to view or change settings. Existing tracking continues; Stop remains available.",
+  "settingsUnlock": "Unlock settings",
   "settingsTitle": "Settings",
   "statusTitle": "Logs",
   "saveButton": "Save",

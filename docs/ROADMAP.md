@@ -299,3 +299,12 @@ New guard tests and localized message await hosted CI. No production
 intent staging or automatic repair; next independently verify startup
 and native writer ownership before wiring a durable adapter. Real
 device recovery and beta.8 release gates remain.
+
+### Settings visibility checkpoint
+
+d6665e5 all Android/Analyze/iOS workflows PASS. Product-owner
+requirement: protected settings are not rendered without a valid
+grant. Lock screen, private editor navigator, grant-gated import
+preview, hidden home URL and widget tests implemented. New CI and
+physical UI acceptance pending. Full native transaction ownership,
+recovery and beta.8 acceptance remain subsequent gates.

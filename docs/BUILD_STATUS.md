@@ -729,3 +729,15 @@ the content subtree and late read results are ignored. Public status
 now localizes known profile/sync values (P1 independent UX increment).
 Added scope, locked screen and source regression tests; new CI pending.
 No release, no new signed APK or production mutation.
+
+### P1 diagnostic advice checkpoint
+
+18f029a Android workflow 46868041507 completed Flutter analyze, tests,
+debug APK and instrumentation compilation; emulator still running at
+observation. Analyze workflow 46868041514 completed analyze and test
+steps; full job and iOS 46868041479 not yet accepted. P1 adds bounded
+read-only advice for explicitly observed location/permission, network,
+HTTP transport, battery and power saving, with EN/VI translations.
+Missing signals stay unknown; no issue found is not GPS delivery or
+server availability evidence. Three pure tests and one extended dashboard
+widget test await CI. No permission, tracking or configuration changes.

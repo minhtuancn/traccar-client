@@ -317,3 +317,10 @@ behind a separate grant while localizing public operational status
 (P1 diagnostics polish). Continue independent P1 help/presets/UI
 verification only; P0 full recovery, physical migration and latest
 Android runtime remain open. No release gate waived.
+
+### P1 guided diagnostics
+
+Add a read-only What to check card based on explicit device observations.
+Do not equate an unknown observation with failure or stopped tracking
+with a defect; give optional system-setting guidance, not automatic
+changes. Latest CI, physical validation and P0 recovery remain open.

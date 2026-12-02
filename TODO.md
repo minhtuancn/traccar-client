@@ -12,7 +12,7 @@ Do not use NVMe512 or change production during development.
 | P0 | Samsung same-key upgrade, GPS/queue/Stop | BLOCKED: physical device; offline same-key upgrade lab PASS 46637688010 (five config fields); actual GPS/queue/password and physical device pending |
 | P1 | Material 3, Light/Dark | PASS Android/iOS/Analyze c416dc7; system light/dark screenshots verified; manual preference persistence field test pending |
 | P1 | Presets and onboarding | Six Android presets PASS CI c416dc7; guide PASS Android/Analyze dadf58e |
-| P1 | Help and diagnostics | Dashboard light/dark PASS; EN/VI help PASS Android/Analyze dadf58e; P1 localized operational status and separate technical logs implemented, CI pending |
+| P1 | Help and diagnostics | Dashboard light/dark PASS; EN/VI help PASS Android/Analyze dadf58e; P1 localized operational status and separate technical logs at 18f029a; Analyze/tests/debug build steps PASS, emulator and iOS pending; read-only diagnostic advice implemented, CI pending |
 | P1 | Client Policy Engine / field authorization | d36160c Android and Analyze PASS; 4 native policy tests PASS; actual managed-device enforcement pending |
 | P1 | Android Enterprise policy testing | Native parser and standard emulator 4/4 PASS d36160c; real managed-device tests BLOCKED |
 | P1 | iOS Simulator and UI parity | a24e54a Android/Analyze/iOS PASS; isolated iOS native/light/dark evidence SHA256 PASS; full startup/physical runtime pending |

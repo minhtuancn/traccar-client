@@ -27,6 +27,10 @@ void main() {
     expect(find.text('Unknown'), findsWidgets);
     await tester.scrollUntilVisible(find.text('Battery level'), 250);
     expect(find.text('42%'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('What to check'), 200);
+    expect(find.text('What to check'), findsOneWidget);
+    expect(find.textContaining('Location permission is not granted'), findsOneWidget);
+
     expect(tester.takeException(), isNull);
   });
 }

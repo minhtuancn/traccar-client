@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'device_diagnostics.dart';
+import 'diagnostic_advice.dart';
 import 'client_policy_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'status_refresh_gate.dart';
@@ -66,6 +67,39 @@ class _DeviceDashboardScreenState extends State<DeviceDashboardScreen> {
     }
   }
 
+  Widget _buildAdvice(BuildContext context, DeviceDiagnostics d) {
+    final s = AppLocalizations.of(context)!;
+    final findings = diagnosticAdvice(d);
+    String message(DiagnosticAdvice advice) => switch (advice) {
+      DiagnosticAdvice.locationDisabled => s.adviceLocationDisabled,
+      DiagnosticAdvice.locationPermissionMissing => s.adviceLocationPermission,
+      DiagnosticAdvice.backgroundPermissionMissing => s.adviceBackgroundPermission,
+      DiagnosticAdvice.networkNotValidated => s.adviceNetwork,
+      DiagnosticAdvice.insecureTransport => s.adviceTransport,
+      DiagnosticAdvice.lowBattery => s.adviceLowBattery,
+      DiagnosticAdvice.powerSaving => s.advicePowerSaving,
+      DiagnosticAdvice.observationsIncomplete => s.adviceIncomplete,
+    };
+    return Card(child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(s.adviceTitle, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        if (findings.isEmpty) Text(s.adviceNoFinding),
+        for (final advice in findings)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(advice == DiagnosticAdvice.observationsIncomplete
+                ? Icons.info_outline : Icons.tips_and_updates_outlined, size: 20),
+              const SizedBox(width: 8),
+              Expanded(child: Text(message(advice))),
+            ]),
+          ),
+      ]),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
@@ -113,6 +147,11 @@ class _DeviceDashboardScreenState extends State<DeviceDashboardScreen> {
           item(Icons.battery_saver, s.dashboardPowerSaving,
               flag(d.powerSaving, s.dashboardOn, s.dashboardOff)),
         ])),
+        const SizedBox(height: 12),
+        // No health assertion or suggestion derived from stale values.
+        if (observed != null && !_gate.isBusy && !_delayed)
+          _buildAdvice(context, d),
+        const SizedBox(height: 12),
         Card(child: ListTile(
           leading: const Icon(Icons.shield_outlined),
           title: Text(s.policyTitle),

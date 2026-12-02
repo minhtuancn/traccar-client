@@ -7,7 +7,7 @@ Do not use NVMe512 or change production during development.
 | --- | --- | --- |
 | P0 | Credential migration and local authentication | PBKDF2 verifier fe4fd90 Android/Analyze/iOS PASS; persistent retry budget Android/Analyze PASS 5181274; iOS cancelled; physical migration pending |
 | P0 | FCM/deep link/QR/quick action review | Strict import/review PASS Android and Analyze at 3a551fc; full policy authorization pending |
-| P0 | Scoped local admin authorization | Settings/import/password grants PASS Android/iOS/Analyze at 6749aa6; scoped single-use Start/Enrollment and Stop invalidation implemented; new CI pending |
+| P0 | Scoped local admin authorization | Settings/import/password grants PASS Android/iOS/Analyze at 6749aa6; scoped Start/Enrollment 5362326 Android/Analyze/iOS PASS; Android recovery hold implemented, CI pending |
 | P0 | Central defaults, preserve existing installs | Android CI PASS at ee5d373; physical upgrade pending |
 | P0 | Samsung same-key upgrade, GPS/queue/Stop | BLOCKED: physical device; offline same-key upgrade lab PASS 46637688010 (five config fields); actual GPS/queue/password and physical device pending |
 | P1 | Material 3, Light/Dark | PASS Android/iOS/Analyze c416dc7; system light/dark screenshots verified; manual preference persistence field test pending |
@@ -16,6 +16,7 @@ Do not use NVMe512 or change production during development.
 | P1 | Client Policy Engine / field authorization | d36160c Android and Analyze PASS; 4 native policy tests PASS; actual managed-device enforcement pending |
 | P1 | Android Enterprise policy testing | Native parser and standard emulator 4/4 PASS d36160c; real managed-device tests BLOCKED |
 | P1 | iOS Simulator and UI parity | a24e54a Android/Analyze/iOS PASS; isolated iOS native/light/dark evidence SHA256 PASS; full startup/physical runtime pending |
+| P0 | Config journal recovery | Android pending/unknown journal blocks new explicit Start/config/enrollment; full durable coordinator and native ownership NOT VERIFIED |
 | P2 | Go V2 / MDM | BLOCKED: server prerequisites |
 | P2 | Apple signing / TestFlight | BLOCKED: account and bundle ownership |
 

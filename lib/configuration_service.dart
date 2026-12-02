@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'admin_authorization.dart';
+import 'config_journal_status.dart';
 import 'client_policy_service.dart';
 import 'password_service.dart';
 import 'configuration_import.dart';
@@ -20,6 +21,7 @@ class ConfigurationService {
     return _writes.run(() async {
       PasswordService.require(grant, AdminScope.settings);
       await ClientPolicyService.requireFields([key]);
+      await ConfigRecoveryGuard.requireClear();
       PasswordService.require(grant, AdminScope.settings);
       const strings = {
         Preferences.id, Preferences.url, Preferences.accuracy, Preferences.syncMode,
@@ -71,6 +73,7 @@ class ConfigurationService {
     return _writes.run(() async {
       PasswordService.require(grant, AdminScope.enrollment);
       await ClientPolicyService.requireFields([Preferences.id, Preferences.url]);
+      await ConfigRecoveryGuard.requireClear();
       if (expectedStopEpoch != _writes.stopEpoch ||
           (!linkExisting && !Preferences.canEnroll) ||
           Preferences.instance.getString(Preferences.id) != expectedId ||
@@ -119,6 +122,7 @@ class ConfigurationService {
         'schema': 1, 'revision': 1, 'settings': review.settings,
       }, 0).settings;
       await ClientPolicyService.requireFields(validated.keys);
+      await ConfigRecoveryGuard.requireClear();
       if (!review.matches(
         currentId: Preferences.instance.getString(Preferences.id),
         currentUrl: Preferences.instance.getString(Preferences.url),

@@ -7,6 +7,7 @@ import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/qr_code_screen.dart';
 
 import 'admin_authorization.dart';
+import 'config_journal_status.dart';
 import 'client_policy.dart';
 import 'enhanced_tracking_service.dart';
 import 'configuration_service.dart';
@@ -55,7 +56,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final s = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(error is ConfigurationPolicyDenied
-            ? s.policyEditDenied : s.securityUnavailable),
+            ? s.policyEditDenied : error is ConfigRecoveryHold
+                ? s.configRecoveryHold : s.securityUnavailable),
         ));
       }
     }

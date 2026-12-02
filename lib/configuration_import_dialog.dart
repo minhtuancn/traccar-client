@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'admin_authorization.dart';
+import 'config_journal_status.dart';
 import 'client_policy.dart';
 import 'configuration_service.dart';
 import 'configuration_import.dart';
@@ -20,9 +21,10 @@ Future<bool> reviewTrackingPreset(BuildContext context, TrackingPreset preset) =
 Future<bool> _reviewAndApply(BuildContext context,
     ConfigurationImportReview Function() createReview) async {
   final strings = AppLocalizations.of(context)!;
+  AdminGrant? grant;
   try {
     final review = createReview();
-    final grant = await PasswordService.authorize(context, AdminScope.import);
+    grant = await PasswordService.authorize(context, AdminScope.import);
     if (grant == null || !context.mounted) {
       return false;
     }
@@ -50,21 +52,19 @@ Future<bool> _reviewAndApply(BuildContext context,
       ),
     );
     if (confirmed != true || !context.mounted) {
-      PasswordService.revoke(grant);
       return false;
     }
-    try {
-      await ConfigurationService.applyReviewedImport(review, grant: grant);
-    } finally {
-      PasswordService.revoke(grant);
-    }
+    await ConfigurationService.applyReviewedImport(review, grant: grant);
     return true;
   } catch (error) {
     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(error is ConfigurationPolicyDenied
-        ? strings.policyEditDenied : strings.importRejected)),
+        ? strings.policyEditDenied : error is ConfigRecoveryHold
+            ? strings.configRecoveryHold : strings.importRejected)),
     );
     return false;
+  } finally {
+    PasswordService.revoke(grant);
   }
 }
 

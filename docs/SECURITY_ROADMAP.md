@@ -233,3 +233,18 @@ SDK calls. Existing explicitly requested single-position and SOS flows
 unchanged; native watchdog and cross-isolate work remain outside this
 local authorization boundary. Three new unit regression tests; native
 runtime and physical verification pending.
+
+### Android journal hold
+
+At explicit Start and local configuration mutation boundaries, require
+an observed absent or empty journal. Pending or unavailable fails
+closed; timeout is bounded and late native responses cannot authorize
+the abandoned operation. Repeat checks before enrollment dispatch and
+finalization; grant is rechecked after asynchronous observations.
+No automatic rollback, discard, data reset or journal creation.
+Existing explicit Stop is never gated. This is not an atomic
+cross-isolate/native lock, does not stop existing tracking, does not
+change startup SDK initialization or manual SOS/one-shot location,
+and has no iOS journal equivalent. Do not stage live intents until
+startup/SDK/watchdog ownership, protected identity/queue invariants,
+durable commit/recovery and operator acceptance are verified.

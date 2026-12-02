@@ -8,6 +8,7 @@ import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/preferences.dart';
 
 import 'admin_authorization.dart';
+import 'config_journal_status.dart';
 import 'activation_code.dart';
 import 'device_dashboard_screen.dart';
 import 'help_screen.dart';
@@ -148,9 +149,10 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       messengerKey.currentState?.showSnackBar(
         SnackBar(content: Text(localizations.enrollSuccess)),
       );
-    } catch (_) {
+    } catch (error) {
       messengerKey.currentState?.showSnackBar(
-        SnackBar(content: Text(localizations.enrollError)),
+        SnackBar(content: Text(error is ConfigRecoveryHold
+            ? localizations.configRecoveryHold : localizations.enrollError)),
       );
     } finally {
       PasswordService.revoke(grant);
@@ -287,7 +289,9 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   messengerKey.currentState?.showSnackBar(SnackBar(
                     content: Text(error.code == 'tracking_authorization_expired'
                         ? strings.securityUnavailable
-                        : strings.trackingTransitionBusy),
+                        : error.code == 'configuration_recovery_hold'
+                            ? strings.configRecoveryHold
+                            : strings.trackingTransitionBusy),
                     duration: const Duration(seconds: 4),
                   ));
                 } finally {

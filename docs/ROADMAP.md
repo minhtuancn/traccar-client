@@ -290,3 +290,12 @@ Scoped Start/Enrollment implemented; latest CI and native runtime
 pending. Next accept exact CI, review configuration transaction
 recovery and field/upgrade gates before beta.8 candidate. Server
 acceptance and local finalization are not a distributed transaction.
+
+### Recovery preparation checkpoint
+
+5362326 Android/Analyze/iOS PASS. Explicit Android configuration,
+enrollment and continuous Start now require an observed clear journal.
+New guard tests and localized message await hosted CI. No production
+intent staging or automatic repair; next independently verify startup
+and native writer ownership before wiring a durable adapter. Real
+device recovery and beta.8 release gates remain.

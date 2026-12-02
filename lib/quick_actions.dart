@@ -42,8 +42,14 @@ class _QuickActionsInitializerState extends State<QuickActionsInitializer> {
           case 'sos':
             await GeolocationService.requestPosition(alarm: 'sos');
         }
-      } on PlatformException {
-        // permission denied or startup error
+      } on PlatformException catch (error) {
+        final context = navigatorKey.currentContext;
+        if (error.code == 'configuration_recovery_hold' &&
+            context != null && context.mounted) {
+          messengerKey.currentState?.showSnackBar(SnackBar(
+            content: Text(AppLocalizations.of(context)!.configRecoveryHold),
+          ));
+        }
       }
       if (mounted) {
         mainScreenKey.currentState?.refresh();

@@ -682,3 +682,24 @@ rechecks grant, policy, identity and Stop epoch before dispatch and
 finalization. Added three tests for scope/replay, revocation and
 stale Start intent; static diff checks passed, actual Dart/Android/
 iOS CI pending. No production enrollment or physical device changes.
+
+### Scoped authorization accepted; recovery hold checkpoint
+
+536232638080003e6b1cfb695bdb59510dffa7b3 Android 46808054655,
+Analyze 46808054650 and iOS 46808054645 SUCCESS. This accepts
+shared-code tests and simulator/emulator gates, not live enrollment
+or physical tracking races. Android journal read now has a five-second
+timeout. Absent/empty permits existing explicit operations; pending,
+unknown, exceptions and timeout fail closed for manual settings,
+reviewed import/preset, enrollment preflight/dispatch/finalization and
+continuous Start. Start rechecks Stop epoch and grant after the
+asynchronous journal observation. Localized recovery message directs
+operator to Show status, never to delete app data. Import grant is
+revoked on all exits. Stop remains independent and credential-free.
+Four new guard tests added; JSON and diff checks passed, hosted CI
+pending. This is a read-only observation; no staging or discard bridge,
+no journal-driven write or rollback, no remote applied ACK. Existing
+startup initialization, native watchdog, and manual single-position/
+SOS are outside this guard. iOS lacks a native journal and is not
+covered. Full ownership and startup recovery must precede wiring
+a durable production transaction. No release or production changes.

@@ -75,6 +75,7 @@
   "statusRefreshStale": "Status is delayed or unavailable. Displayed data may be stale.",
   "statusClearFailed": "Could not clear logs. Try again.",
   "trackingTransitionBusy": "Tracking start interrupted or configuration busy. Try again when ready.",
+  "configRecoveryHold": "Configuration recovery required or unavailable. Open Show status and contact your administrator. Do not clear app data.",
   "statusConfigJournal": "Local configuration journal",
   "statusJournalAbsent": "No journal created",
   "statusJournalEmpty": "No pending record observed",

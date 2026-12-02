@@ -8,6 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'activation_code.dart';
 import 'admin_authorization.dart';
+import 'config_journal_status.dart';
 import 'password_service.dart';
 import 'client_policy_service.dart';
 import 'configuration_service.dart';
@@ -77,6 +78,7 @@ class ProvisioningService {
       required AdminGrant grant, required int expectedStopEpoch}) async {
     PasswordService.require(grant, AdminScope.enrollment);
     await ClientPolicyService.requireFields([Preferences.id, Preferences.url]);
+    await ConfigRecoveryGuard.requireClear();
     final currentId = Preferences.instance.getString(Preferences.id);
     final currentUrl = Preferences.instance.getString(Preferences.url);
     final existingId = linkExisting ? currentId : null;
@@ -99,6 +101,7 @@ class ProvisioningService {
       request.followRedirects = false;
       request.headers.contentType = ContentType.json;
       await ClientPolicyService.requireFields([Preferences.id, Preferences.url]);
+      await ConfigRecoveryGuard.requireClear();
       if (expectedStopEpoch != GeolocationService.stopEpoch ||
           currentId != Preferences.instance.getString(Preferences.id) ||
           currentUrl != Preferences.instance.getString(Preferences.url) ||

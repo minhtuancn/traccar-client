@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:traccar_client_sdk/traccar_client_sdk.dart';
 
 import 'configuration_write_gate.dart';
+import 'config_journal_status.dart';
 import 'admin_authorization.dart';
 import 'password_service.dart';
 
@@ -28,6 +29,14 @@ class GeolocationService {
     final started = await ConfigurationWriteGate.shared.runStart(
       expectedStopEpoch: expectedStopEpoch,
       start: () async {
+        try {
+          await ConfigRecoveryGuard.requireClear();
+        } on ConfigRecoveryHold {
+          throw PlatformException(code: 'configuration_recovery_hold');
+        }
+        if (expectedStopEpoch != stopEpoch) {
+          throw PlatformException(code: 'tracking_transition_busy');
+        }
         if (!PasswordService.valid(grant, AdminScope.start)) {
           throw PlatformException(code: 'tracking_authorization_expired');
         }

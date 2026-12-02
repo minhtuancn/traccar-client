@@ -75,6 +75,7 @@
   "statusRefreshStale": "Dữ liệu trạng thái phản hồi chậm hoặc không có. Thông tin hiển thị có thể đã cũ.",
   "statusClearFailed": "Không thể xóa nhật ký. Hãy thử lại.",
   "trackingTransitionBusy": "Đã ngắt yêu cầu bắt đầu theo dõi hoặc đang ghi cấu hình. Vui lòng thử lại khi sẵn sàng.",
+  "configRecoveryHold": "Cần phục hồi cấu hình hoặc không đọc được nhật ký. Mở Xem trạng thái và liên hệ quản trị viên. Không xóa dữ liệu ứng dụng.",
   "statusConfigJournal": "Nhật ký cấu hình cục bộ",
   "statusJournalAbsent": "Chưa tạo nhật ký",
   "statusJournalEmpty": "Không thấy bản ghi đang chờ",

@@ -171,8 +171,12 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         } else {
           await GeolocationService.stop();
         }
-      } on PlatformException {
-        // permission denied, authorization expired or startup error
+      } on PlatformException catch (error) {
+        if (error.code == 'configuration_recovery_hold' && context.mounted) {
+          messengerKey.currentState?.showSnackBar(SnackBar(
+            content: Text(strings.configRecoveryHold),
+          ));
+        }
       } finally {
         PasswordService.revoke(grant);
       }

@@ -12,6 +12,9 @@ import 'package:traccar_client/push_service.dart';
 import 'package:traccar_client/quick_actions.dart';
 
 import 'configuration_import_dialog.dart';
+import 'config_journal_status.dart';
+import 'startup_configuration_gate.dart';
+import 'startup_recovery_screen.dart';
 import 'admin_authorization.dart';
 import 'geolocation_service.dart';
 import 'l10n/app_localizations.dart';
@@ -51,7 +54,9 @@ class _StartupGateState extends State<StartupGate> {
           title: 'ZalGps',
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
+          home: snapshot.error is ConfigRecoveryHold
+              ? const StartupRecoveryScreen()
+              : Scaffold(
             appBar: AppBar(title: const Text('ZalGps')),
             body: Builder(builder: (context) {
               final strings = AppLocalizations.of(context)!;
@@ -81,8 +86,10 @@ Future<void> _initialize() async {
     FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     return true;
   };
-  await Preferences.init();
-  await GeolocationService.init(Preferences.buildConfig());
+  await initializeStartupConfiguration(
+    initializePreferences: Preferences.init,
+    initializeSdk: () => GeolocationService.init(Preferences.buildConfig()),
+  );
   try {
     await PasswordService.migrate();
   } catch (_) {

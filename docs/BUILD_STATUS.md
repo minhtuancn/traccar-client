@@ -810,3 +810,17 @@ Existing journal instrumentation tests extended for absent/empty/pending/
 corrupt decisions; source wiring ordering regression extended. CI pending.
 No live journal writer, SDK boot/START_STICKY interception, stop of
 existing active tracking, transaction ownership or release authorization.
+
+### Startup recovery hold checkpoint
+
+6e7e14f18dc8b325c14e6aa0f733c9d595193caf Android 46908597940 and
+Analyze 46908574173 SUCCESS; iOS 46908574128 cancelled before steps.
+930486b iOS retry also did not pass. Add two journal observations
+before preference and SDK startup initialization; restricted screen
+on recovery hold allows explicit Stop without constructing MainApp.
+Five new pure/widget tests await CI. A hold can occur after preference
+initialization and is not a native transaction. Stop may reconstruct
+the existing SDK via its current native implementation; uninitialized
+preferences can produce an ancillary cleanup warning. No claim of
+verified stopped state, native boot exclusion, queue quiescence, or
+production recovery. No signing/release.

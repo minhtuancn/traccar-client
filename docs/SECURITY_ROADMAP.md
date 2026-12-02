@@ -315,3 +315,14 @@ tick. No journal check on user Stop. Existing SDK boot/service paths
 and startup writes remain outside this observation; check/use races
 remain possible. This is not native atomic recovery or a privacy
 guarantee. No changes to OS permission controls.
+
+### Startup configuration observations
+
+Before Dart startup configuration writes, require absent/empty journal;
+repeat before SDK initialization. Pending/unknown holds normal UI with
+localized recovery guidance and an explicit Stop request. No auto
+discard, retry, enrollment or Start from the hold screen. Existing
+native boot/service behavior and SDK Stop reconstruction remain
+outside the Dart observation boundary; no atomic exclusion claim.
+Do not activate journal writers or remote apply/ACK until native
+ownership and recovery are independently accepted.

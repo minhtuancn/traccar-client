@@ -360,3 +360,9 @@ remain pending.
 checks journal before reconstructing SDK and before requesting service
 start; new CI required. Native SDK startup/ownership and beta.8
 signing/release gates remain HOLD.
+
+### Startup safety increment
+
+6e7e14f Android/Analyze PASS. Add restricted startup recovery screen
+and pre-preference/pre-SDK checks; five new tests pending CI. Beta.8
+signing remains HOLD pending exact candidate CI and native safety review.

@@ -172,10 +172,16 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
           await GeolocationService.stop();
         }
       } on PlatformException catch (error) {
-        if (error.code == 'configuration_recovery_hold' && context.mounted) {
-          messengerKey.currentState?.showSnackBar(SnackBar(
-            content: Text(strings.configRecoveryHold),
-          ));
+        if (context.mounted) {
+          final message = switch (error.code) {
+            'configuration_recovery_hold' => strings.configRecoveryHold,
+            'tracking_stop_cleanup_incomplete' => strings.trackingStopCleanupIncomplete,
+            'tracking_stop_unconfirmed' => strings.trackingStopUnconfirmed,
+            _ => null,
+          };
+          if (message != null) {
+            messengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
+          }
         }
       } finally {
         PasswordService.revoke(grant);

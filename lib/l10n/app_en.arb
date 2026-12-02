@@ -38,6 +38,8 @@
   "wakelockLabel": "Wake lock",
   "stopDetectionLabel": "Stop detection",
   "preferPlatformProvidersLabel": "Use system location",
+  "trackingStopCleanupIncomplete": "Stop was sent successfully, but local cleanup is incomplete. Check device status and retry Stop if needed.",
+  "trackingStopUnconfirmed": "Could not confirm tracking has stopped. Retry Stop or review system location permissions.",
   "trackingLabel": "Continuous tracking",
   "advancedLabel": "Advanced settings",
   "passwordLabel": "Password",

@@ -44,11 +44,17 @@ class _QuickActionsInitializerState extends State<QuickActionsInitializer> {
         }
       } on PlatformException catch (error) {
         final context = navigatorKey.currentContext;
-        if (error.code == 'configuration_recovery_hold' &&
-            context != null && context.mounted) {
-          messengerKey.currentState?.showSnackBar(SnackBar(
-            content: Text(AppLocalizations.of(context)!.configRecoveryHold),
-          ));
+        if (context != null && context.mounted) {
+          final strings = AppLocalizations.of(context)!;
+          final message = switch (error.code) {
+            'configuration_recovery_hold' => strings.configRecoveryHold,
+            'tracking_stop_cleanup_incomplete' => strings.trackingStopCleanupIncomplete,
+            'tracking_stop_unconfirmed' => strings.trackingStopUnconfirmed,
+            _ => null,
+          };
+          if (message != null) {
+            messengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
+          }
         }
       }
       if (mounted) {

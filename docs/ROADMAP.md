@@ -344,3 +344,12 @@ Manual theme persistence remains a separate next acceptance task.
 system-follow restoration to offline debug emulator smoke; current
 signed beta.7 stays unchanged. Latest iOS simulator, real device and
 P0 recovery gates remain open. New CI required before acceptance.
+
+### Appearance accepted; Stop fault isolation
+
+f2acd94 all three CI jobs PASS. Android explicit Light/Dark selection
+survives force-stop and relaunch and System default resumes both OS
+palettes. iOS synthetic preview is not full native startup acceptance.
+Keep beta.8 release HOLD; fix explicit Stop dispatch independence
+before a candidate signing lab. New CI and P0 native ownership gates
+remain pending.

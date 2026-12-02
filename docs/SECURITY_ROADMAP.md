@@ -293,3 +293,15 @@ and localized; unexpected keys are never rendered verbatim. This
 presentation is not an MDM enforcement change. Existing per-write
 OS policy checks remain authoritative. Actual managed-device tests
 and native journal ownership/recovery remain open.
+
+### Explicit Stop under preference faults
+
+Native Stop must dispatch independently of preference write success.
+Watchdog cancellation is attempted after native completion, including
+failure. Do not report native success when unconfirmed; show localized
+cleanup warning when ancillary actions fail. Retain serialized Stop
+ownership until dispatched work settles rather than releasing on a
+timeout and allowing late cleanup to race a new Start. This does not
+cancel a hung native call, prove persisted SDK state, stop in-flight
+queue uploads, or guarantee watchdog/boot exclusion. No grant or
+journal check on Stop.

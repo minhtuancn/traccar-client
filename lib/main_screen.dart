@@ -268,6 +268,15 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   FirebaseCrashlytics.instance.log('tracking_toggle_stop');
                   try {
                     await GeolocationService.stop();
+                  } on PlatformException catch (error) {
+                    if (mounted) {
+                      final strings = AppLocalizations.of(context)!;
+                      messengerKey.currentState?.showSnackBar(SnackBar(
+                        content: Text(error.code == 'tracking_stop_cleanup_incomplete'
+                            ? strings.trackingStopCleanupIncomplete
+                            : strings.trackingStopUnconfirmed),
+                      ));
+                    }
                   } finally {
                     await _refreshState();
                   }
@@ -305,6 +314,15 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 onPressed: () async {
                   try {
                     await GeolocationService.stop();
+                  } on PlatformException catch (error) {
+                    if (mounted) {
+                      final strings = AppLocalizations.of(context)!;
+                      messengerKey.currentState?.showSnackBar(SnackBar(
+                        content: Text(error.code == 'tracking_stop_cleanup_incomplete'
+                            ? strings.trackingStopCleanupIncomplete
+                            : strings.trackingStopUnconfirmed),
+                      ));
+                    }
                   } finally {
                     await _refreshState();
                   }

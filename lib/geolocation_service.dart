@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:traccar_client_sdk/traccar_client_sdk.dart';
 
 import 'configuration_write_gate.dart';
+import 'explicit_stop.dart';
 import 'config_journal_status.dart';
 import 'admin_authorization.dart';
 import 'password_service.dart';
@@ -78,12 +79,20 @@ class GeolocationService {
   }
 
   static Future<void> _stop() async {
-    await Preferences.instance.setBool(Preferences.locationCommandsAllowed, false);
-    await tracker.stop();
-    try {
-      await TrackingWatchdog.cancel();
-    } catch (_) {
-      // Do not turn a successful explicit stop into an application error.
+    final outcome = await executeExplicitStop(
+      stopNative: () async { await tracker.stop(); },
+      disableCommands: () async {
+        await Preferences.instance.setBool(Preferences.locationCommandsAllowed, false);
+      },
+      cancelWatchdog: () async { await TrackingWatchdog.cancel(); },
+    );
+    switch (outcome) {
+      case ExplicitStopOutcome.stopped:
+        return;
+      case ExplicitStopOutcome.cleanupIncomplete:
+        throw PlatformException(code: 'tracking_stop_cleanup_incomplete');
+      case ExplicitStopOutcome.nativeUnconfirmed:
+        throw PlatformException(code: 'tracking_stop_unconfirmed');
     }
   }
 }

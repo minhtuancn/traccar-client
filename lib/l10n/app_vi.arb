@@ -38,6 +38,8 @@
   "wakelockLabel": "Duy trì hoạt động",
   "stopDetectionLabel": "Phát hiện dừng",
   "preferPlatformProvidersLabel": "Sử dụng vị trí hệ thống",
+  "trackingStopCleanupIncomplete": "Đã gửi lệnh Dừng thành công nhưng chưa hoàn tất dọn trạng thái cục bộ. Kiểm tra trạng thái thiết bị và thử Dừng lại nếu cần.",
+  "trackingStopUnconfirmed": "Chưa xác nhận được đã dừng theo dõi. Thử Dừng lại hoặc kiểm tra quyền vị trí trong cài đặt hệ thống.",
   "trackingLabel": "Theo dõi liên tục",
   "advancedLabel": "Cài đặt nâng cao",
   "passwordLabel": "Mật khẩu",

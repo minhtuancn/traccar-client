@@ -782,3 +782,18 @@ restart and verify palette; return to System default and verify both
 OS palettes. No clear-data, uninstall, location or enrollment actions.
 Signed historical APK smoke unchanged. Python syntax/diff checks PASS;
 new hosted emulator evidence pending. No device/production changes.
+
+### f2acd94 acceptance and explicit Stop fault isolation
+
+f2acd9459104a3c5a0f5f537e6579534033c3d68 Android 46886481928,
+Analyze 46886481921, iOS 46886481859 SUCCESS. Android artifact
+15608683343: offline UI smoke, manual_dark_restart, manual_light_restart,
+system_follow_restored PASS. iOS artifact 15609770516: isolated
+synthetic diagnostics preview PASS; production SDK not initialized.
+Local evidence inventories SHA256 verified. Next P0 change dispatches
+native Stop independently of preference I/O, attempts watchdog cancel
+after native settles, reports native-unconfirmed or cleanup-incomplete
+without exposing raw errors, and keeps gate ownership until all
+operations settle. Four fault-injection unit tests added, CI pending.
+Native operation hangs, native startup/watchdog races and physical
+Stop/queue acceptance still open. No signing/release/deploy.

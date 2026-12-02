@@ -78,4 +78,51 @@ void main() {
       expect(policyFieldLabel(s, 'unexpected_key'), s.dashboardUnknown);
     }
   });
+  testWidgets('failed refresh does not expose stale field count or crash', (tester) async {
+    var reads = 0;
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: ClientPolicyScreen(read: () {
+        if (reads++ == 0) {
+          return Future.value(ClientPolicy.parse({
+            'deviceOwner': false, 'profileOwner': false, 'locks': {'url': true},
+          }));
+        }
+        throw StateError('policy unavailable');
+      }),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Locked configuration fields'), findsOneWidget);
+    await tester.tap(find.byTooltip('Refresh diagnostics'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unavailable; configuration edits denied on Android'), findsOneWidget);
+    expect(find.text('Locked configuration fields', skipOffstage: false), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('superseded policy read cannot overwrite the newer observation', (tester) async {
+    final old = Completer<ClientPolicy>();
+    final latest = Completer<ClientPolicy>();
+    var reads = 0;
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: ClientPolicyScreen(read: () => reads++ == 0 ? old.future : latest.future),
+    ));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Refresh diagnostics'));
+    await tester.pump();
+    latest.complete(ClientPolicy.unavailable());
+    await tester.pumpAndSettle();
+    old.complete(ClientPolicy.parse({
+      'deviceOwner': false, 'profileOwner': false, 'locks': {'url': true},
+    }));
+    await tester.pumpAndSettle();
+    expect(find.text('Unavailable; configuration edits denied on Android'), findsOneWidget);
+    expect(find.text('Locked configuration fields', skipOffstage: false), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

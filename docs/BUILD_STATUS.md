@@ -757,3 +757,15 @@ until independent policy grant; detail names localized EN/VI, no
 configuration values, manual lock and grant expiry/background revoke
 hide details. Native enforcement unchanged. New widget/scope tests
 await CI; actual MDM and device acceptance still blocked.
+
+### Policy refresh regression correction
+
+0e05be0 Analyze 46874814803 and Android 46874814941 failed the
+same policy refresh widget test (178 passed, one failed).
+Root cause: expression-bodied setState callback returned the Future.
+Keep the existing failing regression, start observation separately
+and assign it within a synchronous block. Convert failed, synchronous
+throwing or timed-out reads to unavailable; never expose stale
+field details. Add failure and superseded-read regressions. New CI
+pending. iOS 46869573742 retry did not execute simulator; latest
+iOS runtime NOT VERIFIED. No release or tracking changes.

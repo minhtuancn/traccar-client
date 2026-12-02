@@ -331,3 +331,9 @@ changes. Latest CI, physical validation and P0 recovery remain open.
 rerun requested. P1 policy details require separate authorization
 and use localized field names. Continue CI and managed-device gates;
 no release or full P0 recovery acceptance inferred from UI smoke.
+
+### P1 policy refresh correction
+
+Fix the CI-proven policy refresh regression before further UI expansion.
+Retain all previous privacy gates and verify failure/overlap behavior.
+Manual theme persistence remains a separate next acceptance task.

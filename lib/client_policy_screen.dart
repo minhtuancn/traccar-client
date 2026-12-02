@@ -16,9 +16,24 @@ class ClientPolicyScreen extends StatefulWidget {
 }
 
 class _ClientPolicyScreenState extends State<ClientPolicyScreen> {
-  late Future<ClientPolicy> _observation = widget.read();
+  late Future<ClientPolicy> _observation = _readPolicy();
   AdminGrant? _detailsGrant;
   bool _authorizing = false;
+
+  Future<ClientPolicy> _readPolicy() async {
+    try {
+      return await widget.read().timeout(const Duration(seconds: 5));
+    } catch (_) {
+      return ClientPolicy.unavailable();
+    }
+  }
+
+  void _refreshPolicy() {
+    final observation = _readPolicy();
+    setState(() {
+      _observation = observation;
+    });
+  }
 
   Future<void> _authorizeDetails() async {
     if (_authorizing) return;
@@ -28,9 +43,10 @@ class _ClientPolicyScreenState extends State<ClientPolicyScreen> {
       next = await PasswordService.authorize(context, AdminScope.policy);
       if (!mounted || next == null) return;
       PasswordService.revoke(_detailsGrant);
+      final observation = _readPolicy();
       setState(() {
         _detailsGrant = next;
-        _observation = widget.read();
+        _observation = observation;
       });
       next = null;
     } finally {
@@ -59,13 +75,13 @@ class _ClientPolicyScreenState extends State<ClientPolicyScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(s.policyTitle), actions: [
         IconButton(tooltip: s.dashboardRefresh, icon: const Icon(Icons.refresh),
-          onPressed: () => setState(() => _observation = widget.read())),
+          onPressed: _refreshPolicy),
       ]),
       body: FutureBuilder<ClientPolicy>(
         future: _observation,
         builder: (context, snapshot) {
           // Do not show a previous unlocked observation during refresh.
-          final policy = snapshot.connectionState == ConnectionState.done
+          final policy = snapshot.connectionState == ConnectionState.done && !snapshot.hasError
               ? snapshot.data ?? ClientPolicy.unavailable()
               : ClientPolicy.unavailable();
           final observed = policy.availability == PolicyAvailability.observed;

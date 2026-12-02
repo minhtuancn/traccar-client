@@ -84,9 +84,9 @@ internal class ConfigIntentJournal(
 
         /** Local diagnostic only. Never create a DB, write settings or ACK. */
         fun inspect(context: Context, databaseName: String = DATABASE_NAME): String {
-            val file = context.getDatabasePath(databaseName)
-            if (!file.exists()) return "absent"
             return try {
+                val file = context.getDatabasePath(databaseName)
+                if (!file.exists()) return "absent"
                 SQLiteDatabase.openDatabase(
                     file.absolutePath, null, SQLiteDatabase.OPEN_READONLY,
                 ).use { db ->
@@ -97,6 +97,13 @@ internal class ConfigIntentJournal(
                 "unknown"
             }
         }
+
+        /** A read-only gate for app-layer watchdog recovery, not a native writer lock. */
+        fun permitsWatchdogRecovery(context: Context, databaseName: String = DATABASE_NAME): Boolean =
+            when (inspect(context, databaseName)) {
+                "absent", "empty" -> true
+                else -> false
+            }
 
         private fun read(db: SQLiteDatabase): Intent? =
             db.rawQuery(

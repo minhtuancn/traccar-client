@@ -43,11 +43,14 @@ class ConfigIntentJournalTest {
     @Test
     fun inspectionDoesNotCreateDatabaseAndReportsPending() {
         assertEquals("absent", ConfigIntentJournal.inspect(context, name))
+        assertTrue(ConfigIntentJournal.permitsWatchdogRecovery(context, name))
         assertFalse(context.getDatabasePath(name).exists())
         assertNull(journal.pending())
         assertEquals("empty", ConfigIntentJournal.inspect(context, name))
+        assertTrue(ConfigIntentJournal.permitsWatchdogRecovery(context, name))
         journal.stage(intent())
         assertEquals("pending", ConfigIntentJournal.inspect(context, name))
+        assertFalse(ConfigIntentJournal.permitsWatchdogRecovery(context, name))
         assertEquals(intent(), journal.pending())
     }
 
@@ -59,6 +62,7 @@ class ConfigIntentJournalTest {
             arrayOf<Any>("{\"tracking\":true}"),
         )
         assertEquals("unknown", ConfigIntentJournal.inspect(context, name))
+        assertFalse(ConfigIntentJournal.permitsWatchdogRecovery(context, name))
         journal.writableDatabase.rawQuery(
             "SELECT count(*) FROM pending_intent", null,
         ).use { cursor ->

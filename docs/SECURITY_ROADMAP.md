@@ -305,3 +305,13 @@ timeout and allowing late cleanup to race a new Start. This does not
 cancel a hung native call, prove persisted SDK state, stop in-flight
 queue uploads, or guarantee watchdog/boot exclusion. No grant or
 journal check on Stop.
+
+### App-layer watchdog recovery boundary
+
+Inspect journal before watchdog calls sharedTracker(), and again before
+requesting service recovery. Pending/unknown hold automatic recovery
+without discarding the journal; do not reschedule from that watchdog
+tick. No journal check on user Stop. Existing SDK boot/service paths
+and startup writes remain outside this observation; check/use races
+remain possible. This is not native atomic recovery or a privacy
+guarantee. No changes to OS permission controls.

@@ -797,3 +797,16 @@ without exposing raw errors, and keeps gate ownership until all
 operations settle. Four fault-injection unit tests added, CI pending.
 Native operation hangs, native startup/watchdog races and physical
 Stop/queue acceptance still open. No signing/release/deploy.
+
+### Explicit Stop accepted on Android; watchdog guard checkpoint
+
+930486b90ca26e7b200fa41a33add0c845c6cfe3 Android 46904586896
+and Analyze 46904586928 SUCCESS; 185 Flutter tests passed including
+all four injected Stop faults. iOS 46904587005 cancelled before steps,
+rerun requested. Add app-layer watchdog read-only journal gate before
+SDK reconstruction and again before recovery request and rescheduling.
+Pending/unknown observations do not authorize watchdog recovery.
+Existing journal instrumentation tests extended for absent/empty/pending/
+corrupt decisions; source wiring ordering regression extended. CI pending.
+No live journal writer, SDK boot/START_STICKY interception, stop of
+existing active tracking, transaction ownership or release authorization.

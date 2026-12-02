@@ -353,3 +353,10 @@ palettes. iOS synthetic preview is not full native startup acceptance.
 Keep beta.8 release HOLD; fix explicit Stop dispatch independence
 before a candidate signing lab. New CI and P0 native ownership gates
 remain pending.
+
+### P0 watchdog boundary
+
+930486b Android/Analyze PASS 185 tests. App watchdog recovery now
+checks journal before reconstructing SDK and before requesting service
+start; new CI required. Native SDK startup/ownership and beta.8
+signing/release gates remain HOLD.

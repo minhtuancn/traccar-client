@@ -94,4 +94,13 @@ void main() {
     auth.revokeAll();
     expect(auth.valid(logs, AdminScope.logs), isFalse);
   });
+  test('policy details grant does not authorize configuration or technical logs', () {
+    final grant = auth.issue(AdminScope.policy, authenticatedGeneration: auth.generation)!;
+    expect(auth.valid(grant, AdminScope.policy), isTrue);
+    expect(auth.valid(grant, AdminScope.settings), isFalse);
+    expect(auth.valid(grant, AdminScope.import), isFalse);
+    expect(auth.valid(grant, AdminScope.logs), isFalse);
+    auth.revokeAll();
+    expect(auth.valid(grant, AdminScope.policy), isFalse);
+  });
 }

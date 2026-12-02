@@ -741,3 +741,19 @@ HTTP transport, battery and power saving, with EN/VI translations.
 Missing signals stay unknown; no issue found is not GPS delivery or
 server availability evidence. Three pure tests and one extended dashboard
 widget test await CI. No permission, tracking or configuration changes.
+
+### Android acceptance and policy detail privacy checkpoint
+
+338bad0cf4d41313f024b0fa83179f3e4d18e26e Android 46869573475
+and Analyze 46869573502 SUCCESS. Artifact 15599025611 downloaded;
+offline UI smoke PASS, journal absent, nine configured values matched,
+light/dark palettes observed; eight native journal and four managed
+policy tests PASS, three recover-after-process-death tests PASS.
+Local checksum inventory verified after download, not signed provenance.
+18f029a Android 46868041507 and Analyze 46868041514 SUCCESS.
+iOS 46869573742 cancelled; attempt 2 requested on exact SHA, pending.
+New P1 policy presentation exposes aggregate observations/count only
+until independent policy grant; detail names localized EN/VI, no
+configuration values, manual lock and grant expiry/background revoke
+hide details. Native enforcement unchanged. New widget/scope tests
+await CI; actual MDM and device acceptance still blocked.

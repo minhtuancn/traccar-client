@@ -282,3 +282,14 @@ protection, memory zeroization or cancellation of a native operation
 already dispatched. SDK queue and configuration are not cleared.
 Native startup/watchdog/queue ownership review remains a blocker to
 live journal staging; no automatic rollback or remote apply/ACK.
+
+### Policy observation visibility
+
+Public read-only policy screen reports observation/ownership and total
+observed locks without listing individual settings fields. The details
+subtree is gated by a separate short-lived local policy grant; manual
+lock, expiry and revocation remove it. Field labels are allowlisted
+and localized; unexpected keys are never rendered verbatim. This
+presentation is not an MDM enforcement change. Existing per-write
+OS policy checks remain authoritative. Actual managed-device tests
+and native journal ownership/recovery remain open.

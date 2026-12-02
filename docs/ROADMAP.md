@@ -324,3 +324,10 @@ Add a read-only What to check card based on explicit device observations.
 Do not equate an unknown observation with failure or stopped tracking
 with a defect; give optional system-setting guidance, not automatic
 changes. Latest CI, physical validation and P0 recovery remain open.
+
+### P1 policy UI checkpoint
+
+338bad0 Android/Analyze and emulator evidence PASS; iOS exact-SHA
+rerun requested. P1 policy details require separate authorization
+and use localized field names. Continue CI and managed-device gates;
+no release or full P0 recovery acceptance inferred from UI smoke.

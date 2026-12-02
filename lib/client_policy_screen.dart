@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'admin_authorization.dart';
+import 'grant_privacy_gate.dart';
+import 'password_service.dart';
 import 'client_policy.dart';
 import 'client_policy_service.dart';
 import 'l10n/app_localizations.dart';
@@ -14,6 +17,39 @@ class ClientPolicyScreen extends StatefulWidget {
 
 class _ClientPolicyScreenState extends State<ClientPolicyScreen> {
   late Future<ClientPolicy> _observation = widget.read();
+  AdminGrant? _detailsGrant;
+  bool _authorizing = false;
+
+  Future<void> _authorizeDetails() async {
+    if (_authorizing) return;
+    setState(() => _authorizing = true);
+    AdminGrant? next;
+    try {
+      next = await PasswordService.authorize(context, AdminScope.policy);
+      if (!mounted || next == null) return;
+      PasswordService.revoke(_detailsGrant);
+      setState(() {
+        _detailsGrant = next;
+        _observation = widget.read();
+      });
+      next = null;
+    } finally {
+      PasswordService.revoke(next);
+      if (mounted) setState(() => _authorizing = false);
+    }
+  }
+
+  void _lockDetails() {
+    PasswordService.revoke(_detailsGrant);
+    setState(() => _detailsGrant = null);
+  }
+
+  @override
+  void dispose() {
+    PasswordService.revoke(_detailsGrant);
+    super.dispose();
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +88,37 @@ class _ClientPolicyScreenState extends State<ClientPolicyScreen> {
             ])),
             const SizedBox(height: 16),
             if (observed) ...[
-              Text(s.policyLockedFields, style: Theme.of(context).textTheme.titleMedium),
-              if (policy.lockedFields.isEmpty) Text(s.policyNoLocks),
-              for (final field in policy.lockedFields.toList()..sort())
-                ListTile(leading: const Icon(Icons.lock_outline),
-                  title: Text(field)),
+              if (policy.lockedFields.isEmpty) Text(s.policyNoLocks)
+              else Card(child: ListTile(
+                leading: const Icon(Icons.lock_outline),
+                title: Text(s.policyLockedFields),
+                trailing: Text(policy.lockedFields.length.toString()),
+              )),
+              GrantPrivacyGate(
+                changes: PasswordService.authorizationChanges,
+                remaining: () => PasswordService.remaining(_detailsGrant, AdminScope.policy),
+                locked: (_) => ListTile(
+                  leading: const Icon(Icons.admin_panel_settings_outlined),
+                  title: Text(s.policyDetails),
+                  subtitle: Text(s.policyDetailsNotice),
+                  trailing: const Icon(Icons.lock_outline),
+                  enabled: !_authorizing,
+                  onTap: _authorizing ? null : _authorizeDetails,
+                ),
+                unlocked: (_) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextButton.icon(
+                      onPressed: _lockDetails,
+                      icon: const Icon(Icons.lock_outline),
+                      label: Text(s.policyLockDetails),
+                    ),
+                    for (final field in policy.lockedFields.toList()..sort())
+                      ListTile(leading: const Icon(Icons.lock_outline),
+                        title: Text(policyFieldLabel(s, field))),
+                  ],
+                ),
+              ),
             ],
           ]);
         },
@@ -64,3 +126,24 @@ class _ClientPolicyScreenState extends State<ClientPolicyScreen> {
     );
   }
 }
+
+/// Label only allowlisted fields; never display an unrecognized raw key.
+String policyFieldLabel(AppLocalizations s, String field) => switch (field) {
+  'id' => s.idLabel,
+  'url' => s.urlLabel,
+  'accuracy' => s.accuracyLabel,
+  'interval' => s.intervalLabel,
+  'distance' => s.distanceLabel,
+  'angle' => s.angleLabel,
+  'heartbeat' => s.heartbeatLabel,
+  'buffer' => s.bufferLabel,
+  'wakelock' => s.wakelockLabel,
+  'stop_detection' => s.stopDetectionLabel,
+  'prefer_platform_providers' => s.preferPlatformProvidersLabel,
+  'adaptive_tracking' => s.policyAdaptive,
+  'sync_mode' => s.policySyncMode,
+  'sync_batch_size' => s.policyBatchSize,
+  'sync_batch_interval' => s.policyBatchInterval,
+  'heartbeat_max_age' => s.policyHeartbeatAge,
+  _ => s.dashboardUnknown,
+};

@@ -670,3 +670,15 @@ Persistent retry budget, verified attempt reservation before KDF,
 record-loss guard, clock checks and ten regression tests implemented.
 No Dart SDK on LXC103; new compile/tests await hosted CI. Existing
 signed beta.7 unchanged. No production changes.
+
+### Scoped tracking/enrollment authorization checkpoint
+
+51812743786f1fcc648b259bff30e0477d6dc646 Android 46768634842 and
+Analyze 46768634966 SUCCESS; iOS 46768635022 cancelled. Start and
+Enrollment scopes wired across production Dart entrypoints; Stop
+invalidates prior intents/grants, remains credential-free, and is
+explicitly available if tracking observation is unknown. Enrollment
+rechecks grant, policy, identity and Stop epoch before dispatch and
+finalization. Added three tests for scope/replay, revocation and
+stale Start intent; static diff checks passed, actual Dart/Android/
+iOS CI pending. No production enrollment or physical device changes.

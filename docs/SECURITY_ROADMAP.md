@@ -208,3 +208,28 @@ boundary. The cooldown starts at reservation, not KDF completion.
 Do not clear data to recover access; explicit Stop is unchanged.
 Ten regression tests added; latest CI and physical process-death,
 storage behavior and timing acceptance pending.
+
+### Scoped Start and Enrollment
+
+5181274 Android 46768634842 and Analyze 46768634966 PASS; iOS
+46768635022 cancelled. Extend local grants with Start and Enrollment
+scopes. Home, deep link and Quick Actions Start paths require a
+single-use grant at SDK dispatch. Capture Stop epoch before confirmation
+or authentication; reject a prior intent after any Stop. Explicit Stop
+revokes pending local grants and remains credential-free, including an
+explicit Stop button when tracking status is unknown. In-flight native
+Start retains the existing Stop-reassertion mechanism; this is not
+native cancellation.
+
+Enrollment code review precedes authentication; serialize concurrent
+enrollment requests in the main isolate. Check grant and managed policy
+before dispatch, recheck identity, stopped state, Stop epoch and grant
+after the network response inside the write owner, consume once before
+local mutation. Expired or revoked grant refuses finalization; server may
+already have consumed a code, requiring separately authorized recovery.
+No automatic retry, no remote reset, no new server contract. No guarantee
+of atomicity across remote acceptance and local storage or between
+SDK calls. Existing explicitly requested single-position and SOS flows
+unchanged; native watchdog and cross-isolate work remain outside this
+local authorization boundary. Three new unit regression tests; native
+runtime and physical verification pending.

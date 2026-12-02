@@ -43,7 +43,7 @@ class PasswordService {
 
   static Future<AdminGrant?> authorize(BuildContext context, AdminScope scope) async {
     final generation = _authorization.generation;
-    if (!_authorization.foreground || !await authenticate(context) ||
+    if (!_authorization.foreground || !await _authenticate(context) ||
         !context.mounted) return null;
     return _authorization.issue(scope, authenticatedGeneration: generation);
   }
@@ -55,6 +55,8 @@ class PasswordService {
       _authorization.require(grant, scope, consume: consume);
 
   static void revoke(AdminGrant? grant) => _authorization.revoke(grant);
+
+  static void invalidateForStop() => _authorization.revokeAll();
 
   static final _legacy = LocalPasswordStore(
     readSecure: () => _secureStorage.read(key: _key),
@@ -115,7 +117,7 @@ class PasswordService {
     }
   }
 
-  static Future<bool> authenticate(BuildContext context) async {
+  static Future<bool> _authenticate(BuildContext context) async {
     if (_busy || !context.mounted || !_authorization.foreground) return false;
     final generation = _authorization.generation;
     final strings = AppLocalizations.of(context)!;

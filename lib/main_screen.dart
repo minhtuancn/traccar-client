@@ -77,7 +77,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   Future<void> _enrollDevice({bool linkExisting = false}) async {
     if (enrolling || trackingEnabled || (!linkExisting && !Preferences.canEnroll)) return;
-    if (!await PasswordService.authenticate(context) || !mounted) return;
+    final expectedStopEpoch = GeolocationService.stopEpoch;
     final localizations = AppLocalizations.of(context)!;
     var enteredCode = "";
     var fieldGeneration = 0;
@@ -137,9 +137,14 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       ),
     );
     if (!mounted || ActivationCode.parse(code) == null) return;
+    if (expectedStopEpoch != GeolocationService.stopEpoch || enrolling) return;
     setState(() => enrolling = true);
+    AdminGrant? grant;
     try {
-      await ProvisioningService.enroll(code!, linkExisting: linkExisting);
+      grant = await PasswordService.authorize(context, AdminScope.enrollment);
+      if (!mounted || grant == null || expectedStopEpoch != GeolocationService.stopEpoch) return;
+      await ProvisioningService.enroll(code!, linkExisting: linkExisting, grant: grant,
+          expectedStopEpoch: expectedStopEpoch);
       messengerKey.currentState?.showSnackBar(
         SnackBar(content: Text(localizations.enrollSuccess)),
       );
@@ -148,6 +153,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         SnackBar(content: Text(localizations.enrollError)),
       );
     } finally {
+      PasswordService.revoke(grant);
       if (mounted) setState(() => enrolling = false);
     }
   }
@@ -255,38 +261,53 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               contentPadding: EdgeInsets.zero,
               title: Text(AppLocalizations.of(context)!.trackingLabel),
               value: trackingEnabled,
-              onChanged: enrolling ? null : (bool value) async {
-                if ((!value || await PasswordService.authenticate(context)) && mounted) {
-                  if (value) {
-                    FirebaseCrashlytics.instance.log('tracking_toggle_start');
-                    var started = false;
-                    var transitionBusy = false;
-                    try {
-                      await GeolocationService.start();
-                      started = true;
-                    } on PlatformException catch (error) {
-                      transitionBusy = error.code == 'tracking_transition_busy';
-                    }
-                    if (!mounted) return;
-                    if (!started) {
-                      messengerKey.currentState?.showSnackBar(
-                        SnackBar(
-                          content: Text(transitionBusy
-                              ? AppLocalizations.of(context)!.trackingTransitionBusy
-                              : 'Failed to start tracking. Check location permissions.'),
-                          duration: const Duration(seconds: 4),
-                        ),
-                      );
-                    }
-                    await _refreshState();
-                  } else {
-                    FirebaseCrashlytics.instance.log('tracking_toggle_stop');
+              onChanged: (bool value) async {
+                if (!value) {
+                  FirebaseCrashlytics.instance.log('tracking_toggle_stop');
+                  try {
                     await GeolocationService.stop();
+                  } finally {
                     await _refreshState();
                   }
+                  return;
+                }
+                if (enrolling || !_trackingObserved) return;
+                final expectedStopEpoch = GeolocationService.stopEpoch;
+                final grant = await PasswordService.authorize(context, AdminScope.start);
+                if (!mounted || grant == null || enrolling) {
+                  PasswordService.revoke(grant);
+                  return;
+                }
+                try {
+                  FirebaseCrashlytics.instance.log('tracking_toggle_start');
+                  await GeolocationService.start(grant: grant, expectedStopEpoch: expectedStopEpoch);
+                } on PlatformException catch (error) {
+                  if (!mounted) return;
+                  final strings = AppLocalizations.of(context)!;
+                  messengerKey.currentState?.showSnackBar(SnackBar(
+                    content: Text(error.code == 'tracking_authorization_expired'
+                        ? strings.securityUnavailable
+                        : strings.trackingTransitionBusy),
+                    duration: const Duration(seconds: 4),
+                  ));
+                } finally {
+                  PasswordService.revoke(grant);
+                  await _refreshState();
                 }
               },
             ),
+            if (!_trackingObserved)
+              TextButton.icon(
+                onPressed: () async {
+                  try {
+                    await GeolocationService.stop();
+                  } finally {
+                    await _refreshState();
+                  }
+                },
+                icon: const Icon(Icons.stop_circle_outlined),
+                label: Text(strings.stopAction),
+              ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,

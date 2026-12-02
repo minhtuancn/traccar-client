@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'activation_code.dart';
+import 'admin_authorization.dart';
+import 'password_service.dart';
 import 'client_policy_service.dart';
 import 'configuration_service.dart';
 import 'geolocation_service.dart';
@@ -56,7 +58,24 @@ class ProvisioningService {
     return <String, dynamic>{'id': id, 'name': name};
   }
 
-  static Future<String> enroll(String code, {bool linkExisting = false}) async {
+  static bool _enrolling = false;
+
+  static Future<String> enroll(String code, {bool linkExisting = false,
+      required AdminGrant grant, required int expectedStopEpoch}) async {
+    if (_enrolling) throw StateError('Enrollment already in progress');
+    _enrolling = true;
+    try {
+      return await _enroll(code, linkExisting: linkExisting, grant: grant,
+          expectedStopEpoch: expectedStopEpoch);
+    } finally {
+      _enrolling = false;
+      PasswordService.revoke(grant);
+    }
+  }
+
+  static Future<String> _enroll(String code, {required bool linkExisting,
+      required AdminGrant grant, required int expectedStopEpoch}) async {
+    PasswordService.require(grant, AdminScope.enrollment);
     await ClientPolicyService.requireFields([Preferences.id, Preferences.url]);
     final currentId = Preferences.instance.getString(Preferences.id);
     final currentUrl = Preferences.instance.getString(Preferences.url);
@@ -72,14 +91,25 @@ class ProvisioningService {
       throw const FormatException('Invalid activation code');
     }
     final model = await _deviceInfo.invokeMethod<String>('model') ?? 'Android';
+    final installation = await _installationId();
+    PasswordService.require(grant, AdminScope.enrollment);
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
     try {
       final request = await client.postUrl(endpoint).timeout(const Duration(seconds: 15));
       request.followRedirects = false;
       request.headers.contentType = ContentType.json;
+      await ClientPolicyService.requireFields([Preferences.id, Preferences.url]);
+      if (expectedStopEpoch != GeolocationService.stopEpoch ||
+          currentId != Preferences.instance.getString(Preferences.id) ||
+          currentUrl != Preferences.instance.getString(Preferences.url) ||
+          (!linkExisting && !Preferences.canEnroll) ||
+          await GeolocationService.tracker.isTracking()) {
+        throw StateError('Enrollment authorization or configuration changed');
+      }
+      PasswordService.require(grant, AdminScope.enrollment);
       request.write(jsonEncode({
         'activationCode': code,
-        'installationId': await _installationId(),
+        'installationId': installation,
         'model': model,
         if (linkExisting) 'existingDeviceId': existingId,
       }));
@@ -99,6 +129,8 @@ class ProvisioningService {
       // as manual/QR/managed edits, after the network request has completed.
       final name = registration['name'] as String;
       await ConfigurationService.finalizeEnrollment(
+        grant: grant,
+        expectedStopEpoch: expectedStopEpoch,
         expectedId: currentId,
         expectedUrl: currentUrl,
         registeredId: registration['id'] as String,

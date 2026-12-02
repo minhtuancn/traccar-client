@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:traccar_client_sdk/traccar_client_sdk.dart';
 
 import 'configuration_write_gate.dart';
+import 'admin_authorization.dart';
+import 'password_service.dart';
 
 import 'enhanced_tracking_service.dart';
 import 'tracking_watchdog.dart';
@@ -20,9 +22,18 @@ class GeolocationService {
     await EnhancedTrackingService.apply();
   }
 
-  static Future<void> start() async {
+  static int get stopEpoch => ConfigurationWriteGate.shared.stopEpoch;
+
+  static Future<void> start({required AdminGrant grant, required int expectedStopEpoch}) async {
     final started = await ConfigurationWriteGate.shared.runStart(
-      start: _start,
+      expectedStopEpoch: expectedStopEpoch,
+      start: () async {
+        if (!PasswordService.valid(grant, AdminScope.start)) {
+          throw PlatformException(code: 'tracking_authorization_expired');
+        }
+        PasswordService.require(grant, AdminScope.start, consume: true);
+        await _start();
+      },
       stop: _stop,
     );
     if (!started) {
@@ -52,7 +63,10 @@ class GeolocationService {
     await Preferences.disableEnrollment();
   }
 
-  static Future<void> stop() => ConfigurationWriteGate.shared.runStop(_stop);
+  static Future<void> stop() {
+    PasswordService.invalidateForStop();
+    return ConfigurationWriteGate.shared.runStop(_stop);
+  }
 
   static Future<void> _stop() async {
     await Preferences.instance.setBool(Preferences.locationCommandsAllowed, false);

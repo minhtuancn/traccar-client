@@ -14,6 +14,7 @@ class ConfigurationWriteGate {
 
   bool get isBusy => _pending != 0 || _pendingStops != 0;
   int get observationEpoch => _observationEpoch;
+  int get stopEpoch => _stopEpoch;
 
   Future<T> run<T>(Future<T> Function() operation) {
     _observationEpoch++;
@@ -35,8 +36,12 @@ class ConfigurationWriteGate {
   Future<bool> runStart({
     required Future<void> Function() start,
     required Future<void> Function() stop,
+    int? expectedStopEpoch,
   }) {
-    if (_pending != 0 || _pendingStops != 0) return Future.value(false);
+    if (_pending != 0 || _pendingStops != 0 ||
+        (expectedStopEpoch != null && expectedStopEpoch != _stopEpoch)) {
+      return Future.value(false);
+    }
     final epoch = _stopEpoch;
     return run(() async {
       if (epoch != _stopEpoch) return false;

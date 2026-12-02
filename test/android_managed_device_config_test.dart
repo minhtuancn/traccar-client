@@ -113,7 +113,7 @@ void main() {
     expect(service, contains('await tracker.stop();'));
     expect(service, contains('await TrackingWatchdog.cancel();'));
 
-    expect(screen, contains('await GeolocationService.start();'));
+    expect(screen, contains('await GeolocationService.start(grant: grant, expectedStopEpoch: expectedStopEpoch);'));
     expect(screen, contains('await GeolocationService.stop();'));
     expect(screen, isNot(contains('TrackingWatchdog.arm()')));
     expect(screen, isNot(contains('TrackingWatchdog.cancel()')));

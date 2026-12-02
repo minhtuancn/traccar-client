@@ -282,3 +282,11 @@ budget implemented; new CI pending. Next accept CI, scoped
 Start/Enrollment authorization and configuration recovery, then
 beta.8 candidate gates. Real-device credential migration, OS process
 death and clock behavior remain unverified.
+
+### Scoped authorization checkpoint
+
+5181274 retry budget Android/Analyze PASS, iOS cancelled.
+Scoped Start/Enrollment implemented; latest CI and native runtime
+pending. Next accept exact CI, review configuration transaction
+recovery and field/upgrade gates before beta.8 candidate. Server
+acceptance and local finalization are not a distributed transaction.

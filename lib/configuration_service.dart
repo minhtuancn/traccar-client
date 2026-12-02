@@ -59,6 +59,8 @@ class ConfigurationService {
   /// Finalize the existing enrollment only after acquiring write ownership.
   /// The network request is deliberately outside the queue.
   static Future<void> finalizeEnrollment({
+    required AdminGrant grant,
+    required int expectedStopEpoch,
     required String? expectedId,
     required String? expectedUrl,
     required String registeredId,
@@ -67,14 +69,17 @@ class ConfigurationService {
     required bool linkExisting,
   }) {
     return _writes.run(() async {
+      PasswordService.require(grant, AdminScope.enrollment);
       await ClientPolicyService.requireFields([Preferences.id, Preferences.url]);
-      if ((!linkExisting && !Preferences.canEnroll) ||
+      if (expectedStopEpoch != _writes.stopEpoch ||
+          (!linkExisting && !Preferences.canEnroll) ||
           Preferences.instance.getString(Preferences.id) != expectedId ||
           Preferences.instance.getString(Preferences.url) != expectedUrl ||
           (linkExisting && registeredId != expectedId) ||
           await GeolocationService.tracker.isTracking()) {
         throw StateError('Tracking configuration changed during enrollment');
       }
+      PasswordService.require(grant, AdminScope.enrollment, consume: true);
       if (!linkExisting) {
         await _applyParameters(
           {Preferences.id: registeredId},

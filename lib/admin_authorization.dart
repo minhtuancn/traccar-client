@@ -1,5 +1,5 @@
 /// Local in-memory capability, not a server role or native security boundary.
-enum AdminScope { settings, import, password }
+enum AdminScope { settings, import, password, start, enrollment }
 
 class AdminGrant {
   AdminGrant._(this._owner, this._generation, this.scope, this._expires);

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:quick_actions/quick_actions.dart';
 
 import 'geolocation_service.dart';
+import 'admin_authorization.dart';
 import 'password_service.dart';
 import 'main.dart';
 import 'l10n/app_localizations.dart';
@@ -26,9 +27,16 @@ class _QuickActionsInitializerState extends State<QuickActionsInitializer> {
       try {
         switch (shortcutType) {
           case 'start':
+            final expectedStopEpoch = GeolocationService.stopEpoch;
             final authContext = navigatorKey.currentContext;
-            if (authContext == null || !await PasswordService.authenticate(authContext) || !mounted) return;
-            await GeolocationService.start();
+            if (authContext == null) return;
+            final grant = await PasswordService.authorize(authContext, AdminScope.start);
+            try {
+              if (grant == null || !mounted || !authContext.mounted) return;
+              await GeolocationService.start(grant: grant, expectedStopEpoch: expectedStopEpoch);
+            } finally {
+              PasswordService.revoke(grant);
+            }
           case 'stop':
             await GeolocationService.stop();
           case 'sos':

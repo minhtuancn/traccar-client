@@ -102,4 +102,22 @@ void main() {
     await write;
     expect(wrote, isTrue);
   });
+  test('Stop during authentication invalidates earlier Start intent', () async {
+    final gate = ConfigurationWriteGate();
+    final previous = gate.stopEpoch;
+    await gate.runStop(() async {});
+    var starts = 0;
+    expect(await gate.runStart(
+      expectedStopEpoch: previous,
+      start: () async { starts++; },
+      stop: () async {},
+    ), isFalse);
+    expect(starts, 0);
+    expect(await gate.runStart(
+      expectedStopEpoch: gate.stopEpoch,
+      start: () async { starts++; },
+      stop: () async {},
+    ), isTrue);
+    expect(starts, 1);
+  });
 }

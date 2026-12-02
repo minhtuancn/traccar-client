@@ -66,4 +66,23 @@ void main() {
     await rejected;
     expect(wrote, isFalse);
   });
+  test('Start and Enrollment grants cannot authorize each other or replay', () {
+    final start = auth.issue(AdminScope.start, authenticatedGeneration: auth.generation)!;
+    final enroll = auth.issue(AdminScope.enrollment, authenticatedGeneration: auth.generation)!;
+    expect(auth.valid(start, AdminScope.enrollment), isFalse);
+    expect(auth.valid(enroll, AdminScope.start), isFalse);
+    auth.require(start, AdminScope.start, consume: true);
+    expect(auth.valid(start, AdminScope.start), isFalse);
+    auth.require(enroll, AdminScope.enrollment, consume: true);
+    expect(auth.valid(enroll, AdminScope.enrollment), isFalse);
+  });
+  test('Stop generation invalidates a pending Start or Enrollment', () {
+    final generation = auth.generation;
+    final start = auth.issue(AdminScope.start, authenticatedGeneration: generation)!;
+    final enroll = auth.issue(AdminScope.enrollment, authenticatedGeneration: generation)!;
+    auth.revokeAll();
+    expect(auth.valid(start, AdminScope.start), isFalse);
+    expect(auth.valid(enroll, AdminScope.enrollment), isFalse);
+    expect(auth.issue(AdminScope.start, authenticatedGeneration: generation), isNull);
+  });
 }

@@ -12,6 +12,7 @@ import 'package:traccar_client/push_service.dart';
 import 'package:traccar_client/quick_actions.dart';
 
 import 'configuration_import_dialog.dart';
+import 'admin_authorization.dart';
 import 'geolocation_service.dart';
 import 'l10n/app_localizations.dart';
 import 'main_screen.dart';
@@ -147,8 +148,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
       if (uri.pathSegments.length != 1 || uri.hasQuery || uri.hasFragment) return;
       final action = uri.pathSegments.single;
       if (action != 'start' && action != 'stop') return;
-      if (action == 'start' &&
-          (!await PasswordService.authenticate(context) || !context.mounted)) return;
+      final expectedStopEpoch = GeolocationService.stopEpoch;
       final strings = AppLocalizations.of(context)!;
       final confirmed = await showDialog<bool>(
         context: context,
@@ -161,14 +161,20 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         ),
       );
       if (confirmed != true || !context.mounted) return;
+      AdminGrant? grant;
       try {
         if (action == 'start') {
-          await GeolocationService.start();
+          if (expectedStopEpoch != GeolocationService.stopEpoch) return;
+          grant = await PasswordService.authorize(context, AdminScope.start);
+          if (!context.mounted || grant == null) return;
+          await GeolocationService.start(grant: grant, expectedStopEpoch: expectedStopEpoch);
         } else {
           await GeolocationService.stop();
         }
       } on PlatformException {
-        // permission denied or startup error
+        // permission denied, authorization expired or startup error
+      } finally {
+        PasswordService.revoke(grant);
       }
       mainScreenKey.currentState?.refresh();
       return;

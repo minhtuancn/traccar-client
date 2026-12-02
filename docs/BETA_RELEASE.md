@@ -1,5 +1,22 @@
 # ZalGps Android Beta Release
 
+## Candidate beta.8 — offline signing lab only
+
+- Version: `10.2.0-beta.8+166`; branch `signing-lab/beta.8`.
+- Exact source parent: `762ab9e36254b08c3b0757bb8671105df857c39a`.
+- Parent Android 46927540415, Analyze 46927540481 (190 tests),
+  unsigned iOS 46927540413 all SUCCESS.
+- Scope: protected settings/logs/policy, guided diagnostics, explicit
+  appearance persistence, Stop fault isolation and journal observation guards.
+- Candidate artifact only; no tag, GitHub draft, public release or installation
+  on deployed phones. Verify exact signed bytes and certificate first.
+- Native boot/transaction ownership, queue/password upgrade and actual
+  Samsung/MDM remain unverified. Signing a disposable offline candidate is
+  not acceptance of these gates. No remote journal writes/ACK or production
+  changes. Preserve beta.7 bytes; test same-key beta.7 to beta.8 offline only.
+- Do not promote without field and independent native recovery review.
+
+
 ## Candidate beta.6 — signed draft verified
 
 - Version: `10.2.0-beta.6+164`

@@ -308,3 +308,12 @@ grant. Lock screen, private editor navigator, grant-gated import
 preview, hidden home URL and widget tests implemented. New CI and
 physical UI acceptance pending. Full native transaction ownership,
 recovery and beta.8 acceptance remain subsequent gates.
+
+### P0/P1 checkpoint
+
+Settings visibility widget tests and iOS PASS; Android runner lost
+communication after build, runtime NOT VERIFIED. Protect raw logs
+behind a separate grant while localizing public operational status
+(P1 diagnostics polish). Continue independent P1 help/presets/UI
+verification only; P0 full recovery, physical migration and latest
+Android runtime remain open. No release gate waived.

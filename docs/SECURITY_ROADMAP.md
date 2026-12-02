@@ -269,3 +269,16 @@ protection guarantee. Read-only operational ID, diagnostics and logs
 are not converted into administrator-only screens in this increment.
 Native OS lifecycle/camera permission behavior and actual device
 privacy acceptance remain pending.
+
+### Technical log visibility
+
+Pinned SDK source inspection found raw log messages may contain URL,
+device ID and coordinates. Public status no longer retrieves raw logs.
+Separate logs grant protects technical screen and operations; deletion
+requires explicit in-page confirmation. Share is an explicit admin
+action; exported data is sensitive and cannot be recalled once handed
+to the OS. No claim of native log redaction, screenshot/recents
+protection, memory zeroization or cancellation of a native operation
+already dispatched. SDK queue and configuration are not cleared.
+Native startup/watchdog/queue ownership review remains a blocker to
+live journal staging; no automatic rollback or remote apply/ACK.

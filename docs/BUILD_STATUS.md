@@ -715,3 +715,17 @@ no grant, expiry with an open editor, background/resume and
 revocation. Dart compilation and actual widget tests await CI.
 No native screenshot protection or full config transaction claim.
 Signed beta.7 unchanged; no release or production changes.
+
+### Settings privacy and protected logs checkpoint
+
+e6da431 Analyze 46830385595 SUCCESS (all four privacy widget tests);
+iOS 46830385515 SUCCESS; Android 46830385486 debug APK build and
+instrumentation compilation SUCCESS but hosted runner lost communication
+before emulator evidence upload. Android runtime NOT VERIFIED, not an
+application failure diagnosis. A new scoped logs screen removes raw SDK
+log retrieval, export and deletion from public operational status.
+Logs scope required for fetch/share/confirmed clear; expired grant removes
+the content subtree and late read results are ignored. Public status
+now localizes known profile/sync values (P1 independent UX increment).
+Added scope, locked screen and source regression tests; new CI pending.
+No release, no new signed APK or production mutation.

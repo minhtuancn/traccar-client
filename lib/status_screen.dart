@@ -1,16 +1,15 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:traccar_client_sdk/traccar_client_sdk.dart';
 
 import 'config_consistency_status.dart';
 import 'config_journal_status.dart';
 import 'enhanced_tracking_service.dart';
-import 'geolocation_service.dart';
+import 'admin_authorization.dart';
+import 'password_service.dart';
+import 'technical_logs_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'status_refresh_gate.dart';
 
@@ -22,17 +21,14 @@ class StatusScreen extends StatefulWidget {
 }
 
 class _StatusScreenState extends State<StatusScreen> {
-  static final _displayFormat = DateFormat('HH:mm:ss');
   static final _fullFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-  List<LogEntry> _logs = const [];
   EnhancedTrackingStatus? _enhancedStatus;
   ConfigJournalStatus _journalStatus = ConfigJournalStatus.unknown;
   ConfigConsistencyStatus _consistency = ConfigConsistencyStatus.unknown;
   Timer? _refreshTimer;
   final _refreshGate = StatusRefreshGate();
   bool _refreshFailed = false;
-  bool _clearFailed = false;
   Timer? _slowOperationTimer;
 
   void _watchSlowOperation() {
@@ -73,13 +69,11 @@ class _StatusScreenState extends State<StatusScreen> {
       await _refreshGate.run(() async {
         setState(() {});
         _watchSlowOperation();
-        final logs = await GeolocationService.tracker.getLogs();
         final status = await EnhancedTrackingService.getStatus();
         final journalStatus = await ConfigJournalStatus.read();
         final consistency = await ConfigConsistencyStatus.read();
         if (!mounted) return;
         setState(() {
-          _logs = logs.reversed.toList(growable: false);
           _enhancedStatus = status;
           _journalStatus = journalStatus;
           _consistency = consistency;
@@ -97,38 +91,19 @@ class _StatusScreenState extends State<StatusScreen> {
     }
   }
 
-  Future<void> _shareLogs() async {
-    if (_logs.isEmpty) return;
-    final text = _logs.reversed.map((entry) {
-      final t = DateTime.fromMillisecondsSinceEpoch(entry.time);
-      return '${_fullFormat.format(t)} ${entry.message}';
-    }).join('\n');
-    final box = context.findRenderObject() as RenderBox;
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile.fromData(utf8.encode(text), mimeType: 'text/plain')],
-        fileNameOverrides: const ['logs.txt'],
-        sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
-      ),
-    );
-  }
-
-  Future<void> _clearLogs() async {
-    if (_refreshGate.isBusy || !mounted) return;
-    // Share the same gate as periodic/manual refresh. Never allow a delayed
-    // refresh to overwrite a successful clear with an older log snapshot.
+  Future<void> _openTechnicalLogs() async {
+    final grant = await PasswordService.authorize(context, AdminScope.logs);
+    if (grant == null || !mounted) {
+      PasswordService.revoke(grant);
+      return;
+    }
     try {
-      await _refreshGate.run(() async {
-        setState(() => _clearFailed = false);
-        _watchSlowOperation();
-        await GeolocationService.tracker.clearLogs();
-        if (!mounted) return;
-        setState(() => _logs = const []);
-      });
-    } catch (_) {
-      if (mounted) setState(() => _clearFailed = true);
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        allowSnapshotting: false,
+        builder: (_) => TechnicalLogsScreen(grant: grant),
+      ));
     } finally {
-      _finishOperation();
+      PasswordService.revoke(grant);
     }
   }
 
@@ -142,6 +117,14 @@ class _StatusScreenState extends State<StatusScreen> {
     final strings = AppLocalizations.of(context)!;
     final status = _enhancedStatus;
     if (status == null) return const SizedBox.shrink();
+    final profile = switch (status.profile.toLowerCase()) {
+      'driving' => strings.statusProfileDriving,
+      'walking' => strings.statusProfileWalking,
+      'stationary' => strings.statusProfileStationary,
+      'charging' => strings.statusProfileCharging,
+      'battery_saver' || 'batterysaver' => strings.statusProfileBatterySaver,
+      _ => strings.dashboardUnknown,
+    };
     return Card(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       child: Padding(
@@ -152,7 +135,7 @@ class _StatusScreenState extends State<StatusScreen> {
               dense: true,
               leading: const Icon(Icons.route),
               title: Text(strings.statusTrackingProfile),
-              trailing: Text(status.profile.toUpperCase()),
+              trailing: Text(profile),
             ),
             ListTile(
               dense: true,
@@ -163,7 +146,12 @@ class _StatusScreenState extends State<StatusScreen> {
                     ? strings.statusAdaptiveEnabled
                     : strings.statusAdaptiveDisabled,
               ),
-              trailing: Text(status.syncMode.toUpperCase()),
+              trailing: Text(switch (status.syncMode) {
+                'instant' => strings.statusSyncInstant,
+                'batch' => strings.statusSyncBatch,
+                'offline' => strings.statusSyncOffline,
+                _ => strings.dashboardUnknown,
+              }),
             ),
             ListTile(
               dense: true,
@@ -195,14 +183,6 @@ class _StatusScreenState extends State<StatusScreen> {
             icon: const Icon(Icons.refresh),
             onPressed: busy ? null : _refresh,
           ),
-          IconButton(
-            icon: const Icon(Icons.share),
-            onPressed: busy || _logs.isEmpty ? null : _shareLogs,
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete),
-            onPressed: busy ? null : _clearLogs,
-          ),
         ],
       ),
       body: Column(
@@ -213,17 +193,9 @@ class _StatusScreenState extends State<StatusScreen> {
               leading: const Icon(Icons.info_outline),
               title: Text(strings.statusRefreshStale),
             ),
-          if (_clearFailed)
-            ListTile(
-              leading: const Icon(Icons.error_outline),
-              title: Text(strings.statusClearFailed),
-            ),
           Expanded(
-            child: ListView.builder(
-              itemCount: _logs.length + 1,
-              itemBuilder: (_, index) {
-                if (index == 0) {
-                  return Column(children: [
+            child: ListView(
+              children: [
                     if (Platform.isAndroid)
                       ListTile(
                         dense: true,
@@ -250,21 +222,15 @@ class _StatusScreenState extends State<StatusScreen> {
                         }),
                       ),
                     _buildEnhancedStatus(),
-                  ]);
-                }
-                final entry = _logs[index - 1];
-                final t = DateTime.fromMillisecondsSinceEpoch(entry.time);
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: Text(
-                    '${_displayFormat.format(t)} ${entry.message}',
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontFamily: 'monospace',
+                    const Divider(),
+                    ListTile(
+                      leading: const Icon(Icons.lock_outline),
+                      title: Text(strings.technicalLogsTitle),
+                      subtitle: Text(strings.technicalLogsNotice),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _openTechnicalLogs,
                     ),
-                  ),
-                );
-              },
+              ],
             ),
           ),
         ],

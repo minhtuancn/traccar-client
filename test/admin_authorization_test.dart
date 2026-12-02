@@ -85,4 +85,13 @@ void main() {
     expect(auth.valid(enroll, AdminScope.enrollment), isFalse);
     expect(auth.issue(AdminScope.start, authenticatedGeneration: generation), isNull);
   });
+  test('logs authorization is separate from settings, import and password', () {
+    final logs = auth.issue(AdminScope.logs, authenticatedGeneration: auth.generation)!;
+    expect(auth.valid(logs, AdminScope.logs), isTrue);
+    expect(auth.valid(logs, AdminScope.settings), isFalse);
+    expect(auth.valid(logs, AdminScope.import), isFalse);
+    expect(auth.valid(logs, AdminScope.password), isFalse);
+    auth.revokeAll();
+    expect(auth.valid(logs, AdminScope.logs), isFalse);
+  });
 }

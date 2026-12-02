@@ -769,3 +769,16 @@ throwing or timed-out reads to unavailable; never expose stale
 field details. Add failure and superseded-read regressions. New CI
 pending. iOS 46869573742 retry did not execute simulator; latest
 iOS runtime NOT VERIFIED. No release or tracking changes.
+
+### Appearance persistence acceptance checkpoint
+
+343614f68c5a7086f553e2f56030bfddbc5ae2b8 Android 46879119854 and
+Analyze 46879119724 SUCCESS; 181 Flutter tests passed including
+refresh failure and superseded-read regressions. iOS 46879119757
+cancelled; latest iOS runtime remains NOT VERIFIED. Extend debug-only
+offline emulator smoke: select explicit Dark against OS light, restart
+and verify rendered palette; select explicit Light against OS dark,
+restart and verify palette; return to System default and verify both
+OS palettes. No clear-data, uninstall, location or enrollment actions.
+Signed historical APK smoke unchanged. Python syntax/diff checks PASS;
+new hosted emulator evidence pending. No device/production changes.

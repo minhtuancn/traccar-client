@@ -337,3 +337,10 @@ no release or full P0 recovery acceptance inferred from UI smoke.
 Fix the CI-proven policy refresh regression before further UI expansion.
 Retain all previous privacy gates and verify failure/overlap behavior.
 Manual theme persistence remains a separate next acceptance task.
+
+### P1 appearance acceptance
+
+343614f Android/Analyze PASS. Add manual appearance persistence and
+system-follow restoration to offline debug emulator smoke; current
+signed beta.7 stays unchanged. Latest iOS simulator, real device and
+P0 recovery gates remain open. New CI required before acceptance.

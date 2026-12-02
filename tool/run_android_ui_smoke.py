@@ -284,6 +284,76 @@ def run(*, signed=False):
             raise RuntimeError("Expected dashboard dark palette not visible")
     finally:
         device("shell", "cmd", "uimode", "night", "no")
+    # Only exercise new appearance persistence on the development debug
+    # build; signed historical APK acceptance remains unchanged.
+    if not signed:
+        def home():
+            deadline = time.monotonic() + 40
+            while time.monotonic() < deadline:
+                try:
+                    root = tree()
+                except (subprocess.SubprocessError, ET.ParseError):
+                    continue
+                if dismiss_permission(root):
+                    continue
+                button = find_label(root, "Appearance", {PACKAGE})
+                if button is not None:
+                    return root, button
+                time.sleep(1)
+            raise RuntimeError("Home appearance control not observed")
+
+        def choose(label):
+            _, button = home()
+            tap(button)
+            deadline = time.monotonic() + 20
+            while time.monotonic() < deadline:
+                try:
+                    node = find_label(tree(), label, {PACKAGE})
+                except (subprocess.SubprocessError, ET.ParseError):
+                    continue
+                if node is not None:
+                    tap(node)
+                    time.sleep(2)
+                    return
+                time.sleep(1)
+            raise RuntimeError("Appearance option not observed")
+
+        def palette(filename, dark):
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                root, _ = home()
+                if capture(root, filename, expected_dark=dark):
+                    return
+                time.sleep(1)
+            raise RuntimeError("Expected manual appearance palette not observed")
+
+        def restart():
+            device("shell", "am", "force-stop", PACKAGE)
+            device("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=45)
+
+        device("shell", "input", "keyevent", "4")
+        try:
+            # Force opposite OS palette, choose explicit app mode, then
+            # relaunch without clearing preferences or touching tracking.
+            device("shell", "cmd", "uimode", "night", "no")
+            choose("Dark")
+            palette("06-manual-dark.png", True)
+            restart()
+            palette("07-manual-dark-restart.png", True)
+            log("manual_dark_restart=PASS")
+            device("shell", "cmd", "uimode", "night", "yes")
+            choose("Light")
+            palette("08-manual-light.png", False)
+            restart()
+            palette("09-manual-light-restart.png", False)
+            log("manual_light_restart=PASS")
+            choose("System default")
+            palette("10-system-dark-restored.png", True)
+            device("shell", "cmd", "uimode", "night", "no")
+            palette("11-system-light-restored.png", False)
+            log("system_follow_restored=PASS")
+        finally:
+            device("shell", "cmd", "uimode", "night", "no")
     log("ui_smoke=PASS")
 
 

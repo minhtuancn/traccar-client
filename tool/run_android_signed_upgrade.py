@@ -185,7 +185,10 @@ def run(pair=PAIRS, *, credential_check=False):
         x, y = center(node)
         device("shell", "input", "tap", str(x), str(y))
 
-    def wait_for(predicate, *, scroll=False):
+    def wait_for(predicate, *, scroll=False, stage=None):
+        # Only fixed stage names are logged; never dump UI text, XML, or credentials.
+        if stage is not None:
+            log(f"ui_stage_{stage}=START")
         deadline = time.monotonic() + 80
         while time.monotonic() < deadline:
             try:
@@ -200,6 +203,8 @@ def run(pair=PAIRS, *, credential_check=False):
                 continue
             value = predicate(root)
             if value is not None:
+                if stage is not None:
+                    log(f"ui_stage_{stage}=PASS")
                 return value
             if scroll:
                 scroller = next((n for n in root.iter("node") if n.get("package") == PACKAGE
@@ -209,6 +214,8 @@ def run(pair=PAIRS, *, credential_check=False):
                     offline()
                     device("shell", "input", "swipe", str(x), str(y+120), str(x), str(y-220), "450")
             time.sleep(2)
+        if stage is not None:
+            log(f"ui_stage_{stage}=FAIL")
         raise RuntimeError("Expected UI observation not found")
 
     def launch():
@@ -223,12 +230,12 @@ def run(pair=PAIRS, *, credential_check=False):
         editor = wait_for(lambda r: next((n for n in r.iter("node")
             if n.get("package") == PACKAGE
             and n.get("class") == "android.widget.EditText"
-            and n.get("password") == "true"), None))
+            and n.get("password") == "true"), None), stage="credential_editor")
         tap(editor)
         # Synthetic hex only, never written to a file or emitted to stdout.
         offline()
         device("shell", "input", "text", value)
-        tap(wait_for(lambda r: app_label(r, submit)))
+        tap(wait_for(lambda r: app_label(r, submit), stage="credential_submit"))
 
     def require_protected(root):
         # Home may show the device ID; never use it alone as proof of settings.
@@ -238,27 +245,29 @@ def run(pair=PAIRS, *, credential_check=False):
                 raise RuntimeError("Protected configuration exposed before authentication")
 
     def open_settings():
-        tap(wait_for(lambda r: app_label(r, "Change settings"), scroll=True))
+        tap(wait_for(lambda r: app_label(r, "Change settings"), scroll=True, stage="open_settings"))
 
     def settings(password=None):
         open_settings()
         if password is not None:
             prompt = wait_for(lambda r: r if app_label(r, "OK") is not None
                               and any(n.get("package") == PACKAGE and n.get("password") == "true"
-                                      for n in r.iter("node")) else None)
+                                      for n in r.iter("node")) else None, stage="valid_credential_prompt")
             require_protected(prompt)
             edit_password(password, "OK")
         return wait_for(lambda r: r if row(r, "Device identifier", r"[0-9]{8}") and
-                        row(r, "Server URL", r"https://gps\.go7s\.net/") else None)
+                        row(r, "Server URL", r"https://gps\.go7s\.net/") else None,
+                        stage="settings_visible")
 
     def wrong_password(value):
         open_settings()
         prompt = wait_for(lambda r: r if app_label(r, "OK") is not None
                           and any(n.get("package") == PACKAGE and n.get("password") == "true"
-                                  for n in r.iter("node")) else None)
+                                  for n in r.iter("node")) else None, stage="wrong_credential_prompt")
         require_protected(prompt)
         edit_password(value, "OK")
-        denied = wait_for(lambda r: r if app_label(r, "Wrong password") is not None else None)
+        denied = wait_for(lambda r: r if app_label(r, "Wrong password") is not None else None,
+                          stage="wrong_credential_denial")
         require_protected(denied)
         # Do not keep guessing or exercise the limiter on real devices.
 
@@ -316,8 +325,8 @@ def run(pair=PAIRS, *, credential_check=False):
         wrong = secrets.token_hex(8)
         while wrong == password:
             wrong = secrets.token_hex(8)
-        tap(wait_for(lambda r: app_label(r, "Advanced settings"), scroll=True))
-        tap(wait_for(lambda r: app_label(r, "Password"), scroll=True))
+        tap(wait_for(lambda r: app_label(r, "Advanced settings"), scroll=True, stage="baseline_advanced"))
+        tap(wait_for(lambda r: app_label(r, "Password"), scroll=True, stage="baseline_password_item"))
         edit_password(password, "Save")
         # Require actual baseline auth after process recreation, not just
         # successful tapping of the old password editor.

@@ -853,3 +853,21 @@ offline upgrade job; no local Android SDK. Signed fresh UI smoke PASS.
 Explicit opt-in pair beta7-beta8 pins both exact bytes; original pair
 unchanged. No release, no deployment. Physical, queue, password and
 native ownership remain open.
+
+### Immutable beta.7 to beta.8 upgrade accepted
+
+03dffcc6599c2f4c4c07c56382096760939087c5 dispatch 47103626189
+SUCCESS, artifact 15715977978. Fresh offline emulator, independent
+SHA256/signer/package/version both APKs, nondefault distance 57
+persisted before upgrade, install -r and firstInstallTime unchanged,
+ID/URL/accuracy/distance/heartbeat preserved. Evidence checksums
+verified locally. Queue/GPS/password migration NOT VERIFIED in this run.
+
+Add optional credential_check to the same immutable pair: set randomly
+generated synthetic password through beta.7 UI, require wrong denial
+and correct auth after restart, upgrade unchanged bytes, require wrong
+denial and absence of protected field labels before auth, correct
+original password and config, then restart and reauthenticate. No raw
+UI tree, password or screenshots exported by harness. This will test
+behavior only, not independently inspect encrypted storage records.
+New hosted lab pending; no physical or production authorization.

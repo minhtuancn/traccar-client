@@ -19,6 +19,10 @@ on:
           - beta6-beta7
           - beta7-beta8
         default: beta6-beta7
+      credential_check:
+        description: Verify synthetic password migration (beta7-beta8 only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -112,7 +116,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.run_upgrade_lab && github.repository == 'minhtuancn/traccar-client'
     name: Immutable signed beta upgrade lab
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     permissions:
       contents: read
       actions: read
@@ -145,6 +149,7 @@ jobs:
       - name: Run isolated same-key upgrade
         env:
           ZALGPS_UPGRADE_PAIR: ${{ inputs.upgrade_pair }}
+          ZALGPS_UPGRADE_CREDENTIAL_CHECK: ${{ inputs.credential_check }}
         run: ./tool/run_android_journal_tests.sh --upgrade-pair
       - uses: actions/upload-artifact@v4
         if: always()

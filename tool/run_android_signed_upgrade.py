@@ -1,12 +1,13 @@
 """Immutable signed beta UI upgrade lab. Hosted disposable AVD only.
 
 No real device/credentials, enrollment, GPS requests, or network operations.
-The only in-app write is synthetic distance=57 on the fresh baseline install.
+Writes are limited to synthetic distance=57 and an optional disposable password.
 No uninstall, clear-data or filesystem injection between versions.
 """
 import hashlib
 import os
 import re
+import secrets
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -69,8 +70,10 @@ def row(root, title, pattern):
     return candidates[0]
 
 
-def run(pair=PAIRS):
+def run(pair=PAIRS, *, credential_check=False):
     validate_pair(pair)
+    if credential_check and pair != BETA8_PAIR:
+        raise ValueError("Credential scenario requires the reviewed beta7-beta8 pair")
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
         raise RuntimeError("Hosted emulator only")
     sdk = Path(os.environ["ANDROID_HOME"])
@@ -184,10 +187,51 @@ def run(pair=PAIRS):
         device("shell", "input", "keyevent", "82")
         device("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=60)
 
-    def settings():
-        button = wait_for(lambda r: find_label(r, "Change settings", {PACKAGE}), scroll=True)
-        tap(button)
-        return wait_for(lambda r: r if row(r, "Device identifier", r"[0-9]{8}") else None)
+    def app_label(root, label):
+        return find_label(root, label, {PACKAGE})
+
+    def edit_password(value, submit):
+        editor = wait_for(lambda r: next((n for n in r.iter("node")
+            if n.get("package") == PACKAGE
+            and n.get("class") == "android.widget.EditText"
+            and n.get("password") == "true"), None))
+        tap(editor)
+        # Synthetic hex only, never written to a file or emitted to stdout.
+        offline()
+        device("shell", "input", "text", value)
+        tap(wait_for(lambda r: app_label(r, submit)))
+
+    def require_protected(root):
+        # Home may show the device ID; never use it alone as proof of settings.
+        for label in ("Server URL", "Location accuracy", "Distance (meters)",
+                      "Stationary heartbeat (seconds)", "Advanced settings"):
+            if app_label(root, label) is not None or row(root, label, r".+"):
+                raise RuntimeError("Protected configuration exposed before authentication")
+
+    def open_settings():
+        tap(wait_for(lambda r: app_label(r, "Change settings"), scroll=True))
+
+    def settings(password=None):
+        open_settings()
+        if password is not None:
+            prompt = wait_for(lambda r: r if app_label(r, "OK") is not None
+                              and any(n.get("package") == PACKAGE and n.get("password") == "true"
+                                      for n in r.iter("node")) else None)
+            require_protected(prompt)
+            edit_password(password, "OK")
+        return wait_for(lambda r: r if row(r, "Device identifier", r"[0-9]{8}") and
+                        row(r, "Server URL", r"https://gps\.go7s\.net/") else None)
+
+    def wrong_password(value):
+        open_settings()
+        prompt = wait_for(lambda r: r if app_label(r, "OK") is not None
+                          and any(n.get("package") == PACKAGE and n.get("password") == "true"
+                                  for n in r.iter("node")) else None)
+        require_protected(prompt)
+        edit_password(value, "OK")
+        denied = wait_for(lambda r: r if app_label(r, "Wrong password") is not None else None)
+        require_protected(denied)
+        # Do not keep guessing or exercise the limiter on real devices.
 
     def config(root):
         patterns = (
@@ -237,6 +281,24 @@ def run(pair=PAIRS):
         raise RuntimeError("Synthetic setting not durably saved")
     log(pair[0][0] + "_nondefault_configuration_reopened=PASS")
 
+    password = None
+    if credential_check:
+        password = secrets.token_hex(8)
+        wrong = secrets.token_hex(8)
+        while wrong == password:
+            wrong = secrets.token_hex(8)
+        tap(wait_for(lambda r: app_label(r, "Advanced settings"), scroll=True))
+        tap(wait_for(lambda r: app_label(r, "Password"), scroll=True))
+        edit_password(password, "Save")
+        # Require actual baseline auth after process recreation, not just
+        # successful tapping of the old password editor.
+        device("shell", "am", "force-stop", PACKAGE)
+        launch()
+        wrong_password(wrong)
+        if config(settings(password)) != expected:
+            raise RuntimeError("Baseline configuration changed during credential setup")
+        log("beta7_password_required_and_valid=PASS")
+
     device("shell", "am", "force-stop", PACKAGE)
     offline()
     if device("install", "-r", paths[1], timeout=90).splitlines()[-1:] != ["Success"]:
@@ -245,11 +307,24 @@ def run(pair=PAIRS):
         raise RuntimeError("First install time changed")
     log("in_place_upgrade_and_install_time=PASS")
     launch()
-    after = config(settings())
+    if credential_check:
+        wrong_password(wrong)
+        log("beta8_wrong_password_denied_and_fields_hidden=PASS")
+    after = config(settings(password))
     if after != expected:
         raise RuntimeError("Visible configuration changed after upgrade")
     log("device_id_url_accuracy_distance_heartbeat_preserved=PASS")
-    log("queue_gps_password_migration=NOT_VERIFIED")
+    if credential_check:
+        log("beta8_original_password_authenticates=PASS")
+        device("shell", "am", "force-stop", PACKAGE)
+        launch()
+        if config(settings(password)) != expected:
+            raise RuntimeError("Configuration changed after credential restart")
+        log("beta8_password_after_restart=PASS")
+        log("password_migration_ui=PASS")
+        log("secure_storage_record_and_queue_gps=NOT_VERIFIED")
+    else:
+        log("queue_gps_password_migration=NOT_VERIFIED")
     log("upgrade_lab=PASS")
 
 
@@ -259,8 +334,10 @@ if __name__ == "__main__":
         parser = argparse.ArgumentParser()
         parser.add_argument("--pair", choices=("beta6-beta7", "beta7-beta8"),
                             default="beta6-beta7")
+        parser.add_argument("--credential-check", action="store_true")
         args = parser.parse_args()
-        run(BETA8_PAIR if args.pair == "beta7-beta8" else PAIRS)
+        run(BETA8_PAIR if args.pair == "beta7-beta8" else PAIRS,
+            credential_check=args.credential_check)
     except Exception as error:
         # Never emit raw UI, command stdout, or synthetic identifiers.
         print("Upgrade lab FAILED: " + (str(error) if isinstance(error, RuntimeError) else type(error).__name__))

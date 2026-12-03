@@ -76,3 +76,14 @@ Fetch exact successful beta.8 attempt 2 and artifact 15697069693,
 verify size, SHA256 and signer/package/version independently in hosted
 emulator before installation. Original beta6-beta7 remains the default.
 The new pair is authorized for disposable offline testing only.
+
+### Beta.7 to beta.8 offline lab accepted
+
+Run 47103626189 artifact 15715977978: pinned bytes, signer, package,
+version, in-place install and five fields PASS. No queue, GPS or
+password evidence yet. Run separate explicit credential_check=true
+with beta7-beta8 pair on fresh offline emulator to verify migration
+through normal UI. Synthetic random password stays in runner memory
+and transient adb input; never log or upload password or UI tree.
+Encrypted-record inspection, physical Samsung and queue/GPS still
+separate acceptance. Preserve original signed artifacts.

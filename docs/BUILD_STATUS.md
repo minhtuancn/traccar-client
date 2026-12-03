@@ -824,3 +824,18 @@ the existing SDK via its current native implementation; uninitialized
 preferences can produce an ancillary cleanup warning. No claim of
 verified stopped state, native boot exclusion, queue quiescence, or
 production recovery. No signing/release.
+
+### Beta.8 lab and upgrade harness checkpoint
+
+762ab9e36254b08c3b0757bb8671105df857c39a Android 46927540415,
+Analyze 46927540481 and iOS 46927540413 SUCCESS; 190 tests.
+Separate signing-lab/beta.8 commit 01bf2aa6ce35c1bc6c7a4fbc4b2b680c2bfbe762
+only changes candidate version/notes. Run 46994517131 attempt 1 passed
+signed APK build, preparation, debug build and instrumentation compile,
+then hosted runner lost communication; no uploaded APK or signed
+emulator evidence. Exact-run retry requested; release HOLD.
+Prepare reusable upgrade harness with immutable beta.7 baseline and
+validated beta.8 metadata shape. CLI remains original beta.6->beta.7;
+no beta.8 digest pinned, workflow activated or candidate upgrade
+performed. Native recovery, GPS/queue/password and physical acceptance
+remain open. No change to signed historical bytes.

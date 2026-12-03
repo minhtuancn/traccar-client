@@ -1,7 +1,7 @@
-"""Immutable beta.6 -> beta.7 UI upgrade lab. Hosted disposable AVD only.
+"""Immutable signed beta UI upgrade lab. Hosted disposable AVD only.
 
 No real device/credentials, enrollment, GPS requests, or network operations.
-The only in-app write is synthetic distance=57 on the fresh beta.6 install.
+The only in-app write is synthetic distance=57 on the fresh baseline install.
 No uninstall, clear-data or filesystem injection between versions.
 """
 import hashlib
@@ -22,6 +22,27 @@ PAIRS = (
     ("beta7", "zalgps-10.2.0-beta.7.apk", 71000682, 165,
      "b4019538a1308f2f303dd408a51bafc92aa3e45f03a7fd54ae5b3e330d16fef9"),
 )
+
+
+def validate_pair(pair):
+    """Accept the original immutable pair or a separately pinned successor.
+    The beta.7 baseline can never be replaced by caller-provided bytes.
+    A future beta.8 pin must be reviewed in source after artifact acceptance;
+    no environment/network discovery or mutable release lookup is allowed.
+    """
+    if pair == PAIRS:
+        return
+    if not isinstance(pair, tuple) or len(pair) != 2 or pair[0] != PAIRS[1]:
+        raise ValueError("Unapproved upgrade baseline")
+    candidate = pair[1]
+    if not isinstance(candidate, tuple) or len(candidate) != 5:
+        raise ValueError("Invalid candidate pin")
+    folder, filename, size, code, digest = candidate
+    if (folder != "beta8" or filename != "zalgps-10.2.0-beta.8.apk" or
+            type(size) is not int or size <= 0 or type(code) is not int or code != 166 or
+            not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest) or
+            digest in {PAIRS[0][4], PAIRS[1][4], "0" * 64}):
+        raise ValueError("Invalid candidate pin")
 
 
 def row(root, title, pattern):
@@ -56,7 +77,8 @@ def row(root, title, pattern):
     return candidates[0]
 
 
-def run():
+def run(pair=PAIRS):
+    validate_pair(pair)
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
         raise RuntimeError("Hosted emulator only")
     sdk = Path(os.environ["ANDROID_HOME"])
@@ -105,7 +127,7 @@ def run():
     log("fresh_offline_emulator=true")
 
     paths = []
-    for folder, filename, size, code, digest in PAIRS:
+    for folder, filename, size, code, digest in pair:
         path = inputs / folder / filename
         if path.stat().st_size != size or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise RuntimeError("Pinned APK bytes mismatch")
@@ -193,8 +215,8 @@ def run():
 
     offline()
     if device("install", paths[0], timeout=90).splitlines()[-1:] != ["Success"]:
-        raise RuntimeError("beta.6 install failed")
-    first_install = package_observation(164)
+        raise RuntimeError("Baseline install failed")
+    first_install = package_observation(pair[0][3])
     device("shell", "pm", "revoke", PACKAGE, "android.permission.POST_NOTIFICATIONS")
     device("shell", "pm", "set-permission-flags", PACKAGE,
            "android.permission.POST_NOTIFICATIONS", "user-set", "user-fixed")
@@ -221,13 +243,13 @@ def run():
     expected = config(settings())
     if expected != baseline[:3] + ("57",) + baseline[4:]:
         raise RuntimeError("Synthetic setting not durably saved")
-    log("beta6_nondefault_configuration_reopened=PASS")
+    log(pair[0][0] + "_nondefault_configuration_reopened=PASS")
 
     device("shell", "am", "force-stop", PACKAGE)
     offline()
     if device("install", "-r", paths[1], timeout=90).splitlines()[-1:] != ["Success"]:
         raise RuntimeError("Signed in-place upgrade failed")
-    if package_observation(165) != first_install:
+    if package_observation(pair[1][3]) != first_install:
         raise RuntimeError("First install time changed")
     log("in_place_upgrade_and_install_time=PASS")
     launch()

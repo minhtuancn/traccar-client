@@ -56,3 +56,15 @@ upgrade; adb install -r and firstInstallTime PASS; Device ID, URL,
 accuracy, distance and heartbeat unchanged. Actual queue, GPS,
 password migration and Samsung physical behavior remain unverified.
 Do not represent this as approval to deploy beta.8 or production.
+
+### Beta.8 lab preparation
+
+Candidate version 10.2.0-beta.8+166 is artifact-only on signing-lab/beta.8.
+Do not publish a draft to enable testing. First require exact successful
+run and artifact identity, checksum, signer and package/version.
+The upgrade harness can now accept a source-reviewed successor pair;
+its command-line entry still runs only the original immutable pair.
+Pin beta.8 size/digest only after independent download verification;
+then add the exact run/SHA/artifact fetch and explicit opt-in mode.
+Existing beta.7 bytes, original upgrade pair and field gates remain
+unchanged. Synthetic metadata tests are not APK acceptance.

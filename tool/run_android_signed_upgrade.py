@@ -101,16 +101,45 @@ def run(pair=PAIRS, *, credential_check=False):
         with (out / "upgrade.txt").open("a") as f:
             f.write(value + "\n")
 
-    def isolated():
-        serials = [line.split()[0] for line in cmd(adb, "devices").splitlines()[1:] if line.strip()]
-        if serials != [SERIAL] or device("shell", "getprop", "ro.kernel.qemu") != "1":
+    def isolated(deadline=None):
+        def timeout():
+            if deadline is None:
+                return 40
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError("Offline guard failed")
+            return remaining
+
+        serials = [line.split()[0] for line in cmd(adb, "devices", timeout=timeout()).splitlines()[1:] if line.strip()]
+        if serials != [SERIAL] or device("shell", "getprop", "ro.kernel.qemu", timeout=timeout()) != "1":
             raise RuntimeError("Not the disposable emulator")
 
     def offline():
-        isolated()
-        if device("shell", "settings", "get", "global", "airplane_mode_on") != "1" or device(
-                "shell", "settings", "get", "global", "wifi_on") != "0":
-            raise RuntimeError("Offline guard failed")
+        deadline = time.monotonic() + 30
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError("Offline guard failed")
+            isolated(deadline=deadline)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError("Offline guard failed")
+            airplane = device("shell", "settings", "get", "global", "airplane_mode_on",
+                              timeout=remaining) == "1"
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError("Offline guard failed")
+            wifi = device("shell", "settings", "get", "global", "wifi_on",
+                          timeout=remaining) == "0"
+            log(f"offline_diagnostic airplane_mode={airplane} wifi_disabled={wifi}")
+            if time.monotonic() >= deadline:
+                raise RuntimeError("Offline guard failed")
+            if airplane and wifi:
+                return
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError("Offline guard failed")
+            time.sleep(min(2, remaining))
 
     isolated()
     device("shell", "cmd", "connectivity", "airplane-mode", "enable")

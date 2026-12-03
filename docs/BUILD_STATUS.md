@@ -871,3 +871,20 @@ original password and config, then restart and reauthenticate. No raw
 UI tree, password or screenshots exported by harness. This will test
 behavior only, not independently inspect encrypted storage records.
 New hosted lab pending; no physical or production authorization.
+
+### Credential lab retry checkpoint
+
+Exact 1f46a7a4195a97323ca5da15615f5609c744bb85 run 47104864360
+failed before baseline APK installation: both pinned APK hashes/signer/
+version passed; subsequent offline guard failed. No password migration
+or settings privacy result. Preserve fail-closed guard; OMP's scoped
+change retries read-only isolation observations up to 30 seconds with
+monotonic budget and checks deadline before accepting airplane mode
+and disabled Wi-Fi. No change to APK bytes, no network enablement or
+location permission. Not a hard real-time deadline. New hosted run
+required. Prior 47104879839 Android failed resolving Kotlin plugin
+2.3.21; Analyze passed, iOS cancelled. Do not change pinned SDK solely
+for an unconfirmed repository-resolution problem.
+
+Server web mock-first 3aef057ba both hosted jobs 47119624640 and
+47119624463 SUCCESS (synthetic dashboard only, no live API).

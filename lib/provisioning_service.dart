@@ -6,6 +6,11 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'activation_code.dart';
+import 'admin_authorization.dart';
+import 'config_journal_status.dart';
+import 'password_service.dart';
+import 'client_policy_service.dart';
 import 'configuration_service.dart';
 import 'geolocation_service.dart';
 import 'preferences.dart';
@@ -54,7 +59,26 @@ class ProvisioningService {
     return <String, dynamic>{'id': id, 'name': name};
   }
 
-  static Future<String> enroll(String code, {bool linkExisting = false}) async {
+  static bool _enrolling = false;
+
+  static Future<String> enroll(String code, {bool linkExisting = false,
+      required AdminGrant grant, required int expectedStopEpoch}) async {
+    if (_enrolling) throw StateError('Enrollment already in progress');
+    _enrolling = true;
+    try {
+      return await _enroll(code, linkExisting: linkExisting, grant: grant,
+          expectedStopEpoch: expectedStopEpoch);
+    } finally {
+      _enrolling = false;
+      PasswordService.revoke(grant);
+    }
+  }
+
+  static Future<String> _enroll(String code, {required bool linkExisting,
+      required AdminGrant grant, required int expectedStopEpoch}) async {
+    PasswordService.require(grant, AdminScope.enrollment);
+    await ClientPolicyService.requireFields([Preferences.id, Preferences.url]);
+    await ConfigRecoveryGuard.requireClear();
     final currentId = Preferences.instance.getString(Preferences.id);
     final currentUrl = Preferences.instance.getString(Preferences.url);
     final existingId = linkExisting ? currentId : null;
@@ -65,18 +89,30 @@ class ProvisioningService {
         await GeolocationService.tracker.isTracking()) {
       throw StateError('Enrollment is only available before manual tracking');
     }
-    if (!RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(code)) {
+    if (ActivationCode.parse(code) == null) {
       throw const FormatException('Invalid activation code');
     }
     final model = await _deviceInfo.invokeMethod<String>('model') ?? 'Android';
+    final installation = await _installationId();
+    PasswordService.require(grant, AdminScope.enrollment);
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
     try {
       final request = await client.postUrl(endpoint).timeout(const Duration(seconds: 15));
       request.followRedirects = false;
       request.headers.contentType = ContentType.json;
+      await ClientPolicyService.requireFields([Preferences.id, Preferences.url]);
+      await ConfigRecoveryGuard.requireClear();
+      if (expectedStopEpoch != GeolocationService.stopEpoch ||
+          currentId != Preferences.instance.getString(Preferences.id) ||
+          currentUrl != Preferences.instance.getString(Preferences.url) ||
+          (!linkExisting && !Preferences.canEnroll) ||
+          await GeolocationService.tracker.isTracking()) {
+        throw StateError('Enrollment authorization or configuration changed');
+      }
+      PasswordService.require(grant, AdminScope.enrollment);
       request.write(jsonEncode({
         'activationCode': code,
-        'installationId': await _installationId(),
+        'installationId': installation,
         'model': model,
         if (linkExisting) 'existingDeviceId': existingId,
       }));
@@ -92,24 +128,19 @@ class ProvisioningService {
       final registration = validateResponse(
         jsonDecode(utf8.decode(bytes)), expectedExistingId: existingId,
       );
-      if ((!linkExisting && !Preferences.canEnroll) ||
-          Preferences.instance.getString(Preferences.id) != currentId ||
-          Preferences.instance.getString(Preferences.url) != currentUrl ||
-          await GeolocationService.tracker.isTracking()) {
-        throw StateError('Tracking configuration changed during enrollment');
-      }
-      // The locally reviewed defaults are already set for fresh installations.
-      // Do not apply arbitrary remote settings or start location tracking here.
-      if (!linkExisting) {
-        await ConfigurationService.applyParameters(
-          {Preferences.id: registration['id']},
-          url: gpsUrl,
-          provisioning: true,
-        );
-      }
+      // Recheck the local identity and eligibility under the same write owner
+      // as manual/QR/managed edits, after the network request has completed.
       final name = registration['name'] as String;
-      await Preferences.instance.setString(Preferences.provisionedName, name);
-      await Preferences.disableEnrollment();
+      await ConfigurationService.finalizeEnrollment(
+        grant: grant,
+        expectedStopEpoch: expectedStopEpoch,
+        expectedId: currentId,
+        expectedUrl: currentUrl,
+        registeredId: registration['id'] as String,
+        registeredName: name,
+        registeredUrl: gpsUrl,
+        linkExisting: linkExisting,
+      );
       unawaited(PushService.refreshRegistration());
       return name;
     } finally {

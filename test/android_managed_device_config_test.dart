@@ -95,6 +95,14 @@ void main() {
     expect(receiverSource, contains('sharedTracker()'));
     expect(receiverSource, contains('tracker.state.value.enabled'));
     expect(receiverSource, contains('TrackingWatchdogScheduler.schedule'));
+    final firstGuard = receiverSource.indexOf('ConfigIntentJournal.permitsWatchdogRecovery(appContext)');
+    final sdkLookup = receiverSource.indexOf('val tracker = sharedTracker()');
+    final secondGuard = receiverSource.indexOf('ConfigIntentJournal.permitsWatchdogRecovery(appContext)', firstGuard + 1);
+    final restart = receiverSource.indexOf('tryStartTrackerService(appContext)');
+    expect(firstGuard, greaterThanOrEqualTo(0));
+    expect(firstGuard, lessThan(sdkLookup));
+    expect(secondGuard, greaterThan(sdkLookup));
+    expect(secondGuard, lessThan(restart));
   });
 
   test('central tracking lifecycle arms and cancels the watchdog', () {
@@ -113,7 +121,7 @@ void main() {
     expect(service, contains('await tracker.stop();'));
     expect(service, contains('await TrackingWatchdog.cancel();'));
 
-    expect(screen, contains('await GeolocationService.start();'));
+    expect(screen, contains('await GeolocationService.start(grant: grant, expectedStopEpoch: expectedStopEpoch);'));
     expect(screen, contains('await GeolocationService.stop();'));
     expect(screen, isNot(contains('TrackingWatchdog.arm()')));
     expect(screen, isNot(contains('TrackingWatchdog.cancel()')));

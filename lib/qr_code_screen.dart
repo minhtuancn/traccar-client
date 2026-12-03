@@ -2,11 +2,14 @@ import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import 'configuration_service.dart';
+import 'activation_code.dart';
+import 'configuration_import_dialog.dart';
 import 'l10n/app_localizations.dart';
 
 class QrCodeScreen extends StatefulWidget {
-  const QrCodeScreen({super.key});
+  const QrCodeScreen({super.key, this.activationOnly = false});
+
+  final bool activationOnly;
 
   @override
   State<QrCodeScreen> createState() => _QrCodeScreenState();
@@ -29,14 +32,22 @@ class _QrCodeScreenState extends State<QrCodeScreen> {
   }
 
   void _onDetect(BarcodeCapture capture) async {
-    if (_scanned) return;
+    if (_scanned || capture.barcodes.isEmpty) return;
     final barcode = capture.barcodes.first;
     final rawValue = barcode.rawValue;
     if (rawValue == null) return;
+    if (widget.activationOnly) {
+      final code = ActivationCode.parse(rawValue);
+      if (code == null) return;
+      _scanned = true;
+      if (mounted) Navigator.pop(context, code);
+      return;
+    }
     final uri = Uri.tryParse(rawValue);
     if (uri == null || uri.scheme.isEmpty) return;
     _scanned = true;
-    await ConfigurationService.applyUri(uri);
+    await reviewConfigurationImport(context, uri);
+    // Return instead of repeatedly prompting on a still-visible QR.
     if (mounted) Navigator.pop(context);
   }
 
@@ -44,7 +55,9 @@ class _QrCodeScreenState extends State<QrCodeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.settingsTitle),
+        title: Text(widget.activationOnly
+            ? AppLocalizations.of(context)!.enrollScanCode
+            : AppLocalizations.of(context)!.settingsTitle),
         actions: [
           ValueListenableBuilder<MobileScannerState>(
             valueListenable: _controller,

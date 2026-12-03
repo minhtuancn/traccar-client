@@ -29,6 +29,14 @@ void main() {
     expect(main, contains('GeolocationService.init('));
     expect(settings, isNot(contains('GeolocationService.tracker.setConfig')));
     expect(configuration, isNot(contains('GeolocationService.tracker.setConfig')));
+    expect(settings, contains('ConfigurationService.applyLocalSetting'));
+    expect(settings, isNot(matches(r'Preferences\.instance\s*\.set(?:Int|String|Bool)\(')));
+    expect(settings, isNot(contains('GeolocationService.setConfig(')));
+    expect(settings, isNot(contains('EnhancedTrackingService.apply(')));
+    expect(configuration, contains('static final _writes = ConfigurationWriteGate.shared'));
+    expect(configuration, contains('Future<void> applyReviewedImport'));
+    expect(configuration, contains('await _applyParameters(validated, url: null, provisioning: false)'));
+
   });
 
   test('enhanced preferences persist adaptive and sync settings', () {

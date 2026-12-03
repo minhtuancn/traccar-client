@@ -1,5 +1,6 @@
 package org.traccar.client
 
+import android.content.Context
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.CoroutineScope
@@ -7,8 +8,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class EnhancedTrackingBridge(messenger: BinaryMessenger) {
+class EnhancedTrackingBridge(messenger: BinaryMessenger, context: Context) {
+    private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val channel = MethodChannel(messenger, CHANNEL)
 
@@ -22,6 +25,10 @@ class EnhancedTrackingBridge(messenger: BinaryMessenger) {
                             result.success(null)
                         }
                         "getStatus" -> result.success(getStatus())
+                        "getConfiguredSettings" -> result.success(getConfiguredSettings())
+                        "getJournalStatus" -> result.success(withContext(Dispatchers.IO) {
+                            ConfigIntentJournal.inspect(appContext)
+                        })
                         "syncNow" -> {
                             sharedTracker()?.syncNow()
                             result.success(null)
@@ -84,15 +91,26 @@ class EnhancedTrackingBridge(messenger: BinaryMessenger) {
         }
     }
 
+    // Base configured values, not motion-adjusted/effective sampling cadence.
+    // Do not expose identity, credentials, server URL or other settings.
+    private suspend fun getConfiguredSettings(): Map<String, Any> {
+        val config = sharedTracker()?.config ?: error("Tracker is not initialized")
+        return mapOf(
+            "accuracy" to config.location.accuracy.name.lowercase(),
+            "distance" to config.location.distanceMeters,
+            "interval" to config.location.intervalSeconds,
+            "heartbeat" to config.location.heartbeatIntervalSeconds,
+            "adaptive_tracking" to config.adaptiveTracking.enabled,
+            "sync_mode" to config.smartSync.mode.name.lowercase(),
+            "sync_batch_size" to config.smartSync.batchSize,
+            "sync_batch_interval" to config.smartSync.batchIntervalSeconds,
+            "heartbeat_max_age" to config.location.heartbeatMaxAgeSeconds,
+        )
+    }
+
     private suspend fun getStatus(): Map<String, Any?> {
-        val tracker = sharedTracker()
-            ?: return mapOf(
-                "profile" to "default",
-                "syncMode" to "instant",
-                "adaptiveEnabled" to false,
-                "pendingPositionCount" to 0L,
-                "lastSuccessfulSyncMillis" to null,
-            )
+        // Unknown tracker state must not look like an empty durable queue.
+        val tracker = sharedTracker() ?: error("Tracker is not initialized")
         return mapOf(
             "profile" to tracker.profile.value.name.lowercase(),
             "syncMode" to tracker.config.smartSync.mode.name.lowercase(),

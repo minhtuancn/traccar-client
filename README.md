@@ -2,13 +2,25 @@
 
 ZalGps is based on the official [Traccar Client](https://www.traccar.org/client) app. It keeps Traccar server/protocol compatibility while adding reliability features for long-running Android tracking and managed-device deployments.
 
-## Current beta
+## Current beta — December 3, 2026
 
-**Android beta candidate:** `10.2.0-beta.5+163` (2026-11-27). Signed build and backend verification passed; physical-device acceptance is pending. The latest public signed beta remains beta.3.
+**Android signed lab candidate:** `10.2.0-beta.8+166` (artifact only,
+not a published release). Exact candidate commit `01bf2aa`, [signing run
+46994517131, attempt 2](https://github.com/minhtuancn/traccar-client/actions/runs/46994517131).
+[APK artifact](https://github.com/minhtuancn/traccar-client/actions/runs/46994517131/artifacts/15697069693)
+requires authorized GitHub access. APK SHA-256:
+`f75615c6f4d0a9a0b78757691889ba88d2a9bc100a5a8a8232bc5110680ce15d`.
+Same certificate as beta.7. Fresh signed offline emulator smoke passed.
+[In-place upgrade beta.7 to beta.8](https://github.com/minhtuancn/traccar-client/actions/runs/47103626189)
+passed independent signer/package/version checks and preservation of five
+configuration fields and first-install time. Password migration, queue/GPS,
+native recovery and physical-device acceptance are not yet complete.
+Keep signed historical artifacts unchanged; do not promote to production.
 
-ZalGps branding (new app name and launcher icon) is included alongside the resilient-tracking stack. The beta includes managed-device watchdog/recovery, fresh-position heartbeat, adaptive tracking profiles, Smart Sync, and durable queue telemetry.
-
-See [`CHANGELOG.md`](CHANGELOG.md) for release changes, [`docs/BETA_RELEASE.md`](docs/BETA_RELEASE.md) for installation/validation guidance, and [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md) for exact CI and artifact evidence. Download the signed beta.5 draft using an authorized maintainer account from [GitHub Releases](https://github.com/minhtuancn/traccar-client/releases).
+Current development: [PR #7](https://github.com/minhtuancn/traccar-client/pull/7),
+branch `feat/parallel-p1-p3`. See [build evidence](docs/BUILD_STATUS.md),
+[field acceptance](docs/FIELD_ACCEPTANCE.md), [roadmap](docs/ROADMAP.md)
+and [repository identity and CI migration](docs/REPOSITORY_CI_MIGRATION.md).
 
 ## Fork enhancements
 
@@ -19,7 +31,7 @@ See [`CHANGELOG.md`](CHANGELOG.md) for release changes, [`docs/BETA_RELEASE.md`]
 - **Sync telemetry** — Status shows pending queued-position count and the last successful queued upload time.
 - **Managed Android deployment** — Device Admin/Device Owner support, boot/update recovery, and normal Recent Apps visibility in beta.5.
 - **Device registration** — one-use activation codes for new Android installations, or ID-bound linking for existing Traccar devices without changing their identity.
-- **Status visibility** — the Status screen shows the current adaptive profile, sync mode, queue health, and diagnostic logs.
+- **Status visibility** — the Status screen shows the current adaptive profile, sync mode, queue health, and diagnostic logs. Post-beta.6 development adds local journal inspection and nine-field Preferences/SDK comparison; this does not enable remote apply or report measured GPS cadence.
 
 The Android app consumes the enhanced native SDK from the pinned `vendor/traccar-client-sdk` git submodule. Gradle dependency substitution replaces the official native Maven dependency with that pinned source build. This keeps builds reproducible without publishing over Traccar's official Maven coordinates.
 
@@ -64,6 +76,23 @@ See:
 - [`docs/ENHANCED_TRACKING.md`](docs/ENHANCED_TRACKING.md) — fork architecture, settings, status telemetry, build and verification workflow.
 - [`docs/ANDROID_MANAGED_DEVICE.md`](docs/ANDROID_MANAGED_DEVICE.md) — managed-device / Device Owner deployment and Android recovery behavior.
 - [`docs/superpowers/plans/2026-09-17-resilient-tracking.md`](docs/superpowers/plans/2026-09-17-resilient-tracking.md) — implementation status, remaining device gates and history.
+
+## Deployment status (2026-12-03)
+
+- Beta.8: signed artifact and five-field offline upgrade lab PASS.
+  Separate password UI acceptance remains pending; not a public release.
+- Development baseline 762ab9e: Android, Flutter Analyze (190 tests) and
+  unsigned iOS simulator build/isolated preview passed. Not full iOS tracking.
+- Security improvements include secure local credential verification,
+  scoped admin authorization and protected settings/logs/policy details.
+  Android journal observation holds new config/startup mutations on
+  unresolved state; native cross-process transaction ownership is still open.
+- Existing provisioning/Traccar remain the operational backend. Go V2
+  management and mock-first fleet web UI are being developed in
+  [ZalGPS Server](https://github.com/vietkeynet/ZalGPS-server/tree/feat/zalgps-v2-go/v2).
+  No live remote config apply/ACK or new production deployment.
+- See [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md) and
+  [field acceptance](docs/FIELD_ACCEPTANCE.md).
 
 ## Build
 

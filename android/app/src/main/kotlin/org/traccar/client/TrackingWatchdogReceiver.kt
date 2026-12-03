@@ -29,6 +29,13 @@ class TrackingWatchdogReceiver : BroadcastReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             var keepArmed = false
             try {
+                // Inspect before reconstructing the SDK, which may bootstrap
+                // persisted state. Never clear a pending or unreadable intent.
+                if (!ConfigIntentJournal.permitsWatchdogRecovery(appContext)) {
+                    Log.w(TAG, "Watchdog recovery held by configuration journal")
+                    TrackingWatchdogScheduler.cancel(appContext)
+                    return@launch
+                }
                 val tracker = sharedTracker()
                 if (tracker == null) {
                     Log.d(TAG, "No persisted tracker configuration; watchdog disarmed")
@@ -47,14 +54,26 @@ class TrackingWatchdogReceiver : BroadcastReceiver() {
                     return@launch
                 }
 
+                // Recheck after reading tracking and permission state.
+                // This is not atomic with the SDK's independent writers.
+                if (!tracker.state.value.enabled ||
+                    !ConfigIntentJournal.permitsWatchdogRecovery(appContext)
+                ) {
+                    keepArmed = false
+                    TrackingWatchdogScheduler.cancel(appContext)
+                    return@launch
+                }
                 tryStartTrackerService(appContext)
             } catch (e: Exception) {
                 Log.w(TAG, "Watchdog recovery attempt failed", e)
             } finally {
-                if (keepArmed) {
-                    TrackingWatchdogScheduler.schedule(appContext)
+                try {
+                    if (keepArmed && ConfigIntentJournal.permitsWatchdogRecovery(appContext)) {
+                        TrackingWatchdogScheduler.schedule(appContext)
+                    }
+                } finally {
+                    pending.finish()
                 }
-                pending.finish()
             }
         }
     }

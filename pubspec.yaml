@@ -1,7 +1,7 @@
 name: traccar_client
 description: "ZalGps GPS tracking client"
 publish_to: 'none'
-version: 10.2.0-beta.5+163
+version: 10.2.0-beta.6+164
 
 environment:
   sdk: ^3.7.2
@@ -23,6 +23,7 @@ dependencies:
   shared_preferences_android: ^2.4.23
   mobile_scanner: ^7.4.0
   flutter_secure_storage: ^11.0.0
+  cryptography: ^2.9.0
   app_links: ^7.0.0
   app_settings: ^9.0.0
   share_plus: ^13.3.0

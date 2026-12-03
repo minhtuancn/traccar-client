@@ -68,3 +68,11 @@ Pin beta.8 size/digest only after independent download verification;
 then add the exact run/SHA/artifact fetch and explicit opt-in mode.
 Existing beta.7 bytes, original upgrade pair and field gates remain
 unchanged. Synthetic metadata tests are not APK acceptance.
+
+### Pinned beta.7 to beta.8 offline lab
+
+Dispatch Build with run_upgrade_lab=true and upgrade_pair=beta7-beta8.
+Fetch exact successful beta.8 attempt 2 and artifact 15697069693,
+verify size, SHA256 and signer/package/version independently in hosted
+emulator before installation. Original beta6-beta7 remains the default.
+The new pair is authorized for disposable offline testing only.

@@ -839,3 +839,17 @@ validated beta.8 metadata shape. CLI remains original beta.6->beta.7;
 no beta.8 digest pinned, workflow activated or candidate upgrade
 performed. Native recovery, GPS/queue/password and physical acceptance
 remain open. No change to signed historical bytes.
+
+### Signed beta.8 artifact accepted for isolated upgrade lab
+
+Exact candidate 01bf2aa6ce35c1bc6c7a4fbc4b2b680c2bfbe762,
+run 46994517131 attempt 2 SUCCESS; APK artifact 15697069693,
+evidence 15697303614. Downloaded APK 72140782 bytes, SHA256
+f75615c6f4d0a9a0b78757691889ba88d2a9bc100a5a8a8232bc5110680ce15d
+matches artifact checksum and signed-emulator digest. Hosted signer
+1779fcc58da759bb71b1b65995039fa1cab6205361d53095005565e8dc52367f.
+Independent apksigner and aapt on downloaded bytes will run in the
+offline upgrade job; no local Android SDK. Signed fresh UI smoke PASS.
+Explicit opt-in pair beta7-beta8 pins both exact bytes; original pair
+unchanged. No release, no deployment. Physical, queue, password and
+native ownership remain open.

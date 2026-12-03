@@ -9,9 +9,16 @@ on:
   workflow_dispatch:
     inputs:
       run_upgrade_lab:
-        description: Verify immutable beta.6 to beta.7 upgrade on a fresh offline emulator
+        description: Verify a pinned signed upgrade on a fresh offline emulator
         type: boolean
         default: false
+      upgrade_pair:
+        description: Exact immutable APK pair
+        type: choice
+        options:
+          - beta6-beta7
+          - beta7-beta8
+        default: beta6-beta7
 
 permissions:
   contents: read
@@ -117,15 +124,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: minhtuancn/traccar-client
+          UPGRADE_PAIR: ${{ inputs.upgrade_pair }}
         run: |
           set -euo pipefail
           input="$RUNNER_TEMP/zalgps-upgrade-input"
           mkdir -p "$input/beta6" "$input/beta7"
-          gh run view 46209498063 --json headSha,conclusion --jq 'select(.headSha=="269c08a70b63708bff1d0e04e456a16b8515777c" and .conclusion=="success") | .headSha' | grep -Fx 269c08a70b63708bff1d0e04e456a16b8515777c
-          gh run download 46209498063 -n zalgps-10.2.0-beta.6 -D "$input/beta6"
+          if [[ "$UPGRADE_PAIR" == beta6-beta7 ]]; then
+            gh run view 46209498063 --json headSha,conclusion --jq 'select(.headSha=="269c08a70b63708bff1d0e04e456a16b8515777c" and .conclusion=="success") | .headSha' | grep -Fx 269c08a70b63708bff1d0e04e456a16b8515777c
+            gh run download 46209498063 -n zalgps-10.2.0-beta.6 -D "$input/beta6"
+          elif [[ "$UPGRADE_PAIR" == beta7-beta8 ]]; then
+            mkdir -p "$input/beta8"
+            gh run view 46994517131 --json headSha,conclusion,attempt --jq 'select(.headSha=="01bf2aa6ce35c1bc6c7a4fbc4b2b680c2bfbe762" and .conclusion=="success" and .attempt==2)|.headSha' | grep -Fx 01bf2aa6ce35c1bc6c7a4fbc4b2b680c2bfbe762
+            gh api repos/minhtuancn/traccar-client/actions/runs/46994517131/artifacts --jq '[.artifacts[]|select(.name=="zalgps-10.2.0-beta.8" and .expired==false)]|if length==1 then .[0].id else error("ambiguous artifact") end' | grep -Fx 15697069693
+            gh run download 46994517131 -n zalgps-10.2.0-beta.8 -D "$input/beta8"
+          else
+            exit 1
+          fi
           gh run view 46442341700 --json headSha,conclusion --jq 'select(.headSha=="07378f162eaab22deb63000ea4786056f2f84574" and .conclusion=="success") | .headSha' | grep -Fx 07378f162eaab22deb63000ea4786056f2f84574
           gh run download 46442341700 -n zalgps-10.2.0-beta.7 -D "$input/beta7"
       - name: Run isolated same-key upgrade
+        env:
+          ZALGPS_UPGRADE_PAIR: ${{ inputs.upgrade_pair }}
         run: ./tool/run_android_journal_tests.sh --upgrade-pair
       - uses: actions/upload-artifact@v4
         if: always()

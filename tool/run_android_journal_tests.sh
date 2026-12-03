@@ -98,7 +98,7 @@ done
 "$adb" -s "$serial" shell svc wifi disable
 "$adb" -s "$serial" shell svc data disable
 if [[ "$upgrade_pair" == true ]]; then
-  /usr/bin/python3 tool/run_android_signed_upgrade.py
+  /usr/bin/python3 tool/run_android_signed_upgrade.py --pair "${ZALGPS_UPGRADE_PAIR:-beta6-beta7}"
   exit 0
 fi
 mapfile -t test_apks < <(find build/app/outputs/apk/androidTest -type f -name '*.apk')

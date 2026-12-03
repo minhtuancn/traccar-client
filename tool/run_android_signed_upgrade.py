@@ -24,25 +24,17 @@ PAIRS = (
 )
 
 
+BETA8_PAIR = (
+    PAIRS[1],
+    ("beta8", "zalgps-10.2.0-beta.8.apk", 72140782, 166,
+     "f75615c6f4d0a9a0b78757691889ba88d2a9bc100a5a8a8232bc5110680ce15d"),
+)
+
+
 def validate_pair(pair):
-    """Accept the original immutable pair or a separately pinned successor.
-    The beta.7 baseline can never be replaced by caller-provided bytes.
-    A future beta.8 pin must be reviewed in source after artifact acceptance;
-    no environment/network discovery or mutable release lookup is allowed.
-    """
-    if pair == PAIRS:
-        return
-    if not isinstance(pair, tuple) or len(pair) != 2 or pair[0] != PAIRS[1]:
-        raise ValueError("Unapproved upgrade baseline")
-    candidate = pair[1]
-    if not isinstance(candidate, tuple) or len(candidate) != 5:
-        raise ValueError("Invalid candidate pin")
-    folder, filename, size, code, digest = candidate
-    if (folder != "beta8" or filename != "zalgps-10.2.0-beta.8.apk" or
-            type(size) is not int or size <= 0 or type(code) is not int or code != 166 or
-            not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest) or
-            digest in {PAIRS[0][4], PAIRS[1][4], "0" * 64}):
-        raise ValueError("Invalid candidate pin")
+    """Only source-reviewed exact artifact pins may be installed."""
+    if pair != PAIRS and pair != BETA8_PAIR:
+        raise ValueError("Unapproved upgrade pair")
 
 
 def row(root, title, pattern):
@@ -263,7 +255,12 @@ def run(pair=PAIRS):
 
 if __name__ == "__main__":
     try:
-        run()
+        import argparse
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--pair", choices=("beta6-beta7", "beta7-beta8"),
+                            default="beta6-beta7")
+        args = parser.parse_args()
+        run(BETA8_PAIR if args.pair == "beta7-beta8" else PAIRS)
     except Exception as error:
         # Never emit raw UI, command stdout, or synthetic identifiers.
         print("Upgrade lab FAILED: " + (str(error) if isinstance(error, RuntimeError) else type(error).__name__))

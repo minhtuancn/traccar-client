@@ -71,3 +71,23 @@ References: GitHub Docs — [fork visibility](https://docs.github.com/en/pull-re
 [detaching forks](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/detaching-a-fork),
 [renaming](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository),
 [Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage).
+
+## Transition preparation checkpoint
+
+Client canonical GitHub repository ID 1373792897; server 1473958984;
+SDK 1373820526. All currently have no repository-level self-hosted runner.
+Client upgrade CI now gates the same numeric repository identity rather
+than the mutable owner/name and resolves the current GH_REPO from GitHub
+context. Historical run/artifact IDs and checksum/signature checks are
+unchanged. A new standalone repo would require a separately reviewed ID
+and explicit cross-repo artifact access; do not weaken the guard.
+Hosted CI acceptance pending. Existing APK release endpoint unchanged.
+
+GitHub self-service Leave fork network is permanent and may lose PRs,
+issues, watchers and other metadata even if eligible. Prefer a
+support-assisted preservation assessment before detaching; do not use
+self-service or delete/recreate for repositories with required history.
+Private local inventory stores ref/PR/release indexes, settings and secret
+names only; it is NOT a full metadata or git/asset backup. Keep original
+repositories and verified APKs intact. No runner registration or billing
+change until isolated runner and actual quota are confirmed.

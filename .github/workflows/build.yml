@@ -113,7 +113,7 @@ jobs:
           retention-days: 30
 
   signed-upgrade-lab:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_upgrade_lab && github.repository == 'minhtuancn/traccar-client'
+    if: github.event_name == 'workflow_dispatch' && inputs.run_upgrade_lab && github.repository_id == '1373792897'
     name: Immutable signed beta upgrade lab
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -127,7 +127,7 @@ jobs:
       - name: Fetch pinned existing signed APKs (no signing secrets)
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: minhtuancn/traccar-client
+          GH_REPO: ${{ github.repository }}
           UPGRADE_PAIR: ${{ inputs.upgrade_pair }}
         run: |
           set -euo pipefail
@@ -139,7 +139,7 @@ jobs:
           elif [[ "$UPGRADE_PAIR" == beta7-beta8 ]]; then
             mkdir -p "$input/beta8"
             gh run view 46994517131 --json headSha,conclusion,attempt --jq 'select(.headSha=="01bf2aa6ce35c1bc6c7a4fbc4b2b680c2bfbe762" and .conclusion=="success" and .attempt==2)|.headSha' | grep -Fx 01bf2aa6ce35c1bc6c7a4fbc4b2b680c2bfbe762
-            gh api repos/minhtuancn/traccar-client/actions/runs/46994517131/artifacts --jq '[.artifacts[]|select(.name=="zalgps-10.2.0-beta.8" and .expired==false)]|if length==1 then .[0].id else error("ambiguous artifact") end' | grep -Fx 15697069693
+            gh api "repos/$GH_REPO/actions/runs/46994517131/artifacts" --jq '[.artifacts[]|select(.name=="zalgps-10.2.0-beta.8" and .expired==false)]|if length==1 then .[0].id else error("ambiguous artifact") end' | grep -Fx 15697069693
             gh run download 46994517131 -n zalgps-10.2.0-beta.8 -D "$input/beta8"
           else
             exit 1
